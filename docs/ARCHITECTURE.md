@@ -1,3 +1,7 @@
+## 2026-12-01 EVT 图片棋盘
+
+既有EVT状态快照 → EventCardView.grid(mode=board) → EvtBoard → 随dist发布的白名单静态PNG。保留原状态/历史接口、增量清空和普通网格行为，无新增请求游戏数据、外部图片加载或Web API。与脚本Qhgy2048Evt及EventLogger可选board模式配套。
+
 ## 2026-10-31 结算报表下载
 
 AdminPanel 批次列表 → 选中批次/全部历史 → 现有签名 Axios + 管理员 Bearer → commission-report CSV → 校验内容类型 → 本地 Blob 下载。批次由后端统一聚类并返回完整记录，前端不重算资金、不写账本；下载时的权限与会话失效规则沿用现有后台。

@@ -140,12 +140,13 @@
 
         <!-- ┌─ 组件区 6: grid 格子网格 ─┐ -->
         <template v-if="card.layout?.grid">
-          <div class="evt-section-toggle" @click="toggleSection(card.module, 'grid')">
+          <div class="evt-section-toggle" @click="toggleGrid(card)">
             <span>{{ card.layout.grid.label || '格子列表' }}（{{ card.layout.grid.items.length }} 个）</span>
-            <span class="evt-toggle-arrow">{{ expanded(card.module, 'grid') ? '▲ 收起' : '▼ 展开' }}</span>
+            <span class="evt-toggle-arrow">{{ gridExpanded(card) ? '▲ 收起' : '▼ 展开' }}</span>
           </div>
+          <EvtBoard v-if="gridExpanded(card) && card.layout.grid.mode === 'board'" :grid="card.layout.grid" />
           <div
-            v-if="expanded(card.module, 'grid')"
+            v-else-if="gridExpanded(card)"
             class="evt-grid"
             :class="{ 'evt-grid--guild-tasks': isGuildTaskModule(card.module) }"
             :style="gridStyle(card.layout.grid.columns)"
@@ -383,6 +384,7 @@ import { computed, ref, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import type { EvtModuleView, EvtHistoryPage } from '../utils/evtHistoryStorage'
 import EvtTimeline from './EvtTimeline.vue'
+import EvtBoard from './EvtBoard.vue'
 import FruitInventoryGrid from './FruitInventoryGrid.vue'
 import { inventoryQualityOf, inventoryQualityNames, type InventoryQualityFilter, type InventoryQualitySort } from '../utils/fruitInventoryQuality'
 
@@ -420,6 +422,7 @@ interface LayoutGridItem {
   index?:      number
   title:       string
   subtitle?:   string
+  image?:      string     // 仅限本地特调静态资源
   badge?:      string     // 右上角角标文字
   badgeColor?: Color
   score?:      number
@@ -437,6 +440,7 @@ interface LayoutGridItem {
 /** 格子网格 */
 interface LayoutGrid {
   label?:   string
+  mode?:    'board'
   columns?: number
   items:    LayoutGridItem[]
 }
@@ -516,6 +520,15 @@ const emit = defineEmits<{
 
 // ── 折叠状态 ────────────────────────────────────────────────────────────────
 
+// 图片棋盘默认展开；普通任务网格保持原折叠行为。
+const collapsedBoards = ref<Set<string>>(new Set())
+const gridExpanded = (card: EvtCard) => card.layout?.grid?.mode === 'board'
+  ? !collapsedBoards.value.has(card.module) : expanded(card.module, 'grid')
+const toggleGrid = (card: EvtCard) => {
+  if (card.layout?.grid?.mode !== 'board') { toggleSection(card.module, 'grid'); return }
+  if (collapsedBoards.value.has(card.module)) collapsedBoards.value.delete(card.module)
+  else collapsedBoards.value.add(card.module)
+}
 const expandedSet = ref<Set<string>>(new Set())
 const expanded    = (module: string, section: string) => expandedSet.value.has(`${module}:${section}`)
 const toggleSection = (module: string, section: string) => {

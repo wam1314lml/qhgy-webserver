@@ -1,0 +1,106 @@
+{
+  "source": "smallgameProxy.get2048Img(level) → eRes asImg/2048_icon/level，bundle 38 = feat_smallgame；MCP 只读核实于 2026-12-01",
+  "configUrl": "https://qihuan.jinzewenhua.com/mini/res/remote/feat_smallgame/config.c09b0.json",
+  "configSha256": "39897f962c35b856778d5107f88bc945b863d26e9f007aa7b28e09e835709138",
+  "assets": [
+    {
+      "level": 1,
+      "file": "drink-1.png",
+      "assetPath": "asImg/2048_icon/1",
+      "url": "https://qihuan.jinzewenhua.com/mini/res/remote/feat_smallgame/native/d5/d5f0e767-88ca-4d26-aa9e-95caced2e345.af007.png",
+      "sha256": "2909bf5cad709f787515fc3a31cbe60ee9029676a0183745adea6bae09b8ea37",
+      "width": 110,
+      "height": 110
+    },
+    {
+      "level": 2,
+      "file": "drink-2.png",
+      "assetPath": "asImg/2048_icon/2",
+      "url": "https://qihuan.jinzewenhua.com/mini/res/remote/feat_smallgame/native/ea/ea8c0233-e6f9-44d5-9f9b-907fda23c9a8.5a758.png",
+      "sha256": "6557d00af16bd647bc03ecdbc8adbe72f01a249aaf05e6e8273fe4f482e7ffb4",
+      "width": 110,
+      "height": 110
+    },
+    {
+      "level": 3,
+      "file": "drink-3.png",
+      "assetPath": "asImg/2048_icon/3",
+      "url": "https://qihuan.jinzewenhua.com/mini/res/remote/feat_smallgame/native/39/39183485-2e87-4967-904a-10afde84d4b7.c56ab.png",
+      "sha256": "34cde3acc8071a19176a247fd5ff7c0b7a9c71fb4a72d66050f7e19ee7ca5649",
+      "width": 110,
+      "height": 110
+    },
+    {
+      "level": 4,
+      "file": "drink-4.png",
+      "assetPath": "asImg/2048_icon/4",
+      "url": "https://qihuan.jinzewenhua.com/mini/res/remote/feat_smallgame/native/33/33915e7c-b22e-441d-aff7-1d1cf348e2a6.01272.png",
+      "sha256": "9e91a7ffd99283bc7cba6ed8976da6497a24dc391b11d330d5ab7b7e75a72ccd",
+      "width": 110,
+      "height": 110
+    },
+    {
+      "level": 5,
+      "file": "drink-5.png",
+      "assetPath": "asImg/2048_icon/5",
+      "url": "https://qihuan.jinzewenhua.com/mini/res/remote/feat_smallgame/native/d6/d662f01e-b64e-44f0-bff9-0b2804ddf86c.85ec0.png",
+      "sha256": "26e2b919876d5a77318e630486e2ecf25769a0b67cbaf9158831de342d9bb7ec",
+      "width": 110,
+      "height": 110
+    },
+    {
+      "level": 6,
+      "file": "drink-6.png",
+      "assetPath": "asImg/2048_icon/6",
+      "url": "https://qihuan.jinzewenhua.com/mini/res/remote/feat_smallgame/native/52/529ad452-5958-4110-acb4-fab2c54c9433.df189.png",
+      "sha256": "7cad519aedf3ccd863ca5b6825924ccdb328e33107cd3df6e50bad5e01ff8d9a",
+      "width": 110,
+      "height": 110
+    },
+    {
+      "level": 7,
+      "file": "drink-7.png",
+      "assetPath": "asImg/2048_icon/7",
+      "url": "https://qihuan.jinzewenhua.com/mini/res/remote/feat_smallgame/native/41/411da863-cd2b-45f5-9cdf-e776953b706b.b8ef4.png",
+      "sha256": "59efec2e4630673cd667926fd23f30d6a3d7f31ef1c74ebdf95cbf6e87342586",
+      "width": 110,
+      "height": 110
+    },
+    {
+      "level": 8,
+      "file": "drink-8.png",
+      "assetPath": "asImg/2048_icon/8",
+      "url": "https://qihuan.jinzewenhua.com/mini/res/remote/feat_smallgame/native/06/06344f01-6d08-4718-8c3c-c284db01f5ea.9e286.png",
+      "sha256": "b86d3c74a2da140e5ad2005d56f1efb5ddf5049c9c061a9a4f5c07f468fd4d6d",
+      "width": 110,
+      "height": 110
+    },
+    {
+      "level": 9,
+      "file": "drink-9.png",
+      "assetPath": "asImg/2048_icon/9",
+      "url": "https://qihuan.jinzewenhua.com/mini/res/remote/feat_smallgame/native/8b/8b2d169b-ae7f-4e0a-bf01-9cb828cc3423.f6dcc.png",
+      "sha256": "6d69e4bf8d3f71535de0c993f54255da904871b5a3230213b20d3d7131d3e6b3",
+      "width": 110,
+      "height": 110
+    },
+    {
+      "level": 10,
+      "file": "drink-10.png",
+      "assetPath": "asImg/2048_icon/10",
+      "url": "https://qihuan.jinzewenhua.com/mini/res/remote/feat_smallgame/native/92/92ced20a-935e-47b9-b119-2b632f06abd1.b9f98.png",
+      "sha256": "6aafcbd6460c462d15f7aab3f1425ef52f8ab621805fd1469d5eb50e6eb34e63",
+      "width": 110,
+      "height": 110
+    },
+    {
+      "level": 11,
+      "file": "drink-11.png",
+      "assetPath": "asImg/2048_icon/11",
+      "url": "https://qihuan.jinzewenhua.com/mini/res/remote/feat_smallgame/native/2e/2e5d7e98-acb2-49db-a09b-c2a3d8104d32.118bc.png",
+      "sha256": "20c47bcd1120b5ff2610ae8b80c1acbbc93ae4135c760ea924bf2385ec4af235",
+      "width": 110,
+      "height": 110
+    }
+  ]
+}

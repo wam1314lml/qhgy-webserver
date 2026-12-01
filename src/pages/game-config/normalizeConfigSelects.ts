@@ -781,6 +781,16 @@ export function normalizeGameConfigSelects(config: GameConfig, platform?: unknow
     jadeReserve: Number.isFinite(jadeReserve) ? Math.min(9999999, Math.max(0, Math.floor(jadeReserve))) : 0,
   }
   const cyclicStory = asRecord(config.activity.actCyclicStory)
+  const game2048 = asRecord(config.activity.actGame2048)
+  const game2048Multiple = typeof game2048?.maxMultiple === 'number'
+    || typeof game2048?.maxMultiple === 'string' && game2048.maxMultiple.trim()
+    ? Number(game2048.maxMultiple) : NaN
+  config.activity.actGame2048 = {
+    enabled: game2048?.enabled === true,
+    autoClaimEnergy: game2048?.autoClaimEnergy === undefined ? true : game2048.autoClaimEnergy === true,
+    maxMultiple: [1, 4, 8, 16].includes(game2048Multiple) ? game2048Multiple : 16,
+    shop: normalizeActivityShop(game2048?.shop, 'actGame2048'),
+  }
   const bfgq = asRecord(config.activity.actBfgq)
   const rawMultiple = bfgq?.maxMultiple
   const bfgqMultiple = (typeof rawMultiple === 'number' || typeof rawMultiple === 'string' && rawMultiple.trim())

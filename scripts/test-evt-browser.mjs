@@ -10,6 +10,8 @@ import { build } from 'esbuild'
 import { parse, compileScript, compileStyle } from '@vue/compiler-sfc'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+const previewArg = process.argv.indexOf('--2048-preview')
+const game2048Preview = previewArg < 0 ? null : JSON.parse(await readFile(process.argv[previewArg + 1], 'utf8'))
 const candidates = [process.env.EVT_TEST_BROWSER,
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
@@ -35,7 +37,23 @@ const bundle = await build({
     const modules = shallowRef(store.snapshot());
     const filter = ref('订单系统');
     const pages = {订单系统:{loaded:true,count:10000},土地系统:{loaded:true,count:50}};
+    const game2048Preview = ${JSON.stringify(game2048Preview)};
+    let boardLayout = {};
     window.evtTest = {
+      async board2048(step = 'initial') {
+        const fallbackItems = [1,2,6,0,1,3,8,9,1,3,5,10,3,4,7,11].map((level,i)=>({
+          id:String(i),title:level?'特调 Lv.'+level:'',subtitle:level?'Lv.'+level:'',status:level?'taken':'available',
+          image:level?'/evt-assets/qhgy-2048/drink-'+level+'.png':undefined,
+          tip:'第'+(Math.floor(i/4)+1)+'行第'+(i%4+1)+'列 · '+(level?'特调 Lv.'+level:'空位')}));
+        const fallback = {meta:{layout:{grid:{mode:'board',label:'当前特调盘面',columns:4,items:fallbackItems}}}};
+        const event = game2048Preview?.[step] || fallback;
+        boardLayout = {...boardLayout,...structuredClone(event.meta.layout)};
+        if (step==='foreign') boardLayout.grid.items[0].image = 'https://example.invalid/untrusted.png';
+        if (step==='legacy') delete boardLayout.grid.mode;
+        if (step==='clear') boardLayout.grid = null;
+        store.replaceStates({'果趣横生':{layout:boardLayout}});
+        modules.value = store.snapshot(); filter.value = '果趣横生'; await nextTick();
+      },
       async filter(module) { filter.value=module; await nextTick(); },
       async append() { store.ingest([{...event(-1,'订单系统','A'),title:'NEW_EVENT'}],now); modules.value=store.snapshot(); await nextTick(); },
       async flush() { await nextTick(); },
@@ -77,9 +95,16 @@ const javascript = bundle.outputFiles.find(file => file.path.endsWith('.js')).te
 const css = componentCss + '\n' + (bundle.outputFiles.find(file => file.path.endsWith('.css'))?.text ?? '')
 const artworkFiles = new Set(Object.values(JSON.parse(await readFile(path.join(root, 'src/data/fruit-artwork.json'), 'utf8'))))
 let failArtwork = false
+let failBoardArtwork = false
 const server = createServer((request, response) => {
   if (request.url === '/app.js') { response.setHeader('Content-Type', 'text/javascript'); response.end(javascript) }
   else if (request.url === '/style.css') { response.setHeader('Content-Type', 'text/css'); response.end(css) }
+  else if (/^\/evt-assets\/qhgy-2048\/drink-(?:[1-9]|10|11)\.png$/.test(request.url || '')) {
+    if (failBoardArtwork) { response.statusCode = 404; response.end(); return }
+    readFile(path.join(root, 'public', request.url)).then(data => {
+      response.setHeader('Content-Type', 'image/png'); response.setHeader('Cache-Control', 'no-store'); response.end(data)
+    }).catch(() => { response.statusCode = 404; response.end() })
+  }
   else if (request.url?.startsWith('/fruit-icons/') && artworkFiles.has(request.url.slice('/fruit-icons/'.length))) {
     if (failArtwork) { response.statusCode = 404; response.end(); return }
     readFile(path.join(root, 'public', request.url)).then(data => {
@@ -396,6 +421,66 @@ try {
   assert.deepEqual(await evaluate(`[...document.querySelector('[aria-label="水果库存 · 500库存↓"]').querySelectorAll('.evt-fruit-name')].map(el=>el.textContent)`), ['未培育测试水果'])
   await selectCultivation('全部')
   console.log('水果图鉴通过：六分类图片/原排序/500边界，20张真实图、零库存、旧快照、搜索/复制、404占位、六区独立折叠及1280/390/320布局。')
+  // 果趣横生：实际脚本序列化布局 → 状态快照 → EventCardView → 原版PNG。
+  await evaluate(`window.evtTest.board2048()`)
+  const boardSources = () => evaluate(`[...document.querySelectorAll('.evt-board img')].map(img=>img.getAttribute('src'))`)
+  const loadBoard = () => evaluate(`Promise.all([...document.querySelectorAll('.evt-board img')].map(img=>img.decode()))`)
+  const boardToggle = () => evaluate(`document.querySelector('.evt-section-toggle').click();window.evtTest.flush()`)
+  await loadBoard()
+  assert.equal(await evaluate(`document.querySelectorAll('.evt-board-cell').length`), 16)
+  assert.equal((await boardSources()).length, 15)
+  assert.equal(new Set(await boardSources()).size, 11, '全部11个等级使用不同原版图')
+  await evaluate(`document.querySelectorAll('.evt-board-cell')[15].click()`)
+  assert.match(await evaluate(`document.querySelector('.evt-board-detail').textContent`), /第4行第4列.*Lv\.11/)
+  await evaluate(`document.querySelectorAll('.evt-board-cell')[15].dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`)
+  assert.match(await evaluate(`document.querySelector('.evt-board-detail').textContent`), /点击格子/)
+  for (const width of [1280, 390, 320]) {
+    await command('Emulation.setDeviceMetricsOverride', {width,height:900,deviceScaleFactor:1,mobile:width<500})
+    const measure = await evaluate(`(() => {const cells=[...document.querySelectorAll('.evt-board-cell')],r=cells.map(c=>c.getBoundingClientRect());
+      return {columns:getComputedStyle(document.querySelector('.evt-board-cells')).gridTemplateColumns.split(' ').length,
+      rows:new Set(r.map(b=>Math.round(b.y))).size,ordered:r[0].y===r[3].y&&r[4].y>r[0].y&&r[0].x<r[1].x,
+      square:r.every(b=>Math.abs(b.width-b.height)<1),overflow:document.documentElement.scrollWidth>innerWidth,
+      images:[...document.querySelectorAll('.evt-board img')].every(i=>i.naturalWidth>0)}})()`)
+    assert.deepEqual(measure, {columns:4,rows:4,ordered:true,square:true,overflow:false,images:true})
+    const shot = process.argv.indexOf('--2048-screenshot')
+    if (shot >= 0) {
+      const capture = await command('Page.captureScreenshot', {format:'png'})
+      await writeFile(path.resolve(process.argv[shot + 1].replace('.png', `-${width}.png`)), Buffer.from(capture.data, 'base64'))
+    }
+  }
+  await boardToggle(); assert.equal(await evaluate(`document.querySelectorAll('.evt-board').length`), 0)
+  await evaluate(`window.evtTest.board2048()`); assert.equal(await evaluate(`document.querySelectorAll('.evt-board').length`), 0, '刷新保留手动收起')
+  await boardToggle(); await loadBoard()
+  if (game2048Preview) {
+    for (const step of ['moved', 'pending', 'restored', 'reset', 'cleared']) {
+      await evaluate(`window.evtTest.board2048(${JSON.stringify(step)})`)
+      const grid = game2048Preview[step].meta.layout.grid
+      if (!grid) assert.equal(await evaluate(`document.querySelectorAll('.evt-board').length`), 0, `${step}清除旧盘面`)
+      else {
+        await loadBoard()
+        assert.deepEqual(await boardSources(), grid.items.filter(i=>i.image).map(i=>i.image), `${step}只展示对应回包盘面`)
+      }
+    }
+  }
+  await evaluate(`window.evtTest.board2048('foreign')`); await loadBoard()
+  assert.equal((await boardSources()).some(src=>src.includes('untrusted')), false)
+  assert.match(await evaluate(`document.querySelector('.evt-board-cell-title').textContent`), /Lv\.1/)
+  await evaluate(`window.evtTest.board2048('clear')`)
+  await command('Network.enable')
+  await command('Network.setCacheDisabled', {cacheDisabled:true})
+  await command('Network.clearBrowserCache')
+  failBoardArtwork = true
+  await evaluate(`window.evtTest.board2048()`)
+  for (let i = 0; i < 50 && await evaluate(`document.querySelectorAll('.evt-board-cell-title').length`) !== 15; i++) await sleep(100)
+  assert.equal(await evaluate(`document.querySelectorAll('.evt-board-cell-title').length`), 15, '真实404降级为等级文字')
+  failBoardArtwork = false
+  await evaluate(`window.evtTest.board2048('clear');window.evtTest.flush()`)
+  await evaluate(`window.evtTest.board2048()`); await loadBoard()
+  assert.equal((await boardSources()).length, 15)
+  await evaluate(`window.evtTest.board2048('legacy')`)
+  assert.equal(await evaluate(`document.querySelectorAll('.evt-board,.evt-grid').length`), 0, '旧网格默认仍折叠')
+  await boardToggle(); assert.equal(await evaluate(`document.querySelectorAll('.evt-grid-item').length`), 16)
+  console.log('果趣横生图片盘面通过：11级原图/4×4方向/点击坐标/折叠/真实回包布局/清空/404回退/旧网格及1280/390/320布局。')
   assert.deepEqual(exceptions, [])
   console.log('折叠/再次展开/切模块/切回全部通过；浏览器异常0。')
 } finally {

@@ -1,3 +1,11 @@
+## 2026-12-01 EVT 图片棋盘
+
+新增`src/components/EvtBoard.vue`，EventCardView按统一grid.mode分派图片棋盘；原版特调11级图在public/evt-assets/qhgy-2048，来源清单与下载器sync-2048-artwork配套。脚本仅传已确认棋盘的本地图片路径，不新增账号配置、页面或Web API。现有test-evt-browser新增`--2048-preview`与`--2048-screenshot`参数复核实际脚本合成布局。
+
+## 2026-12-01 果趣横生配置入口
+
+既有GameConfigPage新增果趣横生HD61的AI自动游戏、领取、倍数及最终商店清仓，复用ActivityShopSettings和通用账号保存/分享。无新增页面/API/前端定时器；脚本ActGame2048Mgr执行游戏协议。类型、默认、归一化和分享schema配套，双渠道测试与浏览器产物见HANDOFF同日节。
+
 ## 2026-11-28 卡册缀果成糕
 
 既有GameConfigPage卡册区新增enabledFruitCake独立开关，完整接入GameConfig类型/默认/严格布尔归一化/分享schema。脚本WelfareMgr执行HD40制作及进度奖励；沿原账号配置保存和导入，不增加页面、API或前端任务。测试扩展32种卡册组合，页面专项tools/check-fruit-cake-ui.py。

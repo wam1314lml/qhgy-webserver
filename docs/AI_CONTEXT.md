@@ -1,3 +1,11 @@
+## 2026-12-01 EVT 特调图片盘面
+
+EventCardView的`grid.mode='board'`由EvtBoard渲染，默认展开、按columns固定列数，不受普通网格手机规则影响；其他网格沿原折叠行为。只允许`/evt-assets/qhgy-2048/drink-1.png`～`drink-11.png`，图片失败显示等级文字，不能接受任意事件URL。服务端null grid必须清除旧盘，更新不重置用户手动折叠。原版素材由sync-2048-artwork下载并记录来源哈希，无需后端图片代理。
+
+## 2026-12-01 果趣横生2048
+
+activity.actGame2048独立于旧fishFun和actBfgq；enabled/shop.enabled默认false、autoClaimEnergy默认true、maxMultiple默认16且仅1/4/8/16。类型/默认/normalize/商品目录/分享schema须同步，旧码缺字段保值；关闭自动游戏不关闭独立商店，也不清空倍率和领取选择。商店只选1101百果券/1010加速卡，最终截止取showTime，前端不硬编码服务器门槛和商品批次ID。AI与auth网络配置仅属于脚本服务，不进入账号分享。验证入口test-qhgy-2048.mjs和check-qhgy-2048-ui.py。
+
 ## 2026-11-28 卡册缀果成糕
 
 活动→卡册活动新增“自动缀果成糕”，`activity.actCardCollect.enabledFruitCake`默认false、严格布尔，独立于其他卡册开关。类型、默认、归一化及生成分享schema均须同步，旧分享无字段保留当前选择。脚本HD40按已有果酱制作并补领普通及已解锁豪华进度，费用/次数由当期服务器配置决定；前端不固定120/20、不购买特权。Web API通用存储保持，发布需配套脚本并重启账号。验证入口test-card-album-extras及check-fruit-cake-ui.py，协议与实号验证边界见脚本QHGY_WELFARE_LOGIC_HANDOFF。

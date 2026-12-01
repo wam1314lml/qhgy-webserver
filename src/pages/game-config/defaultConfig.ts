@@ -382,6 +382,12 @@ export const createDefaultGameConfig = (): GameConfig =>
         maxMultiple: 100,
         shop: createDefaultActivityShop('actBfgq'),
       },
+      actGame2048: {
+        enabled: false,
+        autoClaimEnergy: true,
+        maxMultiple: 16,
+        shop: createDefaultActivityShop('actGame2048'),
+      },
       fishMerge: {
         enabled: false,
         showResult: false,

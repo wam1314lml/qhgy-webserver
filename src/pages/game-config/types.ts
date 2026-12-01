@@ -366,6 +366,12 @@ export interface GameConfig {
       maxMultiple: number
       shop: import('./activityShop').ActivityShopConfig
     }
+    actGame2048: {
+      enabled: boolean
+      autoClaimEnergy: boolean
+      maxMultiple: number
+      shop: import('./activityShop').ActivityShopConfig
+    }
     fishMerge: {
       enabled: boolean
       showResult: boolean

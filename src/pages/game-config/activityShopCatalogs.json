@@ -34,6 +34,16 @@
       { "shopItemId": 1004, "name": "随机培育材料" }
     ]
   },
+  "actGame2048": {
+    "name": "特调商店",
+    "currencyName": "特调币",
+    "defaultShopItemId": 1101,
+    "fallbackShopItemId": null,
+    "items": [
+      { "shopItemId": 1101, "name": "百果券" },
+      { "shopItemId": 1010, "name": "加速卡" }
+    ]
+  },
   "actCyclicStory": {
     "name": "序曲商店",
     "currencyName": "序曲积分",

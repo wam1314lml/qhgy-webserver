@@ -2944,6 +2944,24 @@
             </div>
 
             <div class="bfgq-settings">
+              <Divider orientation="left">果趣横生（2048）</Divider>
+              <CustomFormItem label="AI自动特调" name="activity.actGame2048.enabled"
+                help="使用脚本config/config.json中的AI接口选步，游戏结束前1分钟结算本局并停止移动。">
+                <Switch v-model:checked="config.activity.actGame2048.enabled" />
+              </CustomFormItem>
+              <CustomFormItem label="领取任务体力及进度奖励" name="activity.actGame2048.autoClaimEnergy">
+                <Switch v-model:checked="config.activity.actGame2048.autoClaimEnergy" :disabled="!config.activity.actGame2048.enabled" />
+              </CustomFormItem>
+              <CustomFormItem label="自动切换倍数上限" name="activity.actGame2048.maxMultiple"
+                help="自动使用不超过指定上限的已解锁倍数，体力不足时等待任务奖励。">
+                <Select v-model:value="config.activity.actGame2048.maxMultiple"
+                  :options="[1,4,8,16].map(value => ({ value, label: `${value}倍` }))"
+                  :disabled="!config.activity.actGame2048.enabled" style="width: 100%" />
+              </CustomFormItem>
+              <ActivityShopSettings v-model="config.activity.actGame2048.shop" wide
+                :catalog="activityShopCatalogs.actGame2048" config-path="activity.actGame2048.shop" />
+              <p class="text-gray-500 text-sm mb-4">特调商店按最终展示截止时间清仓，独立于自动游戏开关；请保持账号运行至兑换完成。</p>
+
               <Divider orientation="left">缤纷果趣</Divider>
               <CustomFormItem label="自动合成水果" name="activity.actBfgq.enabled"
                 tooltip="自动投放并优先合成同级水果，满盘结算后继续；中断时先恢复未完成的结算。">
