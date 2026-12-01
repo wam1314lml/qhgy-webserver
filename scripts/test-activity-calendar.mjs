@@ -50,3 +50,16 @@ test('无有效角色时禁止今日签到，已签到未领奖仍能补领；�
   a.signIn.canSignIn = true
   assert.equal(buildCalendar(a, '2028-02').filter(Boolean)[27].action, 'sign')
 })
+
+test('结束后仅已达标日期可领奖，不信任残留的今日签到资格', () => {
+  const a = activity({ enabled: true, status: 'ended', signIn: { today: '2028-02-28', days: ['2028-02-27'], canSignIn: true }, rewardStates: [{ rewardId: 'daily', day: '2028-02-27', achieved: true, eligible: true, claimed: false }] })
+  const days = buildCalendar(a, '2028-02').filter(Boolean)
+  assert.equal(days[26].action, 'claim'); assert.equal(days[27].action, null)
+  assert.equal(days[25].action, null); assert.equal(days[28].action, null)
+  a.enabled = false
+  assert.ok(buildCalendar(a, '2028-02').filter(Boolean).every(day => day.action === null))
+  a.rewardStates[0].eligible = false
+  assert.equal(buildCalendar(a, '2028-02').filter(Boolean)[26].label, '暂停领取')
+  a.enabled = true; a.rewardStates[0].eligible = true; a.rewardStates[0].claimed = true
+  assert.equal(buildCalendar(a, '2028-02').filter(Boolean)[26].action, null)
+})

@@ -31,12 +31,12 @@ export function buildCalendar(activity: ActivityView, month: string) {
     const date = `${month}-${String(number).padStart(2, '0')}`
     const state: RewardState = states.get(date) || { rewardId: daily?.id || '', day: date, eligible: false, claimed: false }
     const inPeriod = date >= first && date <= last
-    const isSigned = signed.has(date) || state.eligible || state.claimed
-    const action = !inPeriod || activity.status !== 'active' ? null
+    const isSigned = signed.has(date) || state.achieved || state.eligible || state.claimed
+    const action = !inPeriod || activity.enabled === false || !['active', 'ended'].includes(activity.status) ? null
       : daily && state.eligible && !state.claimed ? 'claim'
-      : date === today && activity.signIn?.canSignIn ? 'sign' : null
+      : activity.status === 'active' && date === today && activity.signIn?.canSignIn ? 'sign' : null
     const label = !inPeriod ? '非活动日' : state.claimed ? '已领取' : action === 'claim' ? '可领取'
-      : isSigned ? '已签到' : date === today ? '待签到' : date > today ? '待开启' : '未签到'
+      : state.achieved && !state.eligible ? '暂停领取' : isSigned ? '已签到' : date === today ? '待签到' : date > today ? '待开启' : '未签到'
     return { date, number, inPeriod, signed: isSigned, today: date === today, state, action, label }
   })
 }

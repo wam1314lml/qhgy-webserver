@@ -66,7 +66,7 @@ export const activitiesApi = {
       activeTypes,
       // 兼容旧摘要；用列表的服务端状态识别历史，不用客户端时钟猜测到期。
       visibleTypes: [...new Set([...activeTypes, ...data.activities
-        .filter(activity => activity.type === 'guild_rally' && activity.status === 'ended')
+        .filter(activity => (activity.type === 'guild_rally' || activity.type === 'sign_in') && activity.status === 'ended')
         .map(activity => activity.type)])],
     }
   },

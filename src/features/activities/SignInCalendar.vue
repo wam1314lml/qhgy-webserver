@@ -26,8 +26,8 @@
           </td></tr></tbody>
         </table>
         <div class="calendar-footer">
-          <div><strong>{{ activity.signIn?.signedToday ? '今日已签到' : '今日还未签到' }}</strong><p>{{ activity.signIn?.reason || '北京时间 00:00 更新，已签到奖励可在活动结束前补领。' }}</p></div>
-          <button class="signin-cta" type="button" :disabled="!activity.signIn?.canSignIn || !!busy || activity.status !== 'active'" @click="emit('signIn')"><LoadingOutlined v-if="busy === `signin-${activity.id}`" />{{ activity.signIn?.signedToday ? '今日已签到' : '立即签到' }}</button>
+          <div><strong>{{ activity.status === 'ended' ? '本期签到已结束' : activity.signIn?.signedToday ? '今日已签到' : '今日还未签到' }}</strong><p>{{ activity.status === 'ended' ? (activity.enabled ? '本期不能新增签到或补签，已达标奖励仍可领取。' : '本期活动已停用，暂时无法补领奖励。') : activity.signIn?.reason || '北京时间 00:00 更新，已签到奖励在活动结束后仍可补领。' }}</p></div>
+          <button class="signin-cta" type="button" :disabled="!activity.signIn?.canSignIn || !!busy || activity.status !== 'active'" @click="emit('signIn')"><LoadingOutlined v-if="busy === `signin-${activity.id}`" />{{ activity.status === 'ended' ? '已结束' : activity.signIn?.signedToday ? '今日已签到' : '立即签到' }}</button>
         </div>
         <p class="signin-access-note">签到需名下至少一个未过期角色。已签到的点数和福利卡可继续领取；时长奖励须选择名下未过期角色。</p>
       </div>
@@ -37,7 +37,7 @@
         <div v-for="row in cumulative" :key="row.reward.id" class="milestone-card" :class="{ 'milestone-ready': row.state.eligible && !row.state.claimed }">
           <div class="milestone-title"><span class="milestone-days"><strong>{{ row.reward.threshold }}</strong> 天</span><div><strong>{{ row.reward.label }}</strong><p>{{ Math.min(activity.signIn?.totalDays || 0, row.reward.threshold) }} / {{ row.reward.threshold }} 天</p></div></div>
           <div class="milestone-rewards"><div v-for="option in row.reward.options" :key="option.id"><RewardIcon :type="option.type" /><span>{{ rewardText(option.type, option.value) }}</span></div></div>
-          <a-button block :type="row.state.eligible && !row.state.claimed ? 'primary' : 'default'" :disabled="!row.state.eligible || row.state.claimed || !!busy || activity.status !== 'active'" @click="emit('claim', row.reward, row.state)">{{ row.state.claimed ? '已领取' : row.state.eligible ? '选择奖励' : '未达成' }}</a-button>
+          <a-button block :type="row.state.eligible && !row.state.claimed ? 'primary' : 'default'" :disabled="!row.state.eligible || row.state.claimed || !!busy || activity.enabled === false || !['active', 'ended'].includes(activity.status)" @click="emit('claim', row.reward, row.state)">{{ row.state.claimed ? '已领取' : row.state.eligible ? '选择奖励' : row.state.achieved ? '暂停领取' : '未达成' }}</a-button>
         </div>
       </aside>
     </div>

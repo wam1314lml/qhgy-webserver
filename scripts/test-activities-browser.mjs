@@ -21,7 +21,7 @@ const copy=v=>JSON.parse(JSON.stringify(v));const response=data=>({data:{success
 export default {
  async get(url,opts){state.calls.push({method:'GET',url});
  if(url==='/api/activities'){if(state.listError)throw Object.assign(Error('合成列表失败'),{response:{status:state.listError}});const result=response({activities:state.activities,accounts:state.accounts,hasPending:state.summary});if(state.holdNextList){state.holdNextList=false;await new Promise(resolve=>state.releaseList=resolve);delete state.releaseList}return result}
- if(url==='/api/activities/summary'){if(state.summaryError)throw Object.assign(Error('合成摘要失败'),{response:{status:state.summaryError}});return response({hasPending:state.summary,...(state.summaryMode==='legacy'?{}:{activeTypes:state.summaryMode==='invalid'?null:state.activeTypesOverride??[...new Set(state.activities.filter(a=>a.enabled&&a.status==='active').map(a=>a.type))]}),...(state.summaryMode==='modern'?{visibleTypes:state.visibleTypesOverride??[...new Set(state.activities.filter(a=>(a.enabled&&a.status==='active')||(a.type==='guild_rally'&&a.status==='ended')).map(a=>a.type))]}:{})})}
+ if(url==='/api/activities/summary'){if(state.summaryError)throw Object.assign(Error('合成摘要失败'),{response:{status:state.summaryError}});return response({hasPending:state.summary,...(state.summaryMode==='legacy'?{}:{activeTypes:state.summaryMode==='invalid'?null:state.activeTypesOverride??[...new Set(state.activities.filter(a=>a.enabled&&a.status==='active').map(a=>a.type))]}),...(state.summaryMode==='modern'?{visibleTypes:state.visibleTypesOverride??[...new Set(state.activities.filter(a=>(a.enabled&&a.status==='active')||((a.type==='guild_rally'||a.type==='sign_in')&&a.status==='ended')).map(a=>a.type))]}:{})})}
  if(url==='/api/activities/claims')return response({records:state.claims,total:state.claims.length});
  if(url.endsWith('/allocate/status')){if(state.holdSync){state.holdSync=false;await new Promise(resolve=>state.releaseSync=resolve);delete state.releaseSync}return response({completed:!!state.allocationCompleted,ready:!!state.guildReady,message:state.guildReady?'已读取公会：新同步妖盟':'等待角色上线并同步最新公会信息',guild:{unionId:'99',unionName:'新同步妖盟'}})}
  if(url.startsWith('/api/game-accounts/')&&url.endsWith('/player_record'))return {data:{success:true,data:{isOnline:!!state.roleOnline}}};
@@ -169,13 +169,14 @@ try{
  assert.equal(await evaluate("document.querySelector('.rule-section').disabled"),true,'已有参与活动的配额表单锁定');
  await evaluate("activityTest.vm.form.title='只更新说明标题'");await click('保存活动');await waitFor('!activityTest.vm.open');
  assert.equal(await evaluate("activityFixture.calls.filter(c=>c.method==='PUT').at(-1).body.startAt===activityFixture.activities[0].startAt"),true,'编辑标题保留原始毫秒开始时间');
- // 活动卡片只展示进行中的签到；历史领奖不受过滤影响。
+ // 活动卡片展示进行中及历史签到；历史领奖不受过滤影响。
  await evaluate("activityFixture.activities.push(...['disabled','ended','upcoming'].map((status,index)=>({...JSON.parse(JSON.stringify(activityFixture.activities[1])),id:index+10,title:'隐藏签到'+status,status,enabled:status!=='disabled',endAt:status==='ended'?Date.now()-1:Date.now()+86400000})));activityTest.mode('sign_in')");
- await waitFor("document.querySelectorAll('.activity-card').length===1");
- assert.equal(await evaluate("document.body.innerText.includes('隐藏签到')"),false);
+ await waitFor("document.querySelectorAll('.activity-card').length===2");
+ assert.equal(await evaluate("document.body.innerText.includes('隐藏签到ended')"),true);
+ assert.equal(await evaluate("document.body.innerText.includes('隐藏签到disabled') || document.body.innerText.includes('隐藏签到upcoming')"),false);
  assert.equal(await evaluate("document.querySelectorAll('.day-signed').length"),1,'已签到日期在日历中勾选');
  await evaluate("activityFixture.activities.find(a=>a.id===2).status='ended';activityTest.vm.load(true)");
- await waitFor("!!document.querySelector('.activity-empty')");
+ await waitFor("document.querySelectorAll('.signin-history-toggle').length===2");
  assert.equal(await evaluate("document.querySelectorAll('.claim-record').length"),3,'隐藏旧签到仍保留所有已发奖励');
  await layout(390,'signin-empty');
  // 管理员只有已到期活动能打开删除确认，两种活动删除均保留已发奖励。
@@ -234,7 +235,7 @@ try{
  await waitFor("activityTest.vm.activeTab==='sign_in'");
  assert.deepEqual(await evaluate("[...document.querySelectorAll('.welfare-tabs [role=tab]')].map(t=>t.textContent)"),['签到活动','充值福利（限时）']);
  await evaluate("activityFixture.activities.find(a=>a.type==='sign_in').status='ended';window.dispatchEvent(new Event('activitiesChanged'))");
- await waitFor("activityTest.vm.activeTab==='recharge'");
+ await waitFor("activityTest.vm.activeTab==='sign_in'");
  assert.equal(await evaluate("!!document.querySelector('.welfare-new')"),false);
  await evaluate("activityFixture.activities.forEach(a=>{a.enabled=true;a.status='upcoming'});activityTest.refresh()");
  assert.deepEqual(await evaluate("[...document.querySelectorAll('.welfare-tabs [role=tab]')].map(t=>t.textContent)"),['充值福利（限时）'],'未开始活动不开放入口');
@@ -335,7 +336,7 @@ try{
  assert.equal(await evaluate("document.getElementById('notification').innerText"),'无待办');
  assert.equal(await evaluate("!!document.querySelector('.welfare-new')"),false);
  assert.equal(await evaluate("document.querySelectorAll('.welfare-tabs [role=tab]').length"),0);
- assert.deepEqual(exceptions,[]);console.log('PASS 活动真实浏览器：320/390/1280布局、公会分配、卡密/点数/时长领奖、签到重试幂等、目标角色必选、奖励历史、管理员创建双类型/三选一/锁定规则、待办摘要与活动new、签到仅进行中、到期删除及保留奖励、福利页完整布局、整月奖励日历/三类图标/无角色及全过期禁止签到/续期恢复、背景上传预览、未开放入口隐藏/单类型开放/停用切换/全部关闭空状态、旧摘要缺字段兼容/明确空数组/摘要失败回退/鉴权拒绝不回退/失败提示及重试/退出丢弃延迟响应');
+ assert.deepEqual(exceptions,[]);console.log('PASS 活动真实浏览器：320/390/1280布局、公会分配、卡密/点数/时长领奖、签到重试幂等、目标角色必选、奖励历史、管理员创建双类型/三选一/锁定规则、待办摘要与活动new、签到含历史、到期删除及保留奖励、福利页完整布局、整月奖励日历/三类图标/无角色及全过期禁止签到/续期恢复、背景上传预览、未开放入口隐藏/单类型开放/停用切换/全部关闭空状态、旧摘要缺字段兼容/明确空数组/摘要失败回退/鉴权拒绝不回退/失败提示及重试/退出丢弃延迟响应');
 }finally{
  if(socket?.readyState===WebSocket.OPEN){try{await command('Browser.close')}catch{}socket.close()}
  if(child&&child.exitCode===null){await Promise.race([new Promise(r=>child.once('exit',r)),sleep(3000)]);if(child.exitCode===null)child.kill()}

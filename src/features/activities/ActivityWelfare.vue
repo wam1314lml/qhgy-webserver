@@ -6,8 +6,9 @@
     </div>
     <a-alert v-if="error" :message="error" type="error" show-icon class="activity-alert" />
     <a-spin :spinning="loading && activities.length === 0">
-      <div v-if="!loading && !visibleActivities.length && !error" class="activity-empty"><CalendarOutlined v-if="type === 'sign_in'" /><TeamOutlined v-else /><h3>{{ type === 'sign_in' ? '新的签到礼，敬请期待' : '下一场集结，期待与你相见' }}</h3><p>{{ type === 'sign_in' ? '当前没有进行中的签到活动，已领取的奖励仍可在下方查看。' : '活动发布后将在这里展示，过往奖励记录会为你保留。' }}</p></div>
+      <div v-if="!loading && !visibleActivities.length && !error" class="activity-empty"><CalendarOutlined v-if="type === 'sign_in'" /><TeamOutlined v-else /><h3>{{ type === 'sign_in' ? '新的签到礼，敬请期待' : '下一场集结，期待与你相见' }}</h3><p>{{ type === 'sign_in' ? '当前没有可查看的签到活动，已领取的奖励仍可在下方查看。' : '活动发布后将在这里展示，过往奖励记录会为你保留。' }}</p></div>
       <article v-for="activity in visibleActivities" :key="activity.id" class="activity-card" :class="{ 'activity-archived': isEndedRally(activity) }">
+        <SignInHistory :activity="activity" :busy="!!busy">
         <button v-if="isEndedRally(activity)" type="button" class="archive-toggle" :aria-expanded="!!expandedActivities[activity.id]" :aria-controls="`activity-detail-${activity.id}`" :disabled="!!busy" @click="expandedActivities[activity.id] = !expandedActivities[activity.id]">
           <span class="archive-symbol" :class="{ 'archive-gift': pendingRewards(activity) > 0 }"><GiftFilled v-if="pendingRewards(activity) > 0" aria-hidden="true" /><HistoryOutlined v-else aria-hidden="true" /></span>
           <span class="archive-copy">
@@ -63,6 +64,7 @@
           </template>
         </div>
         </div>
+        </SignInHistory>
       </article>
     </a-spin>
 
@@ -89,6 +91,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { Empty, message } from 'ant-design-vue'
 import { CalendarOutlined, CheckCircleOutlined, CheckOutlined, ClockCircleOutlined, DownOutlined, GiftFilled, GiftOutlined, HistoryOutlined, ReloadOutlined, TeamOutlined } from '@ant-design/icons-vue'
 import SignInCalendar from './SignInCalendar.vue'
+import SignInHistory from './SignInHistory.vue'
 import ActivityArtwork from './ActivityArtwork.vue'
 import RewardIcon from './RewardIcon.vue'
 import GuildAllocation from './GuildAllocation.vue'
@@ -103,8 +106,8 @@ useWelfareNotifications()
 const activities = ref<ActivityView[]>([])
 const accounts = ref<ActivityAccount[]>([])
 const visibleActivities = computed(() => activities.value
-  .filter(item => item.type === props.type && (props.type !== 'sign_in' || item.status === 'active'))
-  .sort((a, b) => Number(isEndedRally(a)) - Number(isEndedRally(b)) || b.startAt - a.startAt || b.id - a.id))
+  .filter(item => item.type === props.type && (props.type !== 'sign_in' || item.status === 'active' || item.status === 'ended'))
+  .sort((a, b) => Number(a.status === 'ended') - Number(b.status === 'ended') || b.startAt - a.startAt || b.id - a.id))
 const expandedActivities = ref<Record<number, boolean>>({})
 const selectedGuild = ref<Record<number, number>>({})
 const loading = ref(false)
