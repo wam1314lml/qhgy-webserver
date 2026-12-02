@@ -3268,6 +3268,7 @@ import axios from '../utils/axios'
 import ConfigShareDialog from '../features/config-share/ConfigShareDialog.vue'
 import TransferModeTabs from '../features/config-share/TransferModeTabs.vue'
 import { accountImportApi } from '../features/config-share/accountImportApi'
+import { runBatchImportJob } from '../features/config-share/accountImport'
 import ActivityShopSettings from './game-config/ActivityShopSettings.vue'
 import FmlShopSettings from './game-config/FmlShopSettings.vue'
 import { activityShopCatalogs } from './game-config/activityShop'
@@ -4072,23 +4073,34 @@ const copyConfigToSelectedAccounts = async () => {
     normalizeGameConfigSelects(payload, accountPlatform.value)
     const rangeError = validateFmlRaceScoreRanges(payload.union.fmlRace.acceptRules)
     if (rangeError) throw new Error(rangeError)
+    const platformGroups = new Map<string, { platform: unknown; ids: number[] }>()
+    for (const id of ids) {
+      const targetPlatform = importAccountOptions.value.find(option => option.value === id)?.platform
+      const key = String(targetPlatform ?? '')
+      const group = platformGroups.get(key) || { platform: targetPlatform, ids: [] }
+      group.ids.push(id)
+      platformGroups.set(key, group)
+    }
     const failed: number[] = []
-    for (let index = 0; index < ids.length; index++) {
+    let finishedCount = 0
+    for (const group of platformGroups.values()) {
       if (!current()) return
-      copyConfigProgress.value = `正在复制 ${index + 1}/${ids.length}`
-      try {
-        const targetPayload = JSON.parse(JSON.stringify(payload))
-        normalizeGameConfigSelects(targetPayload, importAccountOptions.value.find(option => option.value === ids[index])?.platform)
-        const saved = await axios.put(
-          `/api/game-accounts/${ids[index]}/setting/import`,
-          targetPayload,
-        )
-        if (!saved.data?.success) throw new Error('复制失败')
-      } catch {
-        failed.push(ids[index])
+      const targetPayload = JSON.parse(JSON.stringify(payload))
+      normalizeGameConfigSelects(targetPayload, group.platform as any)
+      const baseCompleted = finishedCount
+      const results = await runBatchImportJob({
+        ids: group.ids,
+        request: { mode: 'replace', patch: targetPayload },
+        api: accountImportApi,
+        isCurrent: current,
+        onProgress: (completed) => { copyConfigProgress.value = `正在复制 ${baseCompleted + completed}/${ids.length}` },
+      })
+      if (!current()) return
+      finishedCount += group.ids.length
+      for (const item of results) {
+        if (!item.success) failed.push(item.id)
       }
     }
-    if (!current()) return
     copyTargetAccountIds.value = failed
     const succeeded = ids.length - failed.length
     copyConfigProgress.value = failed.length

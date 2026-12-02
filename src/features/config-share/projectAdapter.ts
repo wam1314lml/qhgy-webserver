@@ -39,11 +39,12 @@ export function createProjectShareAdapter<T>(normalize: (config: T) => T,
       if (effects.changes.some(change => !importedPaths.has(change.path))) {
         throw new Error('此分享配置与当前设置存在关联冲突，会影响码中未包含的选项；请先调整相关设置后再导入')
       }
-      const final = mergeConfig(currentObject, projectPatch(payload.config, normalized, shareProject.schema), shareProject.schema)
+      const patch = projectPatch(payload.config, normalized, shareProject.schema)
+      const final = mergeConfig(currentObject, patch, shareProject.schema)
       const groups = Object.keys(shareProject.schema.type === 'object' ? shareProject.schema.properties : {}).map(key => ({
         name: groupNames[key] || key, count: final.changes.filter(change => change.path === key || change.path.startsWith(`${key}.`)).length,
       })).filter(group => group.count > 0)
-      return { config: final.config as unknown as T, groups, count: final.changes.length, ignored }
+      return { config: final.config as unknown as T, groups, count: final.changes.length, ignored, batchPatch: { patch } }
     },
   }
 

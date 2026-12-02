@@ -1,7 +1,7 @@
 import axios from '../../utils/axios'
 import type { ConfigObject } from './core'
 
-import type { AccountImportApi, ImportAccount } from './accountImport'
+import type { AccountImportApi, BatchImportJob, ImportAccount } from './accountImport'
 import { importError } from './accountImport'
 const isObject = (value: unknown): value is ConfigObject =>
   !!value && typeof value === 'object' && !Array.isArray(value)
@@ -15,6 +15,13 @@ function checkResponse(response: { status: number; data: any }) {
     throw new Error(importError({ response }))
   }
   return body
+}
+
+function checkBatchJob(data: any): BatchImportJob {
+  if (!isObject(data) || typeof data.jobId !== 'string' || !Array.isArray(data.results)) {
+    throw new Error('服务端未返回有效的批量导入任务状态，请刷新核对')
+  }
+  return data as unknown as BatchImportJob
 }
 
 export const accountImportApi: AccountImportApi = {
@@ -42,5 +49,13 @@ export const accountImportApi: AccountImportApi = {
   async save(id, config) {
     const body = checkResponse(await axios.put(`/api/game-accounts/${id}/setting/import`, config, options))
     if (isObject(body.data) && body.data.updated === false) throw new Error('服务端未确认配置更新，请刷新核对')
+  },
+  async importBatch(request) {
+    const body = checkResponse(await axios.post('/api/game-accounts/setting/import-batch', request, options))
+    return checkBatchJob(body.data)
+  },
+  async pollImportBatch(jobId) {
+    const body = checkResponse(await axios.get(`/api/game-accounts/setting/import-batch/${encodeURIComponent(jobId)}`, options))
+    return checkBatchJob(body.data)
   },
 }

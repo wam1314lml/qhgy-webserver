@@ -166,7 +166,7 @@ async function applyPreview() {
       importResults.value = []
       const results = await importShareToAccounts({
         ids: selectedAccountIds.value, accounts: accountOptions.value, share: result,
-        adapter: props.adapter, api: importApi.value, isCurrent: () => version === generation,
+        adapter: props.adapter, api: importApi.value, current: props.current, isCurrent: () => version === generation,
         onProgress: (completed, total) => { importProgress.value = `正在导入 ${completed} / ${total}` },
       })
       if (version !== generation) return
