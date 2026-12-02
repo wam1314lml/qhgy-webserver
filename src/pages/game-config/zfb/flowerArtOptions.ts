@@ -35,6 +35,7 @@ export const flowerArtOptions: Array<{ value: string; label: string }> = [
   { value: "5308", label: "甜荷茶坞" },
   { value: "5309", label: "果乐园邀约" },
   { value: "5311", label: "椰风漫曲" },
+  { value: "5313", label: "云隅星虹" },
   { value: "5317", label: "灵境朝辉" },
   { value: "5319", label: "翠拱晴虹" },
   { value: "5401", label: "狐仙泽" },

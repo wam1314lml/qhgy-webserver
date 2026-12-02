@@ -29,6 +29,7 @@ export const orchardFruitOptions: ShopOption[] = [
   { value: 10155, label: "粉穗油菜花(百果券×3880)" },
   { value: 10156, label: "绯樱金鱼草(百果券×3880)" },
   { value: 10157, label: "蜜翎金鱼草(百果券×3880)" },
+  { value: 10171, label: "琥珀枸杞(百果券×3880)" },
   { value: 10009, label: "橙山楂(百果券×4880)" },
   { value: 10018, label: "人参果(百果券×4880)" },
   { value: 10019, label: "越橘(百果券×4880)" },
