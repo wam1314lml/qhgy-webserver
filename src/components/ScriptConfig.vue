@@ -695,6 +695,18 @@
       </a-float-button>
     </a-float-button-group>
 
+    <!-- 左下角更新日志入口（分两行显示） -->
+    <button
+      type="button"
+      class="account-changelog-fab"
+      :class="{ 'account-changelog-fab--unread': hasUnreadChangelog }"
+      aria-label="更新日志"
+      @click="openUpdateLogs"
+    >
+      <span v-if="hasUnreadChangelog" class="account-changelog-new">new</span>
+      <span class="account-changelog-text"><span>更新</span><span>日志</span></span>
+    </button>
+
     <!-- Tour 漫游式引导 -->
     <Tour
       v-model:open="tourOpen"
@@ -715,6 +727,7 @@ import BatchAccountActions from './BatchAccountActions.vue'
 import RedeemUploadDialog from '../features/redeem-upload/RedeemUploadDialog.vue'
 import { ref, onMounted, onUnmounted, watch, onBeforeUnmount, h, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
+import { hasUnreadUpdateLog, markUpdateLogRead } from '../utils/updateLogs'
 import axios from '../utils/axios'
 import { message, Tour, Modal } from 'ant-design-vue'
 import type { TourProps } from 'ant-design-vue'
@@ -1659,6 +1672,29 @@ const handleViewLogs = (accountId: number) => {
 }
 
 const router = useRouter()
+const latestChangelogId = ref(0)
+const hasUnreadChangelog = ref(false)
+
+const checkUnreadUpdateLogs = async () => {
+  try {
+    const res = await axios.get('/api/update-logs/latest')
+    if (res.data?.success) {
+      const latestId = Number(res.data?.data?.latestId || 0)
+      latestChangelogId.value = latestId
+      hasUnreadChangelog.value = hasUnreadUpdateLog(latestId)
+    }
+  } catch {
+    // 静默忽略，不影响账号列表主流程
+  }
+}
+
+const openUpdateLogs = () => {
+  if (latestChangelogId.value > 0) {
+    markUpdateLogRead(latestChangelogId.value)
+  }
+  hasUnreadChangelog.value = false
+  router.push('/changelog')
+}
 
 const SHOW_WECHAT_MINI_PROGRAM_BUTTON = false
 const WECHAT_MINI_PROGRAM_URL =
@@ -3121,6 +3157,7 @@ onMounted(async () => {
 
   await fetchGameAccounts()
   await fetchQuotaOptions()
+  void checkUnreadUpdateLogs()
 
   // 如果是从登录页进入且没有任何账号，自动显示 Tour 引导
   if (previousRoute === 'Login' && accounts.value.length === 0) {
@@ -3436,4 +3473,78 @@ li.ant-dropdown-menu-item.trial-item .anticon,
   color: #e53935 !important;
   box-shadow: 0 3px 10px rgba(229,57,53,0.25) !important;
 } */
+
+
+.account-changelog-fab {
+  position: fixed;
+  z-index: 99;
+  left: 24px;
+  bottom: calc(36px + env(safe-area-inset-bottom));
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #1677ff;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(22, 119, 255, 0.34), 0 3px 6px rgba(0, 0, 0, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+.account-changelog-fab:hover {
+  background: #4096ff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(22, 119, 255, 0.42), 0 3px 8px rgba(0, 0, 0, 0.14);
+}
+.account-changelog-fab:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+.account-changelog-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+}
+.account-changelog-fab--unread {
+  animation: changelog-fab-pulse 1.8s ease-in-out infinite;
+}
+.account-changelog-new {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff4d4f 0%, #ff7a45 100%);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 8px rgba(255, 77, 79, 0.55);
+  border: 1.5px solid #ffffff;
+  pointer-events: none;
+  animation: changelog-new-bounce 1.1s ease-in-out infinite;
+}
+@keyframes changelog-new-bounce {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 1; }
+  45% { transform: translateY(-4px) scale(1.12); opacity: 0.85; }
+  70% { transform: translateY(-1px) scale(1.04); opacity: 1; }
+}
+@keyframes changelog-fab-pulse {
+  0%, 100% { box-shadow: 0 6px 16px rgba(22, 119, 255, 0.36), 0 0 0 0 rgba(255, 77, 79, 0.45); }
+  50% { box-shadow: 0 6px 20px rgba(22, 119, 255, 0.48), 0 0 0 6px rgba(255, 77, 79, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-changelog-fab--unread,
+  .account-changelog-new { animation: none; }
+}
 </style>

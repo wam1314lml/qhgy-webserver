@@ -6,6 +6,7 @@ import GameConfigPage from '../pages/GameConfigPage.vue'
 import FreeStylePlantingPage from '../pages/FreeStylePlantingPage.vue'
 import Help from '../components/HelpPage.vue'
 import ProfilePage from '../pages/ProfilePage.vue'
+import UpdateLogsPage from '../pages/UpdateLogsPage.vue'
 import AgentManagement from '../components/AgentManagement.vue'
 import { updateUserBalance } from '@/utils/userUtils'
 import { isSecondLevelAgentRole } from '@/utils/agentRoles'
@@ -64,6 +65,11 @@ const routes = [
     name: 'AgentManagement',
     component: AgentManagement,
     meta: { requiresSubadmin: true },
+  },
+  {
+    path: '/changelog',
+    name: 'UpdateLogs',
+    component: UpdateLogsPage,
   },
 ]
 

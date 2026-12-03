@@ -133,6 +133,10 @@
           </a-card>
         </a-tab-pane>
 
+        <a-tab-pane key="update-logs" tab="更新日志" v-if="hasModuleAccess('update_logs')">
+          <UpdateLogAdmin :token="token" />
+        </a-tab-pane>
+
         <!-- 充值套餐 -->
         <a-tab-pane key="packages" v-if="hasModuleAccess('recharge_packages')">
           <template #tab>
@@ -2148,6 +2152,7 @@ import RedeemCodeAdmin from './admin/RedeemCodeAdmin.vue'
 import PermissionSettings from './PermissionSettings.vue'
 import AdminPaymentSettings from './AdminPaymentSettings.vue'
 import RechargePackageManagement from './admin/RechargePackageManagement.vue'
+import UpdateLogAdmin from './UpdateLogAdmin.vue'
 import LotteryManagement from './admin/LotteryManagement.vue'
 import CardKeyManagement from './admin/CardKeyManagement.vue'
 import CustomerServiceSettings from './CustomerServiceSettings.vue'
@@ -2331,7 +2336,7 @@ const adminTabs: [string, string[]][] = [
   ['users', ['user_management']], ['invites', ['vip_invites']], ['quota-transfers', ['quota_transfers']],
   ['redeem-codes', ['redeem_codes']],
   ['quota', ['quota_settings']], ['activities', ['activity_management']], ['permissions', ['permission_settings']],
-  ['recharge', ['recharge_packages']], ['packages', ['recharge_packages']], ['lottery', ['lottery_system']],
+  ['recharge', ['recharge_packages']], ['update-logs', ['update_logs']], ['packages', ['recharge_packages']], ['lottery', ['lottery_system']],
   ['card-key', ['card_keys']], ['invite-settings', ['invite_settings']], ['payment-settings', ['payment_settings']],
   ['change-password', ['change_password']], ['batch-filter', ['batch_filter_users']], ['announcements', ['announcements']],
   ['customer-service', ['customer_service']], ['recharge-statistics', ['recharge_records', 'monthly_report', 'statistics']],
