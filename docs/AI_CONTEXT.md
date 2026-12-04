@@ -1,3 +1,8 @@
+## 2026-12-04 公会竞赛任务接取/提交汇总表
+
+- `奇幻果园公会竞赛` 卡片独立折叠区「任务接取/提交汇总」由 `src/utils/fmlRaceTaskHistory.ts` 的 `buildRaceTaskSummary` 从 `奇幻果园公会竞赛` 的 `status === 'success'` 事件筛选，按 `meta.action`（`accept`/`finish`）或无 `meta.action` 时的 `接取任务`/`提交任务` 标题识别，优先取 `meta.task` 并兼容 `desc` 回退，按事件 ID 去重倒序展示 `时间 / 动作 / 任务 / 分数`；失败、待确认、刷新、升级、放弃、删除均不计入。
+- `EvtClient.loadAllOlder` 按 `limit=500` 最多连续加载 10 页覆盖 24 小时，沿用 `pendingModules` 与 `generation` 取消守卫，不改变普通时间线 `loadOlder`；维护 `scripts/test-race-task-summary.mjs`。
+
 ## 2026-12-01 EVT 特调图片盘面
 
 EventCardView的`grid.mode='board'`由EvtBoard渲染，默认展开、按columns固定列数，不受普通网格手机规则影响；其他网格沿原折叠行为。只允许`/evt-assets/qhgy-2048/drink-1.png`～`drink-11.png`，图片失败显示等级文字，不能接受任意事件URL。服务端null grid必须清除旧盘，更新不重置用户手动折叠。原版素材由sync-2048-artwork下载并记录来源哈希，无需后端图片代理。

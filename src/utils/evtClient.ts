@@ -199,6 +199,50 @@ export class EvtClient {
     }
   }
 
+  /** 有界自动连续加载较早历史，供竞赛任务汇总表一次覆盖24小时（关闭/切号自动中止）。 */
+  async loadAllOlder(module: string, options?: { limit?: number; maxPages?: number }) {
+    if (!this.active || this.mode !== 'v2' || this.pendingModules.has(module)) return
+    const initial = this.pages[module] ?? {}
+    if (initial.loaded && !initial.hasMore && !initial.error) return
+    const limit = Math.min(500, Math.max(1, Math.trunc(options?.limit ?? 500)))
+    const maxPages = Math.min(20, Math.max(1, Math.trunc(options?.maxPages ?? 10)))
+    const generation = this.generation
+    this.pendingModules.add(module)
+    this.pages = { ...this.pages, [module]: { ...initial, loading: true, error: '' } }
+    this.changed()
+    try {
+      let cursor = initial.cursor || undefined
+      for (let step = 0; step < maxPages; step++) {
+        const prevCursor = cursor
+        const data = await this.history({ module, direction: 'older', cursor, limit }, generation)
+        if (!this.current(generation)) return
+        this.applyHistory(data)
+        const nextCursor = data.nextCursor || undefined
+        const hasMore = data.hasMore === true && Boolean(nextCursor) && nextCursor !== prevCursor
+        cursor = nextCursor
+        const willContinue = hasMore && step + 1 < maxPages
+        this.pages = {
+          ...this.pages,
+          [module]: { ...this.pages[module], loaded: true, loading: willContinue, cursor: nextCursor ?? null, hasMore, error: '' },
+        }
+        this.changed()
+        if (!willContinue) break
+      }
+    } catch (error: any) {
+      if (this.current(generation)) {
+        this.pages = { ...this.pages, [module]: { ...this.pages[module], loading: false, error: error?.message || '读取失败，请重试' } }
+      }
+    } finally {
+      if (this.current(generation)) {
+        this.pendingModules.delete(module)
+        if (this.pages[module]?.loading) {
+          this.pages = { ...this.pages, [module]: { ...this.pages[module], loading: false } }
+        }
+        this.changed()
+      }
+    }
+  }
+
   ingestFallback(lines: string[]) {
     if (!this.active || this.mode !== 'fallback') return
     this.store.ingest(parseEvtLines(lines), this.now(), true)

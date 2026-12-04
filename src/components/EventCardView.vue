@@ -358,6 +358,60 @@
           </div>
         </template>
 
+        <template v-if="card.module === '奇幻果园公会竞赛'">
+          <div class="evt-section-toggle" @click="toggleSection(card.module, 'raceTasks')">
+            <span>任务接取/提交汇总（接取 {{ raceSummary.acceptCount }} · 提交 {{ raceSummary.finishCount }}）</span>
+            <span class="evt-toggle-arrow">{{ expanded(card.module, 'raceTasks') ? '▲ 收起' : '▼ 展开' }}</span>
+          </div>
+          <div v-if="expanded(card.module, 'raceTasks')" class="evt-race-summary">
+            <div class="evt-race-summary-bar">
+              <div class="evt-race-summary-filters" role="group" aria-label="任务动作筛选">
+                <button type="button" class="evt-race-filter-btn" :aria-pressed="raceTaskFilter === 'all'" @click="raceTaskFilter = 'all'">
+                  全部 ({{ raceSummary.rows.length }})
+                </button>
+                <button type="button" class="evt-race-filter-btn" :aria-pressed="raceTaskFilter === 'accept'" @click="raceTaskFilter = 'accept'">
+                  接取 ({{ raceSummary.acceptCount }})
+                </button>
+                <button type="button" class="evt-race-filter-btn" :aria-pressed="raceTaskFilter === 'finish'" @click="raceTaskFilter = 'finish'">
+                  提交 ({{ raceSummary.finishCount }})
+                </button>
+              </div>
+              <span v-if="raceHistoryLoading" class="evt-race-summary-status">正在扫描24小时记录…</span>
+              <span v-else-if="raceHistoryAllLoaded" class="evt-race-summary-status">已覆盖24小时记录</span>
+            </div>
+            <div v-if="filteredRaceRows.length" class="evt-table-wrap evt-race-summary-wrap">
+              <table class="evt-table evt-race-summary-table">
+                <thead>
+                  <tr>
+                    <th class="evt-race-col-time">时间</th>
+                    <th class="evt-race-col-action">动作</th>
+                    <th>任务</th>
+                    <th class="evt-race-col-score">分数</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in filteredRaceRows" :key="row.id">
+                    <td class="evt-race-cell-time" :title="row.fullTime">{{ row.time }}</td>
+                    <td class="evt-race-cell-action">
+                      <span class="evt-race-action" :class="`evt-race-action--${row.action}`">{{ row.actionLabel }}</span>
+                      <span v-if="row.tag" class="evt-race-action-tag">{{ row.tag }}</span>
+                    </td>
+                    <td class="evt-race-cell-task" :title="row.taskTip">{{ row.task }}</td>
+                    <td class="evt-race-cell-score">{{ row.score }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p v-else class="evt-race-summary-empty">
+              {{ raceHistoryLoading ? '正在扫描24小时任务记录…' : raceSummary.rows.length ? '当前筛选暂无记录' : '最近24小时暂无接取/提交任务记录' }}
+            </p>
+            <p v-if="raceHistoryError" class="evt-race-summary-error">{{ raceHistoryError }}</p>
+            <button v-if="raceHistoryHasMore || raceHistoryError" type="button" class="evt-race-summary-more" :disabled="raceHistoryLoading" @click="loadRaceHistory">
+              {{ raceHistoryLoading ? '正在读取…' : raceHistoryError ? '重试读取' : '加载更早的记录' }}
+            </button>
+          </div>
+        </template>
+
         <!-- ┌─ 组件区 10: 时间线 timeline ─┐ -->
         <template v-if="card.events.length || pages[card.module]?.count || card.layout?.timeline !== false">
           <div class="evt-section-toggle" @click="toggleSection(card.module, 'timeline')">
@@ -385,6 +439,7 @@ import { message } from 'ant-design-vue'
 import type { EvtModuleView, EvtHistoryPage } from '../utils/evtHistoryStorage'
 import EvtTimeline from './EvtTimeline.vue'
 import EvtBoard from './EvtBoard.vue'
+import { buildRaceTaskSummary, raceHistoryModules } from '../utils/fmlRaceTaskHistory'
 import FruitInventoryGrid from './FruitInventoryGrid.vue'
 import { inventoryQualityOf, inventoryQualityNames, type InventoryQualityFilter, type InventoryQualitySort } from '../utils/fruitInventoryQuality'
 
@@ -515,6 +570,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (event: 'refresh'): void
   (event: 'load-history', module: string): void
+  (event: 'load-history-all', module: string): void
   (event: 'categories-change', categories: ModuleCategory[]): void
 }>()
 
@@ -530,11 +586,35 @@ const toggleGrid = (card: EvtCard) => {
   else collapsedBoards.value.add(card.module)
 }
 const expandedSet = ref<Set<string>>(new Set())
+const raceTaskFilter = ref<'all' | 'accept' | 'finish'>('all')
+const raceSummary = computed(() => buildRaceTaskSummary(props.modules))
+const filteredRaceRows = computed(() => raceTaskFilter.value === 'all'
+  ? raceSummary.value.rows
+  : raceSummary.value.rows.filter(row => row.action === raceTaskFilter.value))
+const raceHistoryLoading = computed(() => raceHistoryModules.some(module => props.pages[module]?.loading))
+const raceHistoryHasMore = computed(() => raceHistoryModules.some(module => props.pages[module]?.hasMore))
+const raceHistoryError = computed(() => raceHistoryModules.map(module => props.pages[module]?.error).filter(Boolean).join('；'))
+const raceHistoryAllLoaded = computed(() => raceHistoryModules.length > 0
+  && raceHistoryModules.every(module => props.pages[module]?.loaded && !props.pages[module]?.hasMore && !props.pages[module]?.error))
+const loadRaceHistory = () => {
+  for (const module of raceHistoryModules) {
+    const page = props.pages[module]
+    if (!page?.loading && (!page?.loaded || page.hasMore || page.error)) emit('load-history-all', module)
+  }
+}
+watch(() => props.pages, pages => {
+  if (!expanded('奇幻果园公会竞赛', 'raceTasks')) return
+  for (const module of raceHistoryModules) {
+    const page = pages[module]
+    if (page && !page.loaded && !page.loading && !page.error) emit('load-history-all', module)
+  }
+})
 const expanded    = (module: string, section: string) => expandedSet.value.has(`${module}:${section}`)
 const toggleSection = (module: string, section: string) => {
   const key = `${module}:${section}`
   if (expandedSet.value.has(key)) { expandedSet.value.delete(key) } else {
     expandedSet.value.add(key)
+    if (section === 'raceTasks') loadRaceHistory()
     if (section === 'timeline' && !props.pages[module]?.loaded) emit('load-history', module)
   }
 }
@@ -903,6 +983,28 @@ const formatTime = (ts: number) => {
 .evt-table tr:last-child td { border-bottom:none; }
 .evt-table tr:hover td { background:#f9fafb; }
 
+/* ── 公会竞赛任务接取/提交汇总表 ── */
+.evt-race-summary { padding:8px 0 10px; background:#fff; }
+.evt-race-summary-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 10px; padding:0 12px 8px; }
+.evt-race-summary-filters { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.evt-race-filter-btn { border:1px solid #e5e7eb; border-radius:12px; padding:3px 10px; background:#fff; color:#6b7280; font-size:11px; cursor:pointer; white-space:nowrap; }
+.evt-race-filter-btn[aria-pressed="true"] { border-color:#93c5fd; background:#eff6ff; color:#1d4ed8; font-weight:600; }
+.evt-race-summary-status { font-size:11px; color:#9ca3af; }
+.evt-race-summary-wrap { max-height:min(55vh, 420px); overflow:auto; padding-bottom:0; }
+.evt-race-summary-table thead th { position:sticky; top:0; z-index:1; white-space:nowrap; }
+.evt-race-col-time, .evt-race-cell-time { white-space:nowrap; color:#6b7280; font-variant-numeric:tabular-nums; }
+.evt-race-col-action, .evt-race-cell-action { white-space:nowrap; }
+.evt-race-col-score, .evt-race-cell-score { white-space:nowrap; text-align:right; font-weight:600; }
+.evt-race-cell-task { word-break:break-word; min-width:120px; }
+.evt-race-action { display:inline-block; padding:1px 6px; border-radius:9px; font-size:11px; font-weight:600; }
+.evt-race-action--accept { background:#dbeafe; color:#1e40af; }
+.evt-race-action--finish { background:#d1fae5; color:#065f46; }
+.evt-race-action-tag { display:inline-block; margin-left:4px; padding:1px 5px; border-radius:8px; font-size:10px; font-weight:600; background:#fef3c7; color:#92400e; }
+.evt-race-summary-empty, .evt-race-summary-error { margin:0; padding:8px 14px 2px; font-size:12px; color:#6b7280; }
+.evt-race-summary-error { color:#b91c1c; }
+.evt-race-summary-more { display:block; margin:8px auto 0; padding:5px 16px; border:1px solid #93c5fd; border-radius:5px; color:#1d4ed8; background:#eff6ff; font-size:12px; cursor:pointer; }
+.evt-race-summary-more:disabled { opacity:.6; cursor:not-allowed; }
+
 /* ── 排行榜 ── */
 .evt-rank-tabs { display:flex; flex-wrap:wrap; gap:6px; padding:10px 14px 2px; }
 .evt-rank-tab { border:0; border-radius:14px; padding:5px 16px; background:#f3f4f6; color:#6b7280; font-size:12px; font-weight:600; cursor:pointer; }
@@ -1042,6 +1144,24 @@ const formatTime = (ts: number) => {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .evt-race-summary-bar {
+    padding: 0 8px 6px;
+  }
+
+  .evt-race-summary-wrap {
+    padding: 0 6px;
+  }
+
+  .evt-race-summary-table th,
+  .evt-race-summary-table td {
+    padding: 4px 5px;
+    font-size: 11px;
+  }
+
+  .evt-race-cell-task {
+    min-width: 96px;
   }
 }
 .evt-inventory-search-group { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0; max-width:100%; }

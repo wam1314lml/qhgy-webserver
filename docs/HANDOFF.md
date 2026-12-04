@@ -1,3 +1,10 @@
+## 2026-12-04 公会竞赛 EVT 任务接取/提交汇总表（用户授权Git交付，已推送 origin/main，未部署）
+
+- 按用户需求在 `奇幻果园公会竞赛` 卡片的「事件记录」上方新增独立折叠区「任务接取/提交汇总」表格（`时间 / 动作 / 任务 / 分数`），展示接取/提交汇总计数与 `全部 / 接取 / 提交` 快捷筛选；原完整「事件记录」时间线保持不变。
+- 新增 `src/utils/fmlRaceTaskHistory.ts`（`buildRaceTaskSummary`），从 `奇幻果园公会竞赛` 的 `status === 'success'` 历史事件中严格按 `meta.action === 'accept' | 'finish'`（兼容无 `meta.action` 时的 `接取任务` / `提交任务` 标题）筛选，优先读取 `meta.task.{taskName, score, slotId, progress}` 并兼容旧 `desc` 文本回退，支持 `元宝` 模式标签、按事件 ID 去重与倒序排列。
+- `EvtClient` 新增有界连续分页方法 `loadAllOlder(module, { limit: 500, maxPages: 10 })`，展开汇总表时自动覆盖 24 小时历史并保留代次取消与超出上限后的手动「加载更早的记录」入口；接入 `EventCardView.vue` 与 `LogViewModal.vue`。
+- 验证：`node scripts/test-race-task-summary.mjs` 全部通过；`vue-tsc -p tsconfig.app.json --noEmit` 对改动文件无新增诊断；`npm.cmd run build`（含 `prebuild` / low 混淆）通过。纯前端改动，无需修改脚本、log_server 或 Web API，发布前端 dist 即可生效。
+
 ## 2026-12-02 星蜜吐司、仙人掌果与云隅星虹（Git交付）
 
 - 两渠道选项分别从当前微信1.0.60、支付宝0.0.94静态库生成，现各323水果、810果艺、56花瓶、71百果园商品。新增53054星蜜吐司、51081仙人掌果；指定花瓶5313云隅星虹，完整配方531309为星蜜吐司/仙人掌果/金煌芒。96完整果灵/48有效组合及title/真实ID保持，未按同名迁移配置。

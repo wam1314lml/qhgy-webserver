@@ -93,6 +93,7 @@
               :filter-category="selectedCategory"
               @refresh="reloadEvt"
               @load-history="evtClient.loadOlder($event)"
+              @load-history-all="evtClient.loadAllOlder($event)"
               @categories-change="evtCategories = $event"
             />
           </div>
