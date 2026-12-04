@@ -452,6 +452,14 @@ export interface GameConfig {
       enabledFruitCake: boolean
       enabledSmoke: boolean
     }
+    centenary: {
+      signEnabled: boolean
+      taskRewardEnabled: boolean
+      drawEnabled: boolean
+      rewardEnabled: boolean
+      shopEnabled: boolean
+      shopItemIds: number[]
+    }
     hdReward: {
       enabled: boolean
       hd3013DrawEnabled: boolean

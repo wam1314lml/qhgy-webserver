@@ -727,6 +727,17 @@ export function normalizeGameConfigSelects(config: GameConfig, platform?: unknow
     enabledCuttingFruit: actCardCollect?.enabledCuttingFruit === true,
     enabledFruitCake: actCardCollect?.enabledFruitCake === true,
   }
+  const centenary = asRecord(config.activity.centenary)
+  config.activity.centenary = {
+    signEnabled: centenary?.signEnabled === true,
+    taskRewardEnabled: centenary?.taskRewardEnabled === true,
+    drawEnabled: centenary?.drawEnabled === true,
+    rewardEnabled: centenary?.rewardEnabled === true,
+    shopEnabled: centenary?.shopEnabled === true,
+    shopItemIds: Array.isArray(centenary?.shopItemIds) ? [...new Set(centenary.shopItemIds
+      .filter((value: unknown) => typeof value === 'number' || typeof value === 'string' && value.trim())
+      .map(Number).filter((id: number) => [33107, 32186, 31134, 5321].includes(id)))] : [],
+  }
   const hdReward = asRecord(config.activity.hdReward)
   config.activity.hdReward = {
     enabled: (hdReward?.enabled ?? true) === true,

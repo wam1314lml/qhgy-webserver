@@ -1540,6 +1540,32 @@
               }
             }
           },
+          "centenary": {
+            "type": "object",
+            "properties": {
+              "signEnabled": {
+                "type": "boolean"
+              },
+              "taskRewardEnabled": {
+                "type": "boolean"
+              },
+              "drawEnabled": {
+                "type": "boolean"
+              },
+              "rewardEnabled": {
+                "type": "boolean"
+              },
+              "shopEnabled": {
+                "type": "boolean"
+              },
+              "shopItemIds": {
+                "type": "array",
+                "item": {
+                  "type": "number"
+                }
+              }
+            }
+          },
           "hdReward": {
             "type": "object",
             "properties": {

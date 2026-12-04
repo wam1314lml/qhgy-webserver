@@ -468,6 +468,14 @@ export const createDefaultGameConfig = (): GameConfig =>
         enabledFruitCake: false,
         enabledSmoke: false,
       },
+      centenary: {
+        signEnabled: false,
+        taskRewardEnabled: false,
+        drawEnabled: false,
+        rewardEnabled: false,
+        shopEnabled: false,
+        shopItemIds: [],
+      },
       hdReward: {
         enabled: true,
         hd3013DrawEnabled: false,

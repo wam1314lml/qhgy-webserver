@@ -1,3 +1,7 @@
+## 2026-12-05 百日庆典
+
+在GameConfigPage既有活动页加入activity.centenary五开关和庆典商店兑换顺序；通过原账号配置接口保存，类型/默认/normalize/分享schema同步，无新增页面或后台API。双渠道水果/果艺/花瓶选项和七张原版图标更新。脚本ActCentenaryMgr负责调度和协议，验证入口test-centenary-activities.mjs与check-centenary-ui.py。
+
 ## 2026-12-01 EVT 图片棋盘
 
 新增`src/components/EvtBoard.vue`，EventCardView按统一grid.mode分派图片棋盘；原版特调11级图在public/evt-assets/qhgy-2048，来源清单与下载器sync-2048-artwork配套。脚本仅传已确认棋盘的本地图片路径，不新增账号配置、页面或Web API。现有test-evt-browser新增`--2048-preview`与`--2048-screenshot`参数复核实际脚本合成布局。

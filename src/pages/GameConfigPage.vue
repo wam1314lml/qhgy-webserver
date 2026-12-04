@@ -2796,6 +2796,39 @@
                 :disabled="!config.activity.hdReward.hd3009DrawEnabled"
                 @change="(checked) => handleDiamondCostSwitchChange('activity.hdReward.hd3009GiftEnabled', checked === true)" />
             </CustomFormItem>
+            <Divider orientation="left">百日庆典</Divider>
+            <CustomFormItem label="庆典七日福利签到" name="activity.centenary.signEnabled"
+              tooltip="默认关闭。领取当天免费签到奖励；错过的天数需花勾玉补签，请在游戏内手动处理。">
+              <Switch v-model:checked="config.activity.centenary.signEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="庆典任务领奖" name="activity.centenary.taskRewardEnabled"
+              tooltip="默认关闭。领取已达标任务及今日任务进度奖励；广告任务仅在免广告权益有效或广告会话已完成时领取。">
+              <Switch v-model:checked="config.activity.centenary.taskRewardEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="自动放气球" name="activity.centenary.drawEnabled"
+              tooltip="默认关闭。使用已有气球，按10次、5次、1次自动放飞；数量不足时等待。">
+              <Switch v-model:checked="config.activity.centenary.drawEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="庆典进度与图鉴领奖" name="activity.centenary.rewardEnabled"
+              tooltip="默认关闭。领取已达到庆典值的进度奖励，以及已集齐气球的图鉴奖励；可独立开启。">
+              <Switch v-model:checked="config.activity.centenary.rewardEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="庆典商店兑换" name="activity.centenary.shopEnabled"
+              tooltip="默认关闭。活动期间使用庆典币兑换所选商品，达到限购后继续下一件。">
+              <Switch v-model:checked="config.activity.centenary.shopEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="庆典兑换顺序" name="activity.centenary.shopItemIds"
+              tooltip="按选择顺序兑换；首件余额不足时存币等待。留空不兑换，可删除后重选调整顺序。价格与限购以当期游戏为准。">
+              <Select v-model:value="config.activity.centenary.shopItemIds" mode="multiple"
+                :disabled="!config.activity.centenary.shopEnabled" placeholder="按优先顺序选择商品"
+                style="width: 100%; max-width: 440px" option-filter-prop="label"
+                :options="[
+                  { value: 33107, label: '云航欢庆种子 · 5800庆典币' },
+                  { value: 32186, label: '庆典糖果种子 · 2100庆典币' },
+                  { value: 31134, label: '车厘子种子 · 1200庆典币' },
+                  { value: 5321, label: '庆典舞台 · 500庆典币' },
+                ]" />
+            </CustomFormItem>
             <Divider orientation="left">感恩乐颂</Divider>
             <CustomFormItem label="感恩七日福利签到" name="activity.hdReward.hd4812SignEnabled"
               tooltip="默认关闭。领取感恩乐颂中已达到登录天数、尚未领取的七日福利，可补领已解锁奖励。">
