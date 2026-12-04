@@ -718,10 +718,59 @@
               </div>
             </template>
 
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+              <a-space wrap>
+                <a-button size="small" @click="toggleSelectCurrentPageServers" :disabled="currentPageScriptServers.length === 0">
+                  {{ isCurrentPageAllServersSelected ? '取消勾选本页' : '勾选本页' }}
+                </a-button>
+                <a-button v-if="selectedServerIds.length > 0" size="small" @click="selectedServerIds = []">
+                  清空已选
+                </a-button>
+                <span style="font-size: 13px; color: #666;">
+                  已选 <strong>{{ selectedServerIds.length }}</strong> 台服务器
+                </span>
+              </a-space>
+              <a-space wrap>
+                <a-popconfirm
+                  :title="`确定要批量启用已选的 ${selectedServerIds.length} 台服务器吗？`"
+                  ok-text="确定"
+                  cancel-text="取消"
+                  :disabled="selectedServerIds.length === 0 || batchUpdatingServerStatus"
+                  @confirm="batchUpdateServerStatus('active')"
+                >
+                  <a-button
+                    type="primary"
+                    size="small"
+                    :disabled="selectedServerIds.length === 0"
+                    :loading="batchUpdatingServerStatus"
+                  >
+                    批量启用
+                  </a-button>
+                </a-popconfirm>
+                <a-popconfirm
+                  :title="`确定要批量停用已选的 ${selectedServerIds.length} 台服务器吗？`"
+                  ok-text="确定"
+                  cancel-text="取消"
+                  :disabled="selectedServerIds.length === 0 || batchUpdatingServerStatus"
+                  @confirm="batchUpdateServerStatus('inactive')"
+                >
+                  <a-button
+                    danger
+                    size="small"
+                    :disabled="selectedServerIds.length === 0"
+                    :loading="batchUpdatingServerStatus"
+                  >
+                    批量停用
+                  </a-button>
+                </a-popconfirm>
+              </a-space>
+            </div>
+
             <custom-table
               :columns="serverColumns"
               :data-source="scriptServers"
               :loading="loadingServers"
+              :row-selection="serverRowSelection"
               row-key="id"
               :pagination="{
                 current: serverCurrentPage,
@@ -2437,6 +2486,68 @@ const importing = ref(false) // 导入中loading
 const serverFormRef = ref<FormInstance>()
 const serverPageSize = ref(50) // 服务器表格每页显示数量
 const serverCurrentPage = ref(1) // 服务器表格当前页
+const selectedServerIds = ref<string[]>([]) // 已勾选服务器ID
+const batchUpdatingServerStatus = ref(false) // 批量启用/停用loading
+
+const currentPageScriptServers = computed(() => {
+  const start = (serverCurrentPage.value - 1) * serverPageSize.value
+  return scriptServers.value.slice(start, start + serverPageSize.value)
+})
+
+const isCurrentPageAllServersSelected = computed(() => {
+  const pageItems = currentPageScriptServers.value
+  if (pageItems.length === 0) return false
+  const selectedSet = new Set(selectedServerIds.value)
+  return pageItems.every((item: any) => selectedSet.has(String(item.id)))
+})
+
+const serverRowSelection = computed(() => ({
+  selectedRowKeys: selectedServerIds.value,
+  preserveSelectedRowKeys: true,
+  onChange: (keys: (string | number)[]) => {
+    selectedServerIds.value = keys.map((k) => String(k))
+  },
+}))
+
+const toggleSelectCurrentPageServers = () => {
+  const pageIds = currentPageScriptServers.value.map((item: any) => String(item.id))
+  if (pageIds.length === 0) return
+  const selectedSet = new Set(selectedServerIds.value)
+  if (isCurrentPageAllServersSelected.value) {
+    for (const id of pageIds) selectedSet.delete(id)
+  } else {
+    for (const id of pageIds) selectedSet.add(id)
+  }
+  selectedServerIds.value = Array.from(selectedSet)
+}
+
+const batchUpdateServerStatus = async (status: 'active' | 'inactive') => {
+  if (selectedServerIds.value.length === 0) {
+    message.warning('请先勾选需要操作的服务器')
+    return
+  }
+  const actionLabel = status === 'active' ? '启用' : '停用'
+  batchUpdatingServerStatus.value = true
+  try {
+    const response = await axios.put(
+      '/api/admin/script-servers/batch-status',
+      { ids: selectedServerIds.value, status },
+      { headers: { Authorization: `Bearer ${props.token}` } },
+    )
+    if (response.data?.success) {
+      message.success(response.data.message || `批量${actionLabel}成功`)
+      selectedServerIds.value = []
+      await loadScriptServers()
+    } else {
+      message.error(response.data?.message || `批量${actionLabel}失败`)
+    }
+  } catch (error: any) {
+    console.error(`批量${actionLabel}服务器失败:`, error)
+    message.error(error?.response?.data?.message || `批量${actionLabel}失败`)
+  } finally {
+    batchUpdatingServerStatus.value = false
+  }
+}
 
 // 服务器表单数据
 const serverForm = ref({
@@ -4389,6 +4500,8 @@ const loadScriptServers = async () => {
 
     if (response.data.success) {
       scriptServers.value = response.data.data
+      const validIds = new Set((response.data.data || []).map((s: any) => String(s.id)))
+      selectedServerIds.value = selectedServerIds.value.filter((id) => validIds.has(id))
     } else {
       message.error(response.data.message || '加载服务器列表失败')
     }
