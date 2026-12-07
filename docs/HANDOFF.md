@@ -1,3 +1,11 @@
+## 2026-12-07 抖音小程序扫码二维码显示与重认证适配（授权 Git 交付，未部署）
+
+- 配套果园 Web 后端内置抖音小程序 OAuth 扫码与 uid 校验/命名改造：
+  - `src/components/AddAccountModal.vue`：`handleDouyinLogin` 直接消费 `/api/douyin/scan/start` 返回的 `qr_png_b64`（同时兼容 `/poll` 补图），重置 `douyinBindingInProgress` 防卡死，在 `/api/douyin/scan/bind` 与 `/api/douyin/scan/bind_confirm` 透传 `sid`，以服务端核验的果园 SDK `uid` 作为 `douyinUid`。
+  - `src/components/ScriptConfig.vue`：抖音账号菜单新增手动「抖音小程序重新扫码」入口（与启动触发的自动重认证区分 `autoStart`），轮询处理补齐 `uid_mismatch` 与 4xx 错误提示并停止轮询。
+  - `src/components/DouyinReauthModal.vue`：提示文案更新为抖音小程序授权扫码引导。
+- 验证：`vue-tsc` 及 `npm run build`（含 `prebuild` 分享 schema 同步及 low 混淆）通过；需与脚本端、Web 后端配套发布。
+
 ## 2026-12-05 百日庆典与新水果（用户授权Git交付，未部署）
 
 - 活动页新增百日庆典当天免费签到、任务领奖、自动放气球、庆典进度/图鉴、庆典商店兑换五个独立开关，默认关闭；兑换顺序多选默认空，关闭商店保留顺序，首件余额不足时存币等待。对接脚本activity.centenary，不自动购买付费礼包或勾玉补签。

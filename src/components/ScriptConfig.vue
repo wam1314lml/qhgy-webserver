@@ -110,6 +110,12 @@
                         </template>
                         三十天扫码保持（防掉线）
                       </a-menu-item>
+                      <a-menu-item v-if="account.platform === 2" key="douyinReauth">
+                        <template #icon>
+                          <SyncOutlined />
+                        </template>
+                        抖音小程序重新扫码
+                      </a-menu-item>
                       <a-menu-item v-if="account.platform === 4" key="mobileSmsReauth">
                         <template #icon>
                           <SyncOutlined />
@@ -1453,6 +1459,8 @@ const handleMenuClick = (e: any, account: GameAccount) => {
     handleUpdatePassword(accountId)
   } else if (key === 'alipayRescan') {
     handleAlipayRescan(account)
+  } else if (key === 'douyinReauth') {
+    handleDouyinReauth(account.id, false)
   } else if (key === 'mobileSmsReauth') {
     openMobileSmsReauthModal(account.id, false)
   } else if (key === 'delete') {
@@ -1752,6 +1760,7 @@ const douyinReauthScanStatus = ref('')
 let douyinReauthPollTimer: ReturnType<typeof setInterval> | null = null
 let douyinReauthPollInFlight = false
 const douyinReauthHandled = ref(false)
+const douyinReauthAutoStart = ref(true)
 
 // 微信重认证相关状态
 type WxReauthPhase = 'prompt' | 'starting' | 'scanning' | 'expired' | 'error'
@@ -2555,9 +2564,10 @@ const completeReauthAfterScan = async (
   }
 }
 
-const handleDouyinReauth = async (accountId: number) => {
+const handleDouyinReauth = async (accountId: number, autoStart = true) => {
   try {
     douyinReauthHandled.value = false
+    douyinReauthAutoStart.value = autoStart
     const resp = await axios.post('/api/douyin/scan/reauth/start', {
       accountId,
     })
@@ -2658,21 +2668,33 @@ const startDouyinReauthPolling = (accountId: number, sid: string) => {
 
       // 成功完成
       if (d.ok && d.scan_status === 'reauth_done') {
+        const shouldAutoStart = douyinReauthAutoStart.value
         douyinReauthHandled.value = true
         stopDouyinReauthPolling()
         douyinReauthVisible.value = false
-        await completeDouyinReauthAfterScan(accountId)
+        if (shouldAutoStart) {
+          await completeDouyinReauthAfterScan(accountId)
+        } else {
+          message.success(d.message || '抖音小程序重新扫码成功，token 已更新')
+          await fetchGameAccounts()
+        }
         return
       }
 
-      // 过期或出错
-      if (d.scan_status === 'expired' || d.scan_status === 'error') {
+      // 过期、身份不匹配或出错
+      if (d.scan_status === 'expired' || d.scan_status === 'error' || d.scan_status === 'uid_mismatch') {
         stopDouyinReauthPolling()
         douyinReauthVisible.value = false
-        message.error(d.err || '扫码失败，请重试', 5)
+        message.error(d.err || d.scan_err || '扫码失败，请重试', 5)
       }
     } catch (pollErr: any) {
       console.error('[douyinReauth] 轮询失败:', pollErr.message)
+      const status = pollErr?.response?.status
+      if (status && [400, 403, 404, 410].includes(status)) {
+        stopDouyinReauthPolling()
+        douyinReauthVisible.value = false
+        message.error(pollErr.response?.data?.err || '扫码会话已失效或校验失败，请重试', 5)
+      }
     } finally {
       douyinReauthPollInFlight = false
     }

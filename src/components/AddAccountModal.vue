@@ -1360,6 +1360,8 @@ const stopDouyinPoll = () => {
 const handleDouyinLogin = async () => {
   if (isConversionChannel.value) return
   stopDouyinPoll()
+  douyinBindingInProgress = false
+  douyinSid.value = ''
   douyinQrB64.value = ''
   douyinScanStatus.value = 'waiting'
   douyinLoginDone.value = false
@@ -1375,6 +1377,10 @@ const handleDouyinLogin = async () => {
       return
     }
     douyinSid.value = res.data.sid || ''
+    // 内置小程序扫码在 start 直接返回二维码图片，poll 仅返回状态；保留 poll 补图兼容。
+    if (res.data.qr_png_b64) {
+      finishDouyinQrLoading(res.data.qr_png_b64)
+    }
     startDouyinPoll()
   } catch (err: any) {
     resetDouyinQrLoading()
@@ -1424,7 +1430,8 @@ const startDouyinPoll = () => {
         await handleDouyinAfterScan(d)
       } else if (d.scan_status === 'expired' || d.scan_status === 'error') {
         stopDouyinPoll()
-        message.warning(d.scan_err || '二维码已过期，请重新获取')
+        resetDouyinQrLoading()
+        message.warning(d.err || d.scan_err || '二维码已过期，请重新获取')
       }
     } catch (err: any) {
       if (!isCurrent()) return
@@ -1451,22 +1458,23 @@ const startDouyinPoll = () => {
 const handleDouyinAfterScan = async (scanResult: any) => {
   loading.value = true
   try {
-    // game_token/game_open_id/game_content 只有约5分钟有效期，不再传递
-    // 只传永久有效的 code/anonymousCode/sessionid
+    // 传递本次服务端签发的 sid，后端按小程序扫码结果读取果园 SDK uid 与区服列表
     const resp = await axios.post('/api/douyin/scan/bind', {
+      sid: douyinSid.value,
       dy_code: scanResult.dy_code || scanResult.code || '',
       dy_anonymous_code: scanResult.dy_anonymous_code || scanResult.anonymousCode || '',
       dy_is_login: scanResult.dy_is_login ?? scanResult.isLogin ?? true,
       sessionid: scanResult.sessionid || '',
-      douyin_uid: scanResult.douyin_uid || scanResult.game_open_id || '',
+      douyin_uid: scanResult.uid || scanResult.douyin_uid || '',
     })
     if (!resp.data.ok) {
+      douyinScanStatus.value = 'error'
       message.error(resp.data.err || '获取服务器列表失败')
       return
     }
     douyinDyToken.value = resp.data.dyToken
     douyinServers.value = resp.data.servers || []
-    douyinUid.value = resp.data.douyin_uid || scanResult.douyin_uid || ''
+    douyinUid.value = resp.data.uid || resp.data.douyin_uid || scanResult.uid || scanResult.douyin_uid || ''
     douyinLoginDone.value = true
 
     // 把抖音服务器列表推进 serverList 供选择
@@ -1480,9 +1488,11 @@ const handleDouyinAfterScan = async (scanResult: any) => {
       currentStep.value = 'server'
     }, 500)
   } catch (err: any) {
+    douyinScanStatus.value = 'error'
     message.error(err.response?.data?.err || '取服务器列表失败')
   } finally {
     loading.value = false
+    douyinBindingInProgress = false
   }
 }
 
@@ -1978,8 +1988,9 @@ const handleBind = async () => {
   try {
     // 抖音扫码登录绑定流程
     if (selectedChannel.value === 2 && douyinLoginDone.value) {
-      console.log('🎮 使用抖音扫码登录绑定流程')
+      console.log('🎮 使用抖音小程序扫码登录绑定流程')
       const bindPayload = {
+        sid: douyinSid.value,
         dyToken: douyinDyToken.value,
         server_id: selectedServer.value.serverId ?? selectedServer.value.grpId,
         server_name:
