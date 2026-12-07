@@ -1,6 +1,6 @@
 <template>
   <div class="script-config-container">
-    <BatchAccountActions :accounts="accounts" :disabled="isLoading || operatingAccounts.size > 0 || showAddModal || showQuotaModal || addingQuota || showDeleteModal || showUpdatePasswordModal || showQuotaConfirmModal || douyinReauthVisible || wxReauthVisible"
+    <BatchAccountActions :accounts="accounts" :disabled="isLoading || operatingAccounts.size > 0 || showAddModal || showQuotaModal || addingQuota || showDeleteModal || showUpdatePasswordModal || showQuotaConfirmModal || douyinReauthVisible || wxReauthVisible || mobileSmsReauthVisible"
       :owner-key="String(props.user?.id || '') + ':' + props.token" :get-started="getBatchAccountStarted"
       @busy="setBatchBusy" @started="markAccountStarted" @balance="updateBatchBalance" @finished="refreshAfterBatch" />
     <div class="accounts-grid">
@@ -48,6 +48,10 @@
                   width="18"
                   class="v-sub"
                 />
+                <span
+                  v-if="account.platform === 4"
+                  class="mobile-sms-platform-tag"
+                >手机</span>
                 {{ account.server_name || account.server_id }}
               </div>
               <div class="account-menu">
@@ -106,8 +110,14 @@
                         </template>
                         三十天扫码保持（防掉线）
                       </a-menu-item>
+                      <a-menu-item v-if="account.platform === 4" key="mobileSmsReauth">
+                        <template #icon>
+                          <SyncOutlined />
+                        </template>
+                        手机验证码更新Token
+                      </a-menu-item>
                       <a-menu-item
-                        v-if="account.platform !== 1 && account.platform !== 2"
+                        v-if="account.platform !== 1 && account.platform !== 2 && account.platform !== 4"
                         key="updatePassword"
                       >
                         <template #icon>
@@ -566,6 +576,16 @@
       />
     </a-modal>
 
+    <!-- 手机验证码重认证弹窗 -->
+    <MobileSmsReauthModal
+      :open="mobileSmsReauthVisible"
+      :account-id="mobileSmsReauthAccountId"
+      :account-name="mobileSmsReauthAccountName"
+      :server-name="mobileSmsReauthServerName"
+      @cancel="handleMobileSmsReauthCancel"
+      @success="handleMobileSmsReauthSuccess"
+    />
+
     <!-- 客服模态框 -->
     <a-modal
       v-model:open="showCustomerServiceModal"
@@ -750,7 +770,9 @@ import UpdatePasswordModal from './UpdatePasswordModal.vue'
 import AlipayReauthModal from './AlipayReauthModal.vue'
 import DouyinReauthModal from './DouyinReauthModal.vue'
 import WxReauthModal from './WxReauthModal.vue'
+import MobileSmsReauthModal from './MobileSmsReauthModal.vue'
 import { getSafeWxReauthError, isWxReauthRequired } from '../utils/wxReauth'
+import { isMobileSmsReauthRequired } from '../utils/mobileSmsLogin'
 import { updateUserBalance } from '../utils/userUtils'
 import { fetchPlayerRecordsWithRetry, hasPlayerRecordState, isAccountAlreadyRunning } from '../utils/playerRecordRetry'
 import { getTeamOrderDay, getNextTeamOrderDayDelay, getTodayTeamOrderStats } from '../utils/teamOrderStats'
@@ -1431,6 +1453,8 @@ const handleMenuClick = (e: any, account: GameAccount) => {
     handleUpdatePassword(accountId)
   } else if (key === 'alipayRescan') {
     handleAlipayRescan(account)
+  } else if (key === 'mobileSmsReauth') {
+    openMobileSmsReauthModal(account.id, false)
   } else if (key === 'delete') {
     if (getAccountStartedStatus(account)) {
       message.warning('请先停止账号后再删除！')
@@ -1748,6 +1772,45 @@ let wxReauthPollTimer: ReturnType<typeof setInterval> | null = null
 let wxReauthPollController: AbortController | null = null
 let wxReauthStartController: AbortController | null = null
 let wxReauthPollInFlight = false
+
+// 手机验证码重认证弹窗状态
+const mobileSmsReauthVisible = ref(false)
+const mobileSmsReauthAccountId = ref(0)
+const mobileSmsReauthAccountName = ref('')
+const mobileSmsReauthServerName = ref('')
+const mobileSmsReauthAutoStart = ref(false)
+
+const openMobileSmsReauthModal = (accountId: number, autoStart = true) => {
+  const account = accounts.value.find((item) => item.id === accountId)
+  mobileSmsReauthAccountId.value = accountId
+  mobileSmsReauthAccountName.value = account?.username || account?.nickname || String(accountId)
+  mobileSmsReauthServerName.value = account?.server_name || account?.server_id || ''
+  mobileSmsReauthAutoStart.value = autoStart
+  mobileSmsReauthVisible.value = true
+}
+
+const handleMobileSmsReauthCancel = () => {
+  mobileSmsReauthVisible.value = false
+  mobileSmsReauthAccountId.value = 0
+  mobileSmsReauthAccountName.value = ''
+  mobileSmsReauthServerName.value = ''
+  mobileSmsReauthAutoStart.value = false
+}
+
+const handleMobileSmsReauthSuccess = async (accountId: number) => {
+  const shouldStart = mobileSmsReauthAutoStart.value
+  handleMobileSmsReauthCancel()
+  if (shouldStart) {
+    await completeReauthAfterScan(
+      accountId,
+      '手机验证码',
+      'MOBILE_SMS_REAUTH_REQUIRED',
+      (id) => openMobileSmsReauthModal(id, true),
+    )
+  } else {
+    await fetchAndUpdateSingleAccountRecord(accountId, true)
+  }
+}
 let wxReauthPollErrors = 0
 let wxReauthDeadlineAt = 0
 let wxReauthHandled = false
@@ -2113,6 +2176,8 @@ const handleToggleAccount = async (accountId: number, currentStatus: string) => 
       await handleAlipayReauth(accountId)
     } else if (isWxReauthRequired(response.data)) {
       await openWxReauthPrompt(accountId)
+    } else if (isMobileSmsReauthRequired(response.data)) {
+      openMobileSmsReauthModal(accountId, true)
     } else {
       const detail = response.data.data?.msg
       message.error((response.data.message || '操作失败') + (detail ? `: ${detail}` : ''))
@@ -2127,6 +2192,8 @@ const handleToggleAccount = async (accountId: number, currentStatus: string) => 
       await handleAlipayReauth(accountId)
     } else if (isWxReauthRequired(error.response?.data)) {
       await openWxReauthPrompt(accountId)
+    } else if (isMobileSmsReauthRequired(error.response?.data)) {
+      openMobileSmsReauthModal(accountId, true)
     } else {
       const detail = error.response?.data?.data?.msg
       message.error((error.response?.data?.message || '操作失败，请稍后重试') + (detail ? `: ${detail}` : ''))
@@ -3546,5 +3613,17 @@ li.ant-dropdown-menu-item.trial-item .anticon,
 @media (prefers-reduced-motion: reduce) {
   .account-changelog-fab--unread,
   .account-changelog-new { animation: none; }
+}
+.mobile-sms-platform-tag {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 5px;
+  font-size: 11px;
+  line-height: 17px;
+  color: #08979c;
+  background: #e6fffb;
+  border: 1px solid #87e8de;
+  border-radius: 4px;
+  vertical-align: middle;
 }
 </style>

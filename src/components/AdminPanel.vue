@@ -514,6 +514,7 @@
                     <a-select-option :value="1">支付宝(1)</a-select-option>
                     <a-select-option :value="2">抖音(2)</a-select-option>
                     <a-select-option :value="3">微信(3)</a-select-option>
+                    <a-select-option :value="4">手机验证码(4)</a-select-option>
                   </a-select>
                   <a-button type="primary" @click="loadExpiredAccounts" :loading="expiredAccountsLoading">
                     <SearchOutlined />
@@ -612,6 +613,7 @@
                     <a-select-option :value="1">支付宝(1)</a-select-option>
                     <a-select-option :value="2">抖音(2)</a-select-option>
                     <a-select-option :value="3">微信(3)</a-select-option>
+                    <a-select-option :value="4">手机验证码(4)</a-select-option>
                   </a-select>
                   <a-button type="primary" @click="loadNeverRenewedAccounts" :loading="neverRenewedAccountsLoading">
                     <SearchOutlined />
@@ -807,7 +809,7 @@
                 <template v-if="column.key === 'allowed_platforms'">
                   <template v-if="record.allowed_platforms">
                     <a-tag v-for="p in (() => { try { return JSON.parse(record.allowed_platforms) } catch { return [] } })()" :key="p" color="blue" style="margin:2px">
-                      {{ p === 0 ? '普通' : p === 1 ? '支付宝' : p === 2 ? '抖音' : p === 3 ? '微信' : p }}
+                      {{ p === 0 ? '普通' : p === 1 ? '支付宝' : p === 2 ? '抖音' : p === 3 ? '微信' : p === 4 ? '手机验证码' : p }}
                     </a-tag>
                   </template>
                   <span v-else style="color:#999">不限制</span>
@@ -1037,6 +1039,7 @@
                   <a-select-option :value="1">支付宝</a-select-option>
                   <a-select-option :value="2">抖音</a-select-option>
                   <a-select-option :value="3">微信</a-select-option>
+                  <a-select-option :value="4">手机验证码</a-select-option>
                 </a-select>
                 <a-select
                   v-model:value="gameAccountsFilter.is_online"
@@ -1222,6 +1225,7 @@
                   <a-select-option :value="1">支付宝(1)</a-select-option>
                   <a-select-option :value="2">抖音(2)</a-select-option>
                   <a-select-option :value="3">微信(3)</a-select-option>
+                  <a-select-option :value="4">手机验证码(4)</a-select-option>
                 </a-select>
               </a-form-item>
               <a-form-item label="排除IP">
@@ -1327,8 +1331,8 @@
             >
               <template #bodyCell="{ column, record }">
                 <template v-if="column.key === 'platform'">
-                  <a-tag :color="['default','blue','purple','orange'][record.platform] || 'default'">
-                    {{ ['普通','支付宝','抖音','微信'][record.platform] || record.platform }}
+                  <a-tag :color="['default','blue','purple','orange','cyan'][record.platform] || 'default'">
+                    {{ ['普通','支付宝','抖音','微信','手机验证码'][record.platform] || record.platform }}
                   </a-tag>
                 </template>
                 <template v-if="column.key === 'expire_time'">
@@ -1682,6 +1686,7 @@
                 { label: '1 - 支付宝', value: 1 },
                 { label: '2 - 抖音', value: 2 },
                 { label: '3 - 微信', value: 3 },
+                { label: '4 - 手机验证码', value: 4 },
               ]"
               allow-clear
             />
@@ -4052,6 +4057,7 @@ const getPlatformName = (platform: number): string => {
     1: '支付宝',
     2: '抖音',
     3: '微信',
+    4: '手机验证码',
   }
   return platformMap[platform] || '未知'
 }
@@ -4063,6 +4069,7 @@ const getPlatformColor = (platform: number): string => {
     1: 'blue',
     2: 'purple',
     3: 'orange',
+    4: 'cyan',
   }
   return colorMap[platform] || 'default'
 }

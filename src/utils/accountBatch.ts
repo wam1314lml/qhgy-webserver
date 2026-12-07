@@ -83,6 +83,9 @@ export async function runAccountBatch(options: {
 }
 
 function actionFailure(response?: ActionResponse) {
+  if (response?.code === 'MOBILE_SMS_REAUTH_REQUIRED') {
+    return '需要重新通过手机验证码更新Token，请在该账号单独操作'
+  }
   if (response?.code === 'ALIPAY_REAUTH_REQUIRED' || response?.code === 'HUAWEI_REAUTH_REQUIRED' || response?.code === 'CHANNEL_REAUTH_REQUIRED' || response?.code === 'DOUYIN_REAUTH_REQUIRED' || response?.code === 'WX_REAUTH_REQUIRED') {
     return '需要重新扫码认证，请在该账号单独操作'
   }

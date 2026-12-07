@@ -21,11 +21,18 @@
         <div v-if="currentStep === 'channel'" class="step-panel">
           <h4>选择游戏渠道</h4>
           <a-radio-group v-model:value="selectedChannel" class="channel-options">
-            <!-- 果园微信、支付宝、抖音及官方账号密码渠道。 -->
+            <!-- 果园账号密码、手机验证码、支付宝、抖音及微信渠道。 -->
             <a-radio :value="0" class="channel-option">
               <div class="channel-content">
                 <div class="channel-icon-wrapper channel-icon-app">
                   <span class="account-password-text">账号密码</span>
+                </div>
+              </div>
+            </a-radio>
+            <a-radio :value="4" class="channel-option">
+              <div class="channel-content">
+                <div class="channel-icon-wrapper channel-icon-mobile">
+                  <span class="account-password-text">手机验证码</span>
                 </div>
               </div>
             </a-radio>
@@ -174,10 +181,89 @@
               </a-form-item>
             </a-form>
           </div>
+
+          <!-- 手机验证码登录界面 -->
+          <div v-else-if="isMobileSmsPlatform(selectedChannel)" class="mobile-sms-login">
+            <a-form
+              ref="mobileSmsFormRef"
+              :model="mobileSmsForm"
+              :rules="mobileSmsRules"
+              layout="vertical"
+              class="login-form mt-5"
+            >
+              <a-form-item label="手机号" name="mobile" class="form-group">
+                <div class="mobile-sms-code-row">
+                  <a-input
+                    v-model:value.trim="mobileSmsForm.mobile"
+                    placeholder="请输入已注册掌玩账号的 11 位手机号"
+                    :maxlength="11"
+                    class="form-input"
+                    size="large"
+                  />
+                  <a-button
+                    type="primary"
+                    size="large"
+                    class="mobile-sms-send-btn"
+                    :loading="mobileSmsSending"
+                    :disabled="mobileSmsSending || mobileSmsCooldown > 0 || loading"
+                    @click="handleSendMobileSmsCode"
+                  >
+                    {{ mobileSmsCooldown > 0 ? `${mobileSmsCooldown}秒后重发` : '获取验证码' }}
+                  </a-button>
+                </div>
+              </a-form-item>
+              <a-form-item label="短信验证码" name="code" class="form-group">
+                <a-input
+                  v-model:value.trim="mobileSmsForm.code"
+                  placeholder="请输入收到的短信验证码"
+                  :maxlength="12"
+                  class="form-input"
+                  size="large"
+                  @keyup.enter="handleNextStep"
+                />
+              </a-form-item>
+              <p class="mobile-sms-tip">
+                验证通过后将列出该手机号关联的掌玩账号，您可自由选择账号读取游戏大区并绑定。
+              </p>
+            </a-form>
+          </div>
+        </div>
+
+        <!-- 选择掌玩账号（仅手机验证码渠道） -->
+        <div v-if="currentStep === 'account'" class="step-panel">
+          <h4>选择掌玩账号</h4>
+          <p class="mobile-sms-account-hint">
+            该手机号共查询到 {{ mobileSmsAccounts.length }} 个掌玩账号，请选择要读取大区的账号：
+          </p>
+          <a-radio-group
+            v-model:value="selectedMobileMemberId"
+            class="mobile-account-list"
+          >
+            <a-radio
+              v-for="item in mobileSmsAccounts"
+              :key="item.memberId"
+              :value="item.memberId"
+              class="mobile-account-item"
+            >
+              <div class="mobile-account-card">
+                <div class="mobile-account-main">
+                  <span class="mobile-account-name">{{ item.username }}</span>
+                  <span v-if="item.nickname && item.nickname !== item.username" class="mobile-account-nick">
+                    {{ item.nickname }}
+                  </span>
+                </div>
+                <div class="mobile-account-meta">账号 ID：{{ item.memberId }}</div>
+              </div>
+            </a-radio>
+          </a-radio-group>
         </div>
 
         <!-- 选择区服 -->
         <div v-if="currentStep === 'server'" class="step-panel">
+          <div v-if="isMobileSmsPlatform(selectedChannel) && mobileSmsSelectedUsername" class="mobile-selected-summary">
+            当前已选掌玩账号：<strong>{{ mobileSmsSelectedUsername }}</strong>
+            <span class="mobile-selected-summary-tip">（如需更换账号，可点击下方「上一步」）</span>
+          </div>
           <a-form
             ref="serverFormRef"
             :model="serverForm"
@@ -277,7 +363,9 @@
                   ? '处理中...'
                   : currentStep === 'server'
                     ? '确认绑定'
-                    : currentStep === 'login' && selectedChannel === 1
+                    : currentStep === 'account'
+                      ? '读取大区'
+                      : currentStep === 'login' && selectedChannel === 1
                       ? qrcodeUrl
                         ? alipayLoginData
                           ? '进入服务器选择'
@@ -335,6 +423,13 @@ import axios from '../utils/axios'
 import { message, type FormInstance } from 'ant-design-vue'
 import type { Rule } from 'ant-design-vue/es/form'
 import { getSafeAccountPasswordError, isAccountPasswordPlatform, normalizeAccountPasswordLogin } from '../utils/accountPasswordLogin'
+import {
+  getSafeMobileSmsError,
+  isMobileSmsPlatform,
+  normalizeMobileSmsMembers,
+  normalizeMobileSmsServers,
+  type MobileSmsMember,
+} from '../utils/mobileSmsLogin'
 
 // 支付宝登录数据接口（新接口）
 interface AlipayLoginData {
@@ -594,20 +689,84 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const currentStep = ref<'channel' | 'login' | 'server'>('channel')
+const currentStep = ref<'channel' | 'login' | 'account' | 'server'>('channel')
 
-// 步骤定义
-const steps = [
-  { title: '选择渠道', key: 'channel' },
-  { title: '登录', key: 'login' },
-  { title: '选择区服', key: 'server' },
-  // { title: '绑定账号', key: 'bind' }
-]
+// 步骤定义（手机验证码渠道增加独立的“选择账号”步骤）
+const steps = computed(() =>
+  isMobileSmsPlatform(selectedChannel.value)
+    ? [
+        { title: '选择渠道', key: 'channel' },
+        { title: '手机验证', key: 'login' },
+        { title: '选择账号', key: 'account' },
+        { title: '选择区服', key: 'server' },
+      ]
+    : [
+        { title: '选择渠道', key: 'channel' },
+        { title: '登录', key: 'login' },
+        { title: '选择区服', key: 'server' },
+      ],
+)
 
 // 计算当前步骤索引
 const currentStepIndex = computed(() => {
-  return steps.findIndex((step) => step.key === currentStep.value)
+  return steps.value.findIndex((step) => step.key === currentStep.value)
 })
+
+// 手机验证码表单及流程状态
+const mobileSmsFormRef = ref<FormInstance>()
+const mobileSmsForm = ref({
+  mobile: '',
+  code: '',
+})
+const mobileSmsRules: Record<string, Rule[]> = {
+  mobile: [
+    { required: true, message: '请输入手机号', trigger: 'blur' },
+    { pattern: /^1\d{10}$/, message: '请输入正确的 11 位手机号', trigger: 'blur' },
+  ],
+  code: [
+    { required: true, message: '请输入短信验证码', trigger: 'blur' },
+    { pattern: /^[A-Za-z0-9]{4,12}$/, message: '请输入有效的短信验证码', trigger: 'blur' },
+  ],
+}
+const mobileSmsSending = ref(false)
+const mobileSmsCooldown = ref(0)
+let mobileSmsCooldownTimer: ReturnType<typeof setInterval> | null = null
+const mobileSmsFlowId = ref('')
+const mobileSmsAccounts = ref<MobileSmsMember[]>([])
+const selectedMobileMemberId = ref('')
+const mobileSmsSelectedUsername = ref('')
+let mobileSmsGeneration = 0
+
+const stopMobileSmsCooldown = () => {
+  if (mobileSmsCooldownTimer) {
+    clearInterval(mobileSmsCooldownTimer)
+    mobileSmsCooldownTimer = null
+  }
+  mobileSmsCooldown.value = 0
+}
+
+const startMobileSmsCooldown = (seconds = 60) => {
+  stopMobileSmsCooldown()
+  mobileSmsCooldown.value = seconds
+  mobileSmsCooldownTimer = setInterval(() => {
+    mobileSmsCooldown.value -= 1
+    if (mobileSmsCooldown.value <= 0) {
+      stopMobileSmsCooldown()
+    }
+  }, 1000)
+}
+
+const clearMobileSmsState = ({ keepMobile = false } = {}) => {
+  mobileSmsGeneration += 1
+  stopMobileSmsCooldown()
+  mobileSmsSending.value = false
+  mobileSmsFlowId.value = ''
+  mobileSmsAccounts.value = []
+  selectedMobileMemberId.value = ''
+  mobileSmsSelectedUsername.value = ''
+  mobileSmsForm.value.code = ''
+  if (!keepMobile) mobileSmsForm.value.mobile = ''
+}
 
 // 表单引用和数据
 const loginFormRef = ref<FormInstance>()
@@ -757,10 +916,10 @@ const handleNextStep = async () => {
   if (currentStep.value !== 'channel' && isConversionChannel.value) return
   switch (currentStep.value) {
     case 'channel':
-      if (isAccountPasswordPlatform(selectedChannel.value) || [1, 2, 3].includes(selectedChannel.value)) {
+      if (isAccountPasswordPlatform(selectedChannel.value) || isMobileSmsPlatform(selectedChannel.value) || [1, 2, 3].includes(selectedChannel.value)) {
         currentStep.value = 'login'
       } else {
-        message.warning('请选择账号密码、支付宝、抖音或微信渠道')
+        message.warning('请选择账号密码、手机验证码、支付宝、抖音或微信渠道')
         return
       }
       break
@@ -788,6 +947,13 @@ const handleNextStep = async () => {
           return
         }
         await handleLogin()
+      } else if (isMobileSmsPlatform(selectedChannel.value)) {
+        try {
+          await mobileSmsFormRef.value?.validateFields()
+          await handleVerifyMobileSmsCode()
+        } catch {
+          return
+        }
       } else if (isAccountPasswordPlatform(selectedChannel.value)) {
         try {
           await loginFormRef.value?.validateFields()
@@ -796,6 +962,11 @@ const handleNextStep = async () => {
           // 验证失败时不继续执行，Ant Design Vue会自动显示错误信息
           return
         }
+      }
+      break
+    case 'account':
+      if (isMobileSmsPlatform(selectedChannel.value)) {
+        await handleSelectMobileSmsAccount()
       }
       break
     case 'server':
@@ -811,6 +982,10 @@ const handleNextStep = async () => {
         }
         if (isAccountPasswordPlatform(selectedChannel.value) && !accountBindTicket.value) {
           message.error('游戏账号信息不完整，请重新登录')
+          return
+        }
+        if (isMobileSmsPlatform(selectedChannel.value) && !mobileSmsFlowId.value) {
+          message.error('验证会话已过期，请重新获取短信验证码')
           return
         }
         // 直接进行绑定
@@ -1565,10 +1740,224 @@ const handleAccountPasswordBind = async () => {
   }
 }
 
+const handleSendMobileSmsCode = async () => {
+  if (!isMobileSmsPlatform(selectedChannel.value) || mobileSmsSending.value || mobileSmsCooldown.value > 0) return
+  const mobile = mobileSmsForm.value.mobile.trim()
+  if (!/^1\d{10}$/.test(mobile)) {
+    message.warning('请输入正确的 11 位手机号')
+    return
+  }
+  const generation = ++mobileSmsGeneration
+  mobileSmsSending.value = true
+  try {
+    const response = await axios.post(
+      '/api/game-accounts/mobile-sms/send-code',
+      { mobile },
+      { timeout: 70_000, handleErrorLocally: true },
+    )
+    if (generation !== mobileSmsGeneration || !props.isOpen) return
+    if (response.data?.success && typeof response.data?.data?.flowId === 'string') {
+      mobileSmsFlowId.value = response.data.data.flowId
+      mobileSmsAccounts.value = []
+      selectedMobileMemberId.value = ''
+      mobileSmsSelectedUsername.value = ''
+      const cd = Number(response.data.data.cooldownSeconds)
+      startMobileSmsCooldown(Number.isFinite(cd) && cd > 0 ? cd : 60)
+      message.success('短信验证码已发送，请查收')
+    } else {
+      message.error(getSafeMobileSmsError(response.data, '发送短信验证码失败'), 6)
+    }
+  } catch (error: any) {
+    if (generation !== mobileSmsGeneration || !props.isOpen) return
+    if (error.response?.status === 401 && !String(error.response?.data?.code ?? '').startsWith('MOBILE_SMS_')) return
+    message.error(getSafeMobileSmsError(error.response?.data, '发送短信验证码失败，请稍后重试'), 6)
+  } finally {
+    if (generation === mobileSmsGeneration) mobileSmsSending.value = false
+  }
+}
+
+const handleVerifyMobileSmsCode = async () => {
+  if (!isMobileSmsPlatform(selectedChannel.value) || loading.value) return
+  if (!mobileSmsFlowId.value) {
+    message.warning('请先点击“获取验证码”')
+    return
+  }
+  const code = mobileSmsForm.value.code.trim()
+  const generation = mobileSmsGeneration
+  loading.value = true
+  loginProgressMessage.value = '正在校验短信验证码并获取账号列表...'
+  startLoginProgress()
+  loginProgressMessage.value = '正在校验短信验证码并获取账号列表...'
+  try {
+    const response = await axios.post(
+      '/api/game-accounts/mobile-sms/verify-code',
+      { flowId: mobileSmsFlowId.value, code },
+      { timeout: 130_000, handleErrorLocally: true },
+    )
+    if (generation !== mobileSmsGeneration || !props.isOpen) return
+    mobileSmsForm.value.code = ''
+    if (response.data?.success) {
+      const members = normalizeMobileSmsMembers(response.data.data)
+      if (!members.length) {
+        const errorText = '该手机号未查询到可登录的掌玩账号'
+        await finishLoginProgressError(errorText)
+        if (generation === mobileSmsGeneration) message.error(errorText, 6)
+        return
+      }
+      mobileSmsAccounts.value = members
+      selectedMobileMemberId.value = members[0].memberId
+      mobileSmsSelectedUsername.value = ''
+      serverList.value = []
+      selectedServer.value = null
+      serverForm.value.server = undefined
+      await finishLoginProgressSuccess()
+      if (generation === mobileSmsGeneration && props.isOpen) currentStep.value = 'account'
+    } else {
+      const errorText = getSafeMobileSmsError(response.data, '短信验证码校验失败')
+      await finishLoginProgressError(errorText)
+      if (generation === mobileSmsGeneration) {
+        message.error(errorText, 6)
+        if (response.data?.code === 'MOBILE_SMS_FLOW_EXPIRED') mobileSmsFlowId.value = ''
+      }
+    }
+  } catch (error: any) {
+    if (generation !== mobileSmsGeneration || !props.isOpen) return
+    if (error.response?.status === 401 && !String(error.response?.data?.code ?? '').startsWith('MOBILE_SMS_')) {
+      resetLoginProgress()
+      return
+    }
+    const body = error.response?.data
+    const errorText = getSafeMobileSmsError(body, '短信验证码校验失败，请稍后重试')
+    await finishLoginProgressError(errorText)
+    if (generation === mobileSmsGeneration) {
+      message.error(errorText, 6)
+      if (body?.code === 'MOBILE_SMS_FLOW_EXPIRED') mobileSmsFlowId.value = ''
+    }
+  } finally {
+    if (generation === mobileSmsGeneration) loading.value = false
+  }
+}
+
+const handleSelectMobileSmsAccount = async () => {
+  if (!isMobileSmsPlatform(selectedChannel.value) || loading.value) return
+  if (!mobileSmsFlowId.value) {
+    message.error('选号会话已过期，请重新获取短信验证码')
+    currentStep.value = 'login'
+    return
+  }
+  if (!selectedMobileMemberId.value) {
+    message.warning('请先选择一个掌玩账号')
+    return
+  }
+  const generation = mobileSmsGeneration
+  loading.value = true
+  serverList.value = []
+  selectedServer.value = null
+  serverForm.value.server = undefined
+  startLoginProgress()
+  loginProgressMessage.value = '正在登录所选账号并读取游戏大区，请稍候...'
+  try {
+    const response = await axios.post(
+      '/api/game-accounts/mobile-sms/select-account',
+      { flowId: mobileSmsFlowId.value, memberId: selectedMobileMemberId.value },
+      { timeout: 190_000, handleErrorLocally: true },
+    )
+    if (generation !== mobileSmsGeneration || !props.isOpen) return
+    if (response.data?.success) {
+      const servers = normalizeMobileSmsServers(response.data.data)
+      if (!servers.length) {
+        const errorText = '该掌玩账号下暂无已创建角色的奇幻果园大区，请切换其他账号'
+        await finishLoginProgressError(errorText)
+        if (generation === mobileSmsGeneration) message.error(errorText, 6)
+        return
+      }
+      mobileSmsSelectedUsername.value = String(response.data.data?.username || '')
+      serverList.value = servers
+      await finishLoginProgressSuccess()
+      if (generation === mobileSmsGeneration && props.isOpen) currentStep.value = 'server'
+    } else {
+      const errorText = getSafeMobileSmsError(response.data, '读取大区列表失败')
+      await finishLoginProgressError(errorText)
+      if (generation === mobileSmsGeneration) {
+        message.error(errorText, 8)
+        if (response.data?.code === 'MOBILE_SMS_FLOW_EXPIRED') {
+          clearMobileSmsState({ keepMobile: true })
+          currentStep.value = 'login'
+        }
+      }
+    }
+  } catch (error: any) {
+    if (generation !== mobileSmsGeneration || !props.isOpen) return
+    if (error.response?.status === 401 && !String(error.response?.data?.code ?? '').startsWith('MOBILE_SMS_')) {
+      resetLoginProgress()
+      return
+    }
+    const body = error.response?.data
+    const errorText = getSafeMobileSmsError(body, '读取大区列表失败，请稍后重试')
+    await finishLoginProgressError(errorText)
+    if (generation === mobileSmsGeneration) {
+      message.error(errorText, 8)
+      if (body?.code === 'MOBILE_SMS_FLOW_EXPIRED') {
+        clearMobileSmsState({ keepMobile: true })
+        currentStep.value = 'login'
+      }
+    }
+  } finally {
+    if (generation === mobileSmsGeneration) loading.value = false
+  }
+}
+
+const handleMobileSmsBind = async () => {
+  if (loading.value) return
+  if (!selectedServer.value || !mobileSmsFlowId.value) {
+    message.error('验证会话已失效，请重新获取短信验证码')
+    return
+  }
+  const generation = mobileSmsGeneration
+  loading.value = true
+  try {
+    const response = await axios.post(
+      '/api/game-accounts/mobile-sms/bind',
+      {
+        flowId: mobileSmsFlowId.value,
+        server_id: selectedServer.value.serverId,
+      },
+      { timeout: 190_000, handleErrorLocally: true },
+    )
+    if (generation !== mobileSmsGeneration || !props.isOpen) return
+    if (response.data?.success) {
+      message.success('手机验证码账号绑定成功！')
+      resetForm()
+      emit('success')
+      emit('close')
+    } else {
+      message.error(getSafeMobileSmsError(response.data, '账号绑定失败'), 6)
+      if (response.data?.code === 'MOBILE_SMS_BIND_EXPIRED') {
+        clearMobileSmsState({ keepMobile: true })
+        currentStep.value = 'login'
+      }
+    }
+  } catch (error: any) {
+    if (generation !== mobileSmsGeneration || !props.isOpen) return
+    const body = error.response?.data
+    message.error(getSafeMobileSmsError(body, '账号绑定失败，请稍后重试'), 6)
+    if (body?.code === 'MOBILE_SMS_BIND_EXPIRED') {
+      clearMobileSmsState({ keepMobile: true })
+      currentStep.value = 'login'
+    }
+  } finally {
+    if (generation === mobileSmsGeneration) loading.value = false
+  }
+}
+
 const handleBind = async () => {
   if (isConversionChannel.value) return
   if (isAccountPasswordPlatform(selectedChannel.value)) {
     await handleAccountPasswordBind()
+    return
+  }
+  if (isMobileSmsPlatform(selectedChannel.value)) {
+    await handleMobileSmsBind()
     return
   }
 
@@ -1705,6 +2094,10 @@ const resetForm = () => {
     ;(window as any)._alipayPollTimer = null
   }
 
+  // 清理手机验证码状态
+  clearMobileSmsState()
+  mobileSmsFormRef.value?.resetFields()
+
   // 清理微信扫码状态（服务端流程由成功绑定、显式取消或 TTL 回收）。
   clearWxState()
   isWxQrLoading.value = false
@@ -1759,8 +2152,25 @@ const handlePreviousStep = () => {
       void cancelWxFlow()
       clearWxState()
     }
+    if (isMobileSmsPlatform(selectedChannel.value)) {
+      clearMobileSmsState({ keepMobile: true })
+      resetLoginProgress()
+    }
     currentStep.value = 'channel'
-  } else if (currentStep.value === 'server') currentStep.value = 'login'
+  } else if (currentStep.value === 'account') {
+    resetLoginProgress()
+    currentStep.value = 'login'
+  } else if (currentStep.value === 'server') {
+    if (isMobileSmsPlatform(selectedChannel.value)) {
+      // 保留选号会话与账号列表，允许用户切换其他掌玩账号重新读取大区
+      serverList.value = []
+      selectedServer.value = null
+      serverForm.value.server = undefined
+      currentStep.value = 'account'
+    } else {
+      currentStep.value = 'login'
+    }
+  }
 }
 
 const handleMainButton = () => {
@@ -1786,6 +2196,7 @@ watch(
 
 onBeforeUnmount(() => {
   clearAccountPasswordState()
+  clearMobileSmsState()
   resetLoginProgress()
   void cancelWxFlow()
   stopWxPolling()
@@ -1794,6 +2205,7 @@ onBeforeUnmount(() => {
 watch(selectedChannel, (channel, previous) => {
   if (channel !== previous) {
     clearAccountPasswordState()
+    clearMobileSmsState()
     resetLoginProgress()
   }
 })
@@ -1810,6 +2222,87 @@ watch(selectedChannel, (channel, previous) => {
   border-radius: 8px;
 }
 .channel-conversion-notice p { margin: 0 0 12px; }
+.mobile-sms-code-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.mobile-sms-code-row .form-input {
+  flex: 1;
+}
+.mobile-sms-send-btn {
+  flex-shrink: 0;
+  min-width: 112px;
+}
+.mobile-sms-tip {
+  margin: 4px 0 0;
+  color: #8c8c8c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.mobile-sms-account-hint {
+  margin: 0 0 12px;
+  color: #595959;
+  font-size: 13px;
+}
+.mobile-account-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.mobile-account-item {
+  width: 100%;
+  margin: 0 !important;
+  padding: 12px 14px;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  background: #fafafa;
+  transition: border-color 0.2s, background 0.2s;
+}
+.mobile-account-item :deep(.ant-radio + span) {
+  flex: 1;
+  width: 100%;
+}
+.mobile-account-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mobile-account-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mobile-account-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #262626;
+}
+.mobile-account-nick {
+  font-size: 12px;
+  color: #52c41a;
+}
+.mobile-account-meta {
+  font-size: 12px;
+  color: #8c8c8c;
+}
+.mobile-selected-summary {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: #f0f7ff;
+  border: 1px solid #bae0ff;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #262626;
+}
+.mobile-selected-summary-tip {
+  color: #8c8c8c;
+  font-size: 12px;
+}
 @media (max-width: 480px) {
   .custom-steps :deep(.ant-steps-item) { flex: 1; margin: 0; padding: 0; overflow: visible; }
   .custom-steps :deep(.ant-steps-item-container) { display: flex; flex-direction: column; align-items: center; }
@@ -1836,6 +2329,30 @@ watch(selectedChannel, (channel, previous) => {
 .add-account-modal-antd .ant-radio-wrapper-checked .channel-icon-app {
   background: linear-gradient(135deg, #1890ff 0%, #40a9ff 100%) !important;
   transform: scale(1.05);
+}
+
+.channel-icon-mobile {
+  width: 70px;
+  height: 70px;
+  background: linear-gradient(135deg, #13c2c2 0%, #36cfc9 100%);
+  border-radius: 12px;
+  padding: 4px;
+  text-align: center;
+}
+
+.channel-icon-mobile .account-password-text {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.add-account-modal-antd .ant-radio-wrapper-checked .channel-icon-mobile {
+  background: linear-gradient(135deg, #08979c 0%, #13c2c2 100%) !important;
+  transform: scale(1.05);
+}
+
+.add-account-modal-antd .mobile-account-item.ant-radio-wrapper-checked {
+  border-color: #1890ff !important;
+  background: #e6f7ff !important;
 }
 
 .account-password-text {

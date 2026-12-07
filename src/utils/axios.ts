@@ -6,6 +6,7 @@ import { generateBrowserFingerprint } from './fingerprint'
 import { d3 } from './enc'
 import { getSafeWxReauthError, isWxReauthRequired } from './wxReauth'
 import { getSafeAccountPasswordError } from './accountPasswordLogin'
+import { getSafeMobileSmsError, isMobileSmsReauthRequired } from './mobileSmsLogin'
 
 // 由调用方统一处理重试查询和业务反馈，避免中间失败重复提示。
 declare module 'axios' {
@@ -126,6 +127,8 @@ axiosInstance.interceptors.request.use(
   (error) => {
     if (/\/api\/game-accounts\/(?:login|bind)(?:[?#]|$)/.test(error.config?.url || '')) {
       console.error('❌ 账号密码请求准备失败')
+    } else if (/\/api\/game-accounts\/mobile-sms\//.test(error.config?.url || '')) {
+      console.error('❌ 手机验证码请求准备失败')
     } else {
       console.error('❌ 请求拦截器错误:', error)
     }
@@ -183,7 +186,7 @@ export const handleLogout = (message?: string) => {
 const isTokenInvalidError = (data: any): boolean => {
   if (!data) return false
   // 官方游戏登录/短期票据失效，不是网站访问令牌失效。
-  if (typeof data.code === 'string' && data.code.startsWith('ACCOUNT_PASSWORD_')) return false
+  if (typeof data.code === 'string' && (data.code.startsWith('ACCOUNT_PASSWORD_') || data.code.startsWith('MOBILE_SMS_'))) return false
 
   // 检查特定的错误格式: {"success":false,"message":"访问令牌无效或已过期"}
   if (
@@ -220,7 +223,7 @@ const isTokenInvalidError = (data: any): boolean => {
 // 响应拦截器 - 处理token过期和错误
 axiosInstance.interceptors.response.use(
   (response) => {
-    if (isWxReauthRequired(response.data)) return response
+    if (isWxReauthRequired(response.data) || isMobileSmsReauthRequired(response.data)) return response
     // 检查成功响应中是否包含令牌无效信息
     if (response.data && isTokenInvalidError(response.data)) {
       // throttledErrorMessage('登录已过期，请重新登录')
@@ -235,8 +238,8 @@ axiosInstance.interceptors.response.use(
     if (error.response) {
       const { status, data } = error.response
 
-      // 即使接口以非 2xx 返回，也保留原响应让账号页弹出微信重扫，而非退出网站。
-      if (isWxReauthRequired(data)) return Promise.reject(error)
+      // 即使接口以非 2xx 返回，也保留原响应让账号页弹出微信/手机验证码重认证，而非退出网站。
+      if (isWxReauthRequired(data) || isMobileSmsReauthRequired(data)) return Promise.reject(error)
 
       // 优先检查响应数据中的令牌无效信息
       if (isTokenInvalidError(data)) {
@@ -246,10 +249,12 @@ axiosInstance.interceptors.response.use(
         return Promise.reject(error)
       }
 
-      // 游戏账密401由当前弹窗处理一次；网站401继续走原失效处理。
+      // 游戏账密/手机验证码401由当前弹窗处理一次；网站401继续走原失效处理。
       const isAccountPasswordFailure = /\/api\/game-accounts\/(?:login|bind)(?:[?#]|$)/.test(error.config?.url || '')
         && typeof data?.code === 'string' && data.code.startsWith('ACCOUNT_PASSWORD_')
-      if (error.config?.handleErrorLocally && (status !== 401 || isAccountPasswordFailure)) return Promise.reject(error)
+      const isMobileSmsFailure = /\/api\/game-accounts\/mobile-sms\//.test(error.config?.url || '')
+        && typeof data?.code === 'string' && data.code.startsWith('MOBILE_SMS_')
+      if (error.config?.handleErrorLocally && (status !== 401 || isAccountPasswordFailure || isMobileSmsFailure)) return Promise.reject(error)
 
       // 优先尝试使用通用错误信息，如果没有再根据状态码处理
       const isWxReauthRequest = /\/api\/game-accounts\/wx\/reauth\/(?:start|poll|cancel)(?:[?#]|$)/.test(
@@ -258,11 +263,16 @@ axiosInstance.interceptors.response.use(
       const isAccountPasswordRequest = /\/api\/game-accounts\/(?:login|bind)(?:[?#]|$)/.test(
         error.config?.url || '',
       )
+      const isMobileSmsRequest = /\/api\/game-accounts\/mobile-sms\//.test(
+        error.config?.url || '',
+      )
       const generalErrorMessage = isAccountPasswordRequest
         ? getSafeAccountPasswordError(data)
-        : isWxReauthRequest
-          ? getSafeWxReauthError(data, '微信认证失败，请重新获取二维码后重试')
-          : data?.message || data?.error || data?.err
+        : isMobileSmsRequest
+          ? getSafeMobileSmsError(data)
+          : isWxReauthRequest
+            ? getSafeWxReauthError(data, '微信认证失败，请重新获取二维码后重试')
+            : data?.message || data?.error || data?.err
 
       if (generalErrorMessage) {
         // 如果服务器返回了错误信息，直接使用
