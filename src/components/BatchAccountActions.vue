@@ -45,6 +45,7 @@ const emit = defineEmits<{
   started: [id: number, started: boolean]
   balance: [points: number]
   finished: []
+  menuOpen: []
 }>()
 const progressOpen = ref(false), requestPending = ref(false), currentLabel = ref(''), planLabel = ref('')
 const toast = ref('')
@@ -160,14 +161,17 @@ async function executeQuota(pending: { accounts: QuotaAccount[]; plan: QuotaPlan
 }
 function beforeUnload(event: BeforeUnloadEvent) { if (disposed || !running.value) return; event.preventDefault(); event.returnValue = '' }
 watch(running, value => { if (value) window.addEventListener('beforeunload', beforeUnload); else window.removeEventListener('beforeunload', beforeUnload) }, { flush: 'sync' })
+watch(menuOpen, value => { if (value) emit('menuOpen') })
+function closeMenu() { menuOpen.value = false }
 function clearResult() { if (!busy.value && !running.value) { dismissed.value = true; progressOpen.value = false; results.value = [] } }
-defineExpose({ openQuota, clearResult })
+defineExpose({ openQuota, clearResult, closeMenu })
 watch(() => props.ownerKey, () => { progressOpen.value = false; clearToast(); cancelled.value = true; generation++; results.value = []; quotaOpen.value = false; dialog?.destroy(); dialog = undefined; if (!running.value) release() })
 onBeforeUnmount(() => { window.removeEventListener('beforeunload', beforeUnload); clearToast(); disposed = true; cancelled.value = true; generation++; dialog?.destroy() })
 </script>
 
 <style scoped>
-.account-fab { width: 48px; bottom: calc(48px + env(safe-area-inset-bottom)); }
+.account-fab { width: 48px; bottom: calc(48px + env(safe-area-inset-bottom)); inset-block-end: calc(48px + env(safe-area-inset-bottom)); }
+.account-fab.account-batch-fab { bottom: calc(98px + env(safe-area-inset-bottom)) !important; inset-block-end: calc(98px + env(safe-area-inset-bottom)) !important; }
 .account-fab :deep(> .ant-float-btn) { width: 48px; height: 48px; min-height: 48px; border-radius: 8px; }
 .account-fab :deep(> .ant-float-btn .ant-float-btn-body) { height: 100%; border-radius: 8px; }
 .account-fab :deep(> .ant-float-btn .ant-float-btn-content) { padding: 4px; gap: 2px; }

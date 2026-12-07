@@ -1,8 +1,8 @@
 <template>
   <div class="script-config-container">
-    <BatchAccountActions :accounts="accounts" :disabled="isLoading || operatingAccounts.size > 0 || showAddModal || showQuotaModal || addingQuota || showDeleteModal || showUpdatePasswordModal || showQuotaConfirmModal || douyinReauthVisible || wxReauthVisible || mobileSmsReauthVisible"
+    <BatchAccountActions ref="batchActionsRef" :accounts="accounts" :disabled="isLoading || operatingAccounts.size > 0 || showAddModal || showQuotaModal || addingQuota || showDeleteModal || showUpdatePasswordModal || showQuotaConfirmModal || douyinReauthVisible || wxReauthVisible || mobileSmsReauthVisible || tourOpen"
       :owner-key="String(props.user?.id || '') + ':' + props.token" :get-started="getBatchAccountStarted"
-      @busy="setBatchBusy" @started="markAccountStarted" @balance="updateBatchBalance" @finished="refreshAfterBatch" />
+      @busy="setBatchBusy" @started="markAccountStarted" @balance="updateBatchBalance" @finished="refreshAfterBatch" @menu-open="handleBatchMenuOpen" />
     <div class="accounts-grid">
       <div v-if="accounts.length === 0" class="add-account-card" @click="handleAddAccount">
         <div class="add-icon">+</div>
@@ -630,6 +630,7 @@
 
     <!-- 悬浮按钮组 -->
     <a-float-button-group
+      class="account-fab account-menu-fab"
       trigger="click"
       type="primary"
       shape="square"
@@ -721,7 +722,7 @@
       </a-float-button>
     </a-float-button-group>
 
-    <!-- 左下角更新日志入口（分两行显示） -->
+    <!-- 左下角更新日志入口（位于批量按钮下方，分两行显示） -->
     <button
       type="button"
       class="account-changelog-fab"
@@ -1744,6 +1745,7 @@ watch(showCustomerServiceModal, (newVal) => {
 
 // 浮动按钮组展开状态
 const floatButtonOpen = ref(false)
+const batchActionsRef = ref<InstanceType<typeof BatchAccountActions> | null>(null)
 const redeemUploadOpen = ref(false)
 
 // 支付宝重新认证相关状态
@@ -2096,8 +2098,19 @@ const handleFloatButtonOpenChange = (open: boolean) => {
   if (tourOpen.value && !open) {
     return
   }
+  if (open) {
+    batchActionsRef.value?.closeMenu()
+  }
   // 正常情况下更新浮动菜单状态
   floatButtonOpen.value = open
+}
+
+const handleBatchMenuOpen = () => {
+  if (tourOpen.value) {
+    batchActionsRef.value?.closeMenu()
+    return
+  }
+  floatButtonOpen.value = false
 }
 
 // Tour 关闭时的处理函数
@@ -3404,6 +3417,13 @@ console.log('🔍 渲染状态:', {
   align-items: center;
   justify-content: center;
 }
+/* 两侧主按钮共用主题色正方形规格，展开内容不改变主按钮尺寸。 */
+.account-fab { width: 48px; bottom: calc(48px + env(safe-area-inset-bottom)); inset-block-end: calc(48px + env(safe-area-inset-bottom)); }
+.account-fab :deep(> .ant-float-btn) { width: 48px; height: 48px; min-height: 48px; border-radius: 8px; }
+.account-fab :deep(> .ant-float-btn .ant-float-btn-body) { height: 100%; border-radius: 8px; }
+.account-fab :deep(> .ant-float-btn .ant-float-btn-content) { padding: 4px; gap: 2px; }
+.account-fab :deep(> .ant-float-btn .ant-float-btn-icon) { margin: 0; height: 18px; font-size: 18px; line-height: 18px; }
+.account-fab :deep(> .ant-float-btn .ant-float-btn-description) { margin: 0; font-size: 12px; line-height: 16px; white-space: nowrap; }
 
 /* 支付宝授权状态 tag */
 .alipay-token-tag {
@@ -3574,19 +3594,22 @@ li.ant-dropdown-menu-item.trial-item .anticon,
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: #1677ff;
+  background: var(--theme-primary, #22c55e);
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(22, 119, 255, 0.34), 0 3px 6px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 16px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.34), 0 3px 6px rgba(0, 0, 0, 0.12);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+  transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 140ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .account-changelog-fab:hover {
-  background: #4096ff;
+  background: var(--theme-primary-dark, #16a34a);
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(22, 119, 255, 0.42), 0 3px 8px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 8px 20px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.42), 0 3px 8px rgba(0, 0, 0, 0.14);
+}
+.account-changelog-fab:active {
+  transform: scale(0.97);
 }
 .account-changelog-fab:focus-visible {
   outline: 2px solid #ffffff;
@@ -3629,8 +3652,8 @@ li.ant-dropdown-menu-item.trial-item .anticon,
   70% { transform: translateY(-1px) scale(1.04); opacity: 1; }
 }
 @keyframes changelog-fab-pulse {
-  0%, 100% { box-shadow: 0 6px 16px rgba(22, 119, 255, 0.36), 0 0 0 0 rgba(255, 77, 79, 0.45); }
-  50% { box-shadow: 0 6px 20px rgba(22, 119, 255, 0.48), 0 0 0 6px rgba(255, 77, 79, 0); }
+  0%, 100% { box-shadow: 0 6px 16px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.36), 0 0 0 0 rgba(255, 77, 79, 0.45); }
+  50% { box-shadow: 0 6px 20px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.48), 0 0 0 6px rgba(255, 77, 79, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .account-changelog-fab--unread,
