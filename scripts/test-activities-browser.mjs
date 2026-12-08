@@ -169,6 +169,12 @@ try{
  assert.equal(await evaluate("document.querySelector('.rule-section').disabled"),true,'已有参与活动的配额表单锁定');
  await evaluate("activityTest.vm.form.title='只更新说明标题'");await click('保存活动');await waitFor('!activityTest.vm.open');
  assert.equal(await evaluate("activityFixture.calls.filter(c=>c.method==='PUT').at(-1).body.startAt===activityFixture.activities[0].startAt"),true,'编辑标题保留原始毫秒开始时间');
+ await evaluate('activityTest.vm.items[0].hasParticipation=true');await click('编辑活动');await waitFor('activityTest.vm.locked');
+ await evaluate("activityTest.vm.endText=activityTest.vm.dateText(activityTest.vm.form.startAt+3600000)");await click('保存活动');await waitFor('!activityTest.vm.open');
+ assert.equal(await evaluate("activityFixture.calls.filter(c=>c.method==='PUT').at(-1).body.endAt<activityFixture.activities[0].endAt"),true,'已参与活动可提前修改结束时间');
+ await evaluate('activityTest.vm.items[0].hasParticipation=true');await click('编辑活动');await waitFor('activityTest.vm.locked');
+ await evaluate("activityTest.vm.endText=activityTest.vm.dateText(activityFixture.activities[0].endAt+86400000)");await click('保存活动');await waitFor('!activityTest.vm.open');
+ assert.equal(await evaluate("activityFixture.calls.filter(c=>c.method==='PUT').at(-1).body.endAt>activityFixture.activities[0].endAt"),true,'已参与活动可延后修改结束时间');
  // 活动卡片展示进行中及历史签到；历史领奖不受过滤影响。
  await evaluate("activityFixture.activities.push(...['disabled','ended','upcoming'].map((status,index)=>({...JSON.parse(JSON.stringify(activityFixture.activities[1])),id:index+10,title:'隐藏签到'+status,status,enabled:status!=='disabled',endAt:status==='ended'?Date.now()-1:Date.now()+86400000})));activityTest.mode('sign_in')");
  await waitFor("document.querySelectorAll('.activity-card').length===2");

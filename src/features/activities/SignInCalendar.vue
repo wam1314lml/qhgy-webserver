@@ -18,8 +18,8 @@
           <tbody><tr v-for="(week, index) in weeks" :key="index"><td v-for="(day, column) in week" :key="day?.date || `empty-${column}`">
             <button v-if="day" type="button" class="calendar-day" :data-date="day.date" :class="{ 'day-today': day.today, 'day-signed': day.signed, 'day-claimed': day.state.claimed, 'day-ready': day.action === 'claim', 'day-outside': !day.inPeriod }" :disabled="!day.action || !!busy" :aria-label="dayLabel(day)" :aria-current="day.today ? 'date' : undefined" @click="selectDay(day)">
               <span class="day-number">{{ day.number }}<small v-if="day.today">今天</small></span>
-              <span v-if="day.inPeriod && daily" class="day-rewards"><span v-for="option in daily.options" :key="option.id" class="calendar-reward" :title="rewardText(option.type, option.value)"><RewardIcon :type="option.type" /><span>{{ quantity(option.value) }}</span></span></span>
-              <span v-else-if="day.inPeriod" class="day-sign-symbol"><CheckCircleOutlined v-if="day.signed" /><CalendarOutlined v-else /></span>
+              <span v-if="(day.inPeriod || day.signed) && daily" class="day-rewards"><span v-for="option in daily.options" :key="option.id" class="calendar-reward" :title="rewardText(option.type, option.value)"><RewardIcon :type="option.type" /><span>{{ quantity(option.value) }}</span></span></span>
+              <span v-else-if="day.inPeriod || day.signed" class="day-sign-symbol"><CheckCircleOutlined v-if="day.signed" /><CalendarOutlined v-else /></span>
               <span v-else class="day-placeholder">—</span>
               <span class="day-status"><CheckOutlined v-if="day.state.claimed || (day.signed && !daily)" />{{ day.label }}</span>
             </button>

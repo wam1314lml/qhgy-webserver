@@ -63,3 +63,11 @@ test('结束后仅已达标日期可领奖，不信任残留的今日签到资�
   a.enabled = true; a.rewardStates[0].eligible = true; a.rewardStates[0].claimed = true
   assert.equal(buildCalendar(a, '2028-02').filter(Boolean)[26].action, null)
 })
+
+test('结束时间提前后，已签到日期仍可浏览与补领，未签日期不可签到', () => {
+  const a = activity({ endAt: Date.parse('2028-02-20T00:00:00+08:00'), signIn: { today: '2028-02-22', days: ['2028-02-21'], canSignIn: true }, rewardStates: [{ rewardId: 'daily', day: '2028-02-21', achieved: true, eligible: true, claimed: false }] })
+  assert.deepEqual(calendarBounds(a), { first: '2028-02-01', last: '2028-02-21' })
+  const days = buildCalendar(a, '2028-02').filter(Boolean)
+  assert.equal(days[20].action, 'claim'); assert.equal(days[20].label, '可领取')
+  assert.equal(days[21].action, null); assert.equal(days[21].label, '非活动日')
+})

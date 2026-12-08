@@ -4,7 +4,7 @@
       <div><h2>活动管理</h2><p>创建独立活动期数，配置公会集结配额与签到奖励。</p></div>
       <a-space><a-button :loading="loading" @click="load">刷新</a-button><a-button type="primary" @click="create">添加活动</a-button></a-space>
     </div>
-    <a-alert message="活动配额仅在公会集结活动中配置，与普通配额套餐独立。已有参与记录后，参与条件和奖励规则锁定；标题、说明、背景、启停及延后结束时间仍可修改。" type="info" show-icon class="admin-activity-notice" />
+    <a-alert message="活动配额仅在公会集结活动中配置，与普通配额套餐独立。已有参与记录后，参与条件和奖励规则锁定；标题、说明、背景、启停及结束时间仍可修改。" type="info" show-icon class="admin-activity-notice" />
     <a-alert v-if="error" :message="error" type="error" show-icon class="admin-activity-notice" />
     <p class="muted">到期的公会集结和签到活动可删除。删除后从活动列表移除，已发奖励、卡密及领取记录继续保留。</p>
     <a-table :columns="columns" :data-source="items" :loading="loading" row-key="id" :pagination="{ pageSize: 10, showSizeChanger: false }" :scroll="{ x: 900 }">
@@ -39,7 +39,7 @@
         </a-form-item>
         <a-row :gutter="16">
           <a-col :xs="24" :sm="12"><a-form-item label="开始时间（北京时间）" required><a-input v-model:value="startText" type="datetime-local" :disabled="locked || saving" /></a-form-item></a-col>
-          <a-col :xs="24" :sm="12"><a-form-item :label="locked ? '结束时间（仅可延后，北京时间）' : '结束时间（北京时间）'" required><a-input v-model:value="endText" type="datetime-local" :disabled="saving" /></a-form-item></a-col>
+          <a-col :xs="24" :sm="12"><a-form-item label="结束时间（北京时间）" required><a-input v-model:value="endText" type="datetime-local" :disabled="saving" /></a-form-item></a-col>
         </a-row>
 
         <fieldset v-if="form.type === 'guild_rally' && form.quota" class="rule-section" :disabled="locked || saving">
@@ -99,6 +99,7 @@ const open = ref(false)
 const form = ref<ActivityConfig>(emptyForm())
 const startText = ref('')
 const endText = ref('')
+const originalStart = ref(0)
 const originalEnd = ref(0)
 const locked = computed(() => !!form.value.hasParticipation)
 const rewardKinds = computed(() => form.value.type === 'guild_rally'
@@ -119,6 +120,7 @@ function dateText(timestamp: number) { return new Date(timestamp + 8 * 3_600_000
 function prepare() {
   startText.value = dateText(form.value.startAt)
   endText.value = dateText(form.value.endAt)
+  originalStart.value = form.value.startAt
   originalEnd.value = form.value.endAt
   formError.value = ''
   open.value = true
@@ -154,11 +156,13 @@ function validate(): string {
   if (!form.value.title.trim()) return '请输入活动名称'
   const start = Date.parse(`${startText.value}+08:00`)
   const end = Date.parse(`${endText.value}+08:00`)
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return '请设置有效的开始和结束时间，结束必须晚于开始'
-  // 时间控件精度为分钟，未修改时保留原时间戳，避免截断秒导致已参与活动误判缩短。
-  form.value.startAt = startText.value === dateText(form.value.startAt) ? form.value.startAt : start
-  form.value.endAt = endText.value === dateText(originalEnd.value) ? originalEnd.value : end
-  if (locked.value && form.value.endAt < originalEnd.value) return '已有参与记录的活动只能延后结束时间'
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return '请设置有效的开始和结束时间，结束必须晚于开始'
+  // 时间控件精度为分钟，未修改时保留原时间戳，避免无意改写原始秒数。
+  const nextStart = startText.value === dateText(originalStart.value) ? originalStart.value : start
+  const nextEnd = endText.value === dateText(originalEnd.value) ? originalEnd.value : end
+  if (nextEnd <= nextStart) return '请设置有效的开始和结束时间，结束必须晚于开始'
+  form.value.startAt = nextStart
+  form.value.endAt = nextEnd
   const quota = form.value.quota
   if (form.value.type === 'guild_rally' && (!quota || !Number.isInteger(quota.days) || quota.days < 1 || quota.days > 3650 || !Number.isInteger(quota.points) || quota.points < 0 || quota.points > 10000000 || !Number.isInteger(quota.maxPerRole) || quota.maxPerRole < 1 || quota.maxPerRole > 100)) return '请正确设置活动配额：1～3650 天、0～10000000 点、每角色 1～100 次'
   if (!form.value.rewards.length || form.value.rewards.length > 30) return '请设置 1～30 个奖励档位'
