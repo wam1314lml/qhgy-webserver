@@ -93,6 +93,13 @@ export const unionLandPlantModeOptions = [
   { value: 'lowStock', label: '库存模式' },
 ]
 
+// —— 公会竞赛勾玉刷新档位（1=2勾玉保底1分，2=8勾玉保底14分，3=16勾玉保底21分） ——
+export const fmlRaceDiamondRefreshTypeOptions = [
+  { value: 1, label: '1档（2勾玉，保底1分）' },
+  { value: 2, label: '2档（8勾玉，保底14分）' },
+  { value: 3, label: '3档（16勾玉，保底21分）' },
+]
+
 // —— 鱼乐无穷倍速 ——
 export const fishFunSpeedOptions = [
   { value: 1, label: '1倍速' },

@@ -285,6 +285,41 @@ test('公会商店36商品默认关闭、排序/条件/余额完整保存分享�
   assert.equal(invalid.items.length, 36); assert.equal(invalid.unlockTo, 16); assert.equal(invalid.coinReserve, 0)
 })
 
+test('竞赛勾玉刷新档位默认1档，支持1/2/3档保存分享往返，非法值回退1档且旧码保值', () => {
+  const missing = fresh()
+  assert.equal(missing.union.fmlRace.diamondRefreshType, 1)
+  delete missing.union.fmlRace.diamondRefreshType
+  m.normalizeGameConfigSelects(missing)
+  assert.equal(missing.union.fmlRace.diamondRefreshType, 1)
+  for (const invalid of [undefined, null, '', 0, 4, -1, true, 'bad', {}]) {
+    const config = fresh()
+    config.union.fmlRace.diamondRefreshType = invalid
+    m.normalizeGameConfigSelects(config)
+    assert.equal(config.union.fmlRace.diamondRefreshType, 1)
+  }
+  for (const tier of [1, 2, 3]) {
+    for (const input of [tier, String(tier)]) {
+      const config = fresh()
+      Object.assign(config.union.fmlRace, {
+        smallAccountExclusiveEnabled: true,
+        diamondRefreshTask: true,
+        diamondRefreshType: input,
+      })
+      m.normalizeGameConfigSelects(config)
+      assert.equal(config.union.fmlRace.diamondRefreshType, tier)
+      const shared = adapter.exportConfig(clone(config))
+      assert.equal(shared.config.union.fmlRace.diamondRefreshType, tier)
+      const imported = adapter.preview(fresh(), shared).config
+      assert.equal(imported.union.fmlRace.diamondRefreshType, tier)
+      const old = adapter.preview(imported, payload({ union: { fmlRace: { diamondRefreshTargetScore: 30 } } })).config
+      assert.equal(old.union.fmlRace.diamondRefreshType, tier)
+      const reloaded = m.deepMerge(m.createDefaultGameConfig(), clone(old))
+      m.normalizeGameConfigSelects(reloaded)
+      assert.equal(reloaded.union.fmlRace.diamondRefreshType, tier)
+    }
+  }
+})
+
 test('项目名和24小时时限，整段与裸码解析、跨项目拒绝', () => {
   const result = { code: 'aBcdEF12_345-789', createdAt: Date.UTC(2026, 8, 14), expiresAt: Date.UTC(2026, 8, 15) }
   const text = m.formatShareText(result, project)

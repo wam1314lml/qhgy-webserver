@@ -11,6 +11,7 @@ import {
   fishFunSpeedOptions,
   flowerCountOptions,
   flowerQualityOptions,
+  fmlRaceDiamondRefreshTypeOptions,
   landGroupSizeOptions,
   getFlowerPickerOptions,
   getSpecifiedArtsFullPickerOptions,
@@ -698,6 +699,14 @@ export function normalizeGameConfigSelects(config: GameConfig, platform?: unknow
     fmlRace.onlyDiamondUpgradeTask = false
     fmlRace.diamondRefreshTask = false
   }
+  const rawDiamondRefreshType =
+    typeof fmlRace.diamondRefreshType === 'number' || typeof fmlRace.diamondRefreshType === 'string'
+      ? Number(fmlRace.diamondRefreshType)
+      : undefined
+  fmlRace.diamondRefreshType = ensureSingleSelectValue(
+    rawDiamondRefreshType,
+    fmlRaceDiamondRefreshTypeOptions,
+  ) as 1 | 2 | 3
   fmlRace.diamondRefreshBelowScore = Math.min(
     99,
     Math.max(1, Math.floor(Number(fmlRace.diamondRefreshBelowScore) || 14)),

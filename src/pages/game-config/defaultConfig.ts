@@ -330,6 +330,7 @@ export const createDefaultGameConfig = (): GameConfig =>
         deleteUnclaimedMinutes: 60,
         onlyDiamondUpgradeTask: false,
         diamondRefreshTask: false,
+        diamondRefreshType: 1,
         diamondRefreshBelowScore: 14,
         diamondRefreshTargetScore: 24,
         minDiamondUpgradeScore: 24,

@@ -1102,6 +1102,9 @@
               "diamondRefreshTask": {
                 "type": "boolean"
               },
+              "diamondRefreshType": {
+                "type": "number"
+              },
               "diamondRefreshBelowScore": {
                 "type": "number"
               },

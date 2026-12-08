@@ -313,6 +313,7 @@ export interface GameConfig {
       smallAccountExclusiveEnabled: boolean
       onlyDiamondUpgradeTask: boolean
       diamondRefreshTask: boolean
+      diamondRefreshType: 1 | 2 | 3
       diamondRefreshBelowScore: number
       diamondRefreshTargetScore: number
       minDiamondUpgradeScore: number

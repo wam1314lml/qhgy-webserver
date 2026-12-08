@@ -2612,6 +2612,18 @@
               </CustomFormItem>
               <CustomFormItem
                 v-if="config.union.fmlRace.diamondRefreshTask"
+                label="勾玉刷新档位"
+                name="union.fmlRace.diamondRefreshType"
+                tooltip="对应游戏内三档勾玉刷新：1档消耗2勾玉（保底1分）、2档消耗8勾玉（保底14分）、3档消耗16勾玉（保底21分）。"
+              >
+                <CustomSelect
+                  v-model:value="config.union.fmlRace.diamondRefreshType"
+                  :options="fmlRaceDiamondRefreshTypeOptions"
+                  wide
+                />
+              </CustomFormItem>
+              <CustomFormItem
+                v-if="config.union.fmlRace.diamondRefreshTask"
                 label="接取低分阈值"
                 name="union.fmlRace.diamondRefreshBelowScore"
                 tooltip="仅接取积分小于等于该分数的未升级任务进行勾玉刷新，默认14，范围1-99。"
@@ -3320,6 +3332,7 @@ import {
   flowerCountOptions,
   lowStockPriorityOptions,
   flowerQualityOptions,
+  fmlRaceDiamondRefreshTypeOptions,
   getFlowerPickerOptions as getChannelFlowerPickerOptions,
   getSpecifiedArtsFullPickerOptions as getChannelArtPickerOptions,
   landGroupSizeOptions,
