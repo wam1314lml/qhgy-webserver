@@ -7,9 +7,9 @@
           <div>
             <p class="text-gray-600 text-sm mb-1">今日充值</p>
             <h3 class="text-2xl font-bold text-blue-600 mb-1">
-              ¥{{ formatNumber(overview.today.amount + overview.today.cardkey.amount) }}
+              ¥{{ formatNumber(overview.today.amount + (overview.today.cardkey?.amount || 0)) }}
             </h3>
-            <p class="text-gray-500 text-xs mb-2">{{ overview.today.count + overview.today.cardkey.count }} 笔（含卡密 {{ overview.today.cardkey.count }} 张）</p>
+            <p class="text-gray-500 text-xs mb-2">{{ overview.today.count + (overview.today.cardkey?.count || 0) }} 笔（含卡密 {{ overview.today.cardkey?.count || 0 }} 张）</p>
             <div class="flex flex-wrap gap-2">
               <a-tag color="green" style="margin:0">
                 微信 ¥{{ formatNumber(overview.today.channels.wechat.amount) }}（{{ overview.today.channels.wechat.count }}笔）
@@ -23,8 +23,8 @@
               <a-tag color="purple" style="margin:0">
                 拉卡拉 ¥{{ formatNumber(overview.today.channels.lakalapay.amount) }}（{{ overview.today.channels.lakalapay.count }}笔）
               </a-tag>
-              <a-tag color="cyan" style="margin:0" v-if="overview.today.cardkey.count > 0">
-                卡密 ¥{{ formatNumber(overview.today.cardkey.amount) }}（{{ overview.today.cardkey.count }}张）
+              <a-tag color="cyan" style="margin:0">
+                卡密 ¥{{ formatNumber(overview.today.cardkey?.amount || 0) }}（{{ overview.today.cardkey?.count || 0 }}张）
               </a-tag>
             </div>
           </div>
@@ -39,11 +39,11 @@
           <div>
             <p class="text-gray-600 text-sm mb-1">本月充值</p>
             <h3 class="text-2xl font-bold text-green-600 mb-1">
-              ¥{{ formatNumber(overview.month.amount + overview.month.cardkey.amount) }}
+              ¥{{ formatNumber(overview.month.amount + (overview.month.cardkey?.amount || 0)) }}
             </h3>
-            <p class="text-gray-500 text-xs">{{ overview.month.count + overview.month.cardkey.count }} 笔（含卡密 {{ overview.month.cardkey.count }} 张）</p>
-            <a-tag v-if="overview.month.cardkey.count > 0" color="cyan" style="margin-top:4px;margin:4px 0 0">
-              卡密 ¥{{ formatNumber(overview.month.cardkey.amount) }}（{{ overview.month.cardkey.count }}张）
+            <p class="text-gray-500 text-xs">{{ overview.month.count + (overview.month.cardkey?.count || 0) }} 笔（含卡密 {{ overview.month.cardkey?.count || 0 }} 张）</p>
+            <a-tag color="cyan" style="margin:4px 0 0">
+              卡密 ¥{{ formatNumber(overview.month.cardkey?.amount || 0) }}（{{ overview.month.cardkey?.count || 0 }}张）
             </a-tag>
           </div>
           <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
@@ -57,11 +57,11 @@
           <div>
             <p class="text-gray-600 text-sm mb-1">历史总计</p>
             <h3 class="text-2xl font-bold text-purple-600 mb-1">
-              ¥{{ formatNumber(overview.total.amount + overview.total.cardkey.amount) }}
+              ¥{{ formatNumber(overview.total.amount + (overview.total.cardkey?.amount || 0)) }}
             </h3>
-            <p class="text-gray-500 text-xs">{{ overview.total.count + overview.total.cardkey.count }} 笔（含卡密 {{ overview.total.cardkey.count }} 张）</p>
-            <a-tag v-if="overview.total.cardkey.count > 0" color="cyan" style="margin-top:4px;margin:4px 0 0">
-              卡密 ¥{{ formatNumber(overview.total.cardkey.amount) }}（{{ overview.total.cardkey.count }}张）
+            <p class="text-gray-500 text-xs">{{ overview.total.count + (overview.total.cardkey?.count || 0) }} 笔（含卡密 {{ overview.total.cardkey?.count || 0 }} 张）</p>
+            <a-tag color="cyan" style="margin:4px 0 0">
+              卡密 ¥{{ formatNumber(overview.total.cardkey?.amount || 0) }}（{{ overview.total.cardkey?.count || 0 }}张）
             </a-tag>
           </div>
           <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
@@ -155,7 +155,7 @@
         :pagination="detailPagination"
         :loading="detailLoading"
         @change="handleDetailTableChange"
-        row-key="id"
+        :row-key="(record: RechargeRecord) => `${record.payment_method}-${record.id}`"
         size="small"
         :scroll="{ x: 800, y: 'calc(80vh - 120px)' }"
         bordered
@@ -373,7 +373,23 @@ const detailColumns: TableColumnType[] = [
 // API 调用函数
 const fetchOverview = async () => {
   const { data } = await axios.get('/api/admin/recharge-statistics')
-  Object.assign(overview, data.data)
+  const payload = data.data || {}
+  overview.today = {
+    ...overview.today,
+    ...payload.today,
+    channels: { ...overview.today.channels, ...(payload.today?.channels || {}) },
+    cardkey: payload.today?.cardkey || { amount: 0, count: 0 },
+  }
+  overview.month = {
+    ...overview.month,
+    ...payload.month,
+    cardkey: payload.month?.cardkey || { amount: 0, count: 0 },
+  }
+  overview.total = {
+    ...overview.total,
+    ...payload.total,
+    cardkey: payload.total?.cardkey || { amount: 0, count: 0 },
+  }
 }
 
 const fetchMonthlyStatistics = async () => {
@@ -449,6 +465,7 @@ const getPaymentMethodColor = (method: string): string => {
     lakalapay: 'purple',
     bank: 'orange',
     cardkey: 'cyan',
+    card: 'cyan',
   }
   return colorMap[method] || 'default'
 }
@@ -461,6 +478,7 @@ const getPaymentMethodText = (method: string): string => {
     lakalapay: '拉卡拉',
     bank: '银行转账',
     cardkey: '卡密兑换',
+    card: '卡密兑换',
   }
   return textMap[method] || method
 }
