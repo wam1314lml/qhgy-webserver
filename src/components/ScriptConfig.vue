@@ -12,7 +12,7 @@
         <div v-for="account in accounts" :key="account.id" class="account-card">
           <div class="account-header">
             <div class="account-name">
-              {{ account.nickname }}
+              {{ formatAccountCardTitle(account) }}
               <span v-if="!hasAccountRecord(account)" class="account-state-pending">状态待同步</span>
               <!-- 支付宝授权状态（platform===1） -->
               <template v-if="account.platform === 1">
@@ -1037,26 +1037,21 @@ const getAlipayTokenStatus = (account: GameAccount) => {
   return { state: 'ok' as const, timeLeft }
 }
 
-const maskOfficialAccountName = (value: string): string => {
-  const chars = Array.from(value)
-  const length = chars.length
-  let hiddenCount = 4
-
-  if (length <= 1) hiddenCount = 1
-  else if (length <= 3) hiddenCount = 1
-  else if (length <= 5) hiddenCount = 2
-  else if (length === 6) hiddenCount = 3
-
-  hiddenCount = Math.min(hiddenCount, length)
-  return `${chars.slice(0, length - hiddenCount).join('')}${'*'.repeat(hiddenCount)}`
-}
-
 const formatGameAccountName = (account: GameAccount): string => {
-  const accountName = String(account.username || '').trim()
+  const accountName = String(account.username ?? '').trim()
   if (!accountName) return '--'
 
-  const platform = Number(account.platform)
-  return [1, 2, 3].includes(platform) ? accountName : maskOfficialAccountName(accountName)
+  // 仅账号密码渠道（platform 0）隐藏末4位；支付宝/抖音/微信扫码及手机验证码等渠道完整显示。
+  if (String(account.platform) !== '0') return accountName
+  const chars = Array.from(accountName)
+  return chars.slice(0, -4).join('') + '*'.repeat(Math.min(4, chars.length))
+}
+
+const formatAccountCardTitle = (account: GameAccount): string => {
+  const nickname = String(account.nickname ?? '').trim()
+  const username = String(account.username ?? '').trim()
+  // 后端以账号名回填昵称时，也不能在卡片标题泄露已遮挡的尾号。
+  return nickname && nickname !== username ? nickname : formatGameAccountName(account)
 }
 
 const isAccountExpired = (account: GameAccount): boolean => {
