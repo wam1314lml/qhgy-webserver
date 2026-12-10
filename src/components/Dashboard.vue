@@ -399,16 +399,14 @@ const handleExpiryBannerChange = (visible: boolean) => {
 
 // 处理菜单选择
 const handleMenuSelect = ({ key }: { key: string }) => {
-  if (key === 'flower-market' && !marketEntryVisible.value) return
-  if (key === 'flower-wallet' && !walletEntryVisible.value) return
+  if (key === 'flower-market' && !marketEntryVisible.value && !walletEntryVisible.value) return
   currentView.value = key as DashboardView
-  selectedKeys.value = [key]
+  selectedKeys.value = [key === 'flower-wallet' ? 'flower-market' : key]
 }
 
 const handleMarketNavigate = (view: 'flower-market' | 'flower-wallet') => {
-  if (view === 'flower-wallet' && !walletEntryVisible.value) return
   currentView.value = view
-  selectedKeys.value = [view]
+  selectedKeys.value = ['flower-market']
 }
 
 const handleMarketRefreshAccounts = () => {
@@ -450,8 +448,8 @@ onUnmounted(() => {
 
 // 监听当前视图变化
 watch(currentView, (newView) => {
-  // 同步菜单选中状态
-  selectedKeys.value = [newView]
+  // 同步菜单选中状态（果贸钱包收纳在果市入口下，顶栏保持高亮果市）
+  selectedKeys.value = [newView === 'flower-wallet' ? 'flower-market' : newView]
 })
 </script>
 

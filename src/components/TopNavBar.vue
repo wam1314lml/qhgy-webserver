@@ -34,7 +34,16 @@
         >
           <a-menu-item key="script" class="nav-tab"> 首页 </a-menu-item>
           <a-menu-item v-if="user?.role === 'admin' || user?.permissions?.welfare_panel" key="welfare" class="nav-tab"><WelfareNavLabel :active="hasActiveActivities" /></a-menu-item>
-          <a-menu-item key="quota-transfer" class="nav-tab">转移配额</a-menu-item>
+          <a-menu-item key="quota-transfer" class="nav-tab" aria-label="转移配额" title="转移配额">
+            <span class="quota-transfer-short">转<span aria-hidden="true">💰</span></span>
+          </a-menu-item>
+          <a-menu-item
+            v-if="marketEntryVisible || walletEntryVisible"
+            key="flower-market"
+            class="nav-tab"
+          >
+            果市
+          </a-menu-item>
           <a-sub-menu v-if="isMobile && managementItems.length" key="more">
             <template #title><EllipsisOutlined aria-label="更多功能" /></template>
             <a-menu-item v-for="item in managementItems" :key="item.key">{{ item.label }}</a-menu-item>
@@ -151,8 +160,6 @@ const user = ref<User | null>(null)
 const isMobile = useMediaQuery('(max-width: 768px)')
 const managementItems = computed(() => {
   const items: { key: string; label: string }[] = []
-  if (marketEntryVisible.value) items.push({ key: 'flower-market', label: '果市' })
-  if (walletEntryVisible.value) items.push({ key: 'flower-wallet', label: '果贸钱包' })
   if (user.value?.permissions?.invite_system) items.push({ key: 'performance', label: '业绩管理' })
   if (isSecondLevelAgentRole(user.value?.role)) items.push({ key: 'agent', label: '代理后台' })
   if (user.value?.role === 'admin' || user.value?.role === 'subadmin' || (user.value?.role !== 'user' && user.value?.permissions?.admin_panel === true)) items.push({ key: 'admin', label: '管理面板' })
@@ -328,6 +335,12 @@ watch(
 .nav-menu :deep(.ant-menu-item:hover),
 .nav-menu :deep(.ant-menu-item:hover a) {
   color: var(--theme-primary, #22c55e) !important;
+}
+
+.quota-transfer-short {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .navbar-right {
