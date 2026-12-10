@@ -9,7 +9,7 @@
         <div class="add-text">添加游戏账号</div>
       </div>
       <template v-else>
-        <div v-for="account in accounts" :key="account.id" class="account-card">
+        <div v-for="account in orderedAccounts" :key="account.id" class="account-card">
           <div class="account-header">
             <div class="account-name">
               {{ formatAccountCardTitle(account) }}
@@ -314,6 +314,11 @@
         </div>
       </template>
     </div>
+
+    <AccountCardPositionButton v-if="orderedAccounts.length > 1" :disabled="batchBusy || isLoading || operatingAccounts.size > 0"
+      :open="orderModalOpen" @click="openOrderModal()" />
+    <AccountCardOrderModal :open="orderModalOpen" :accounts="accountOrderItems" :default-order="serverDefaultAccountOrder"
+      @close="orderModalOpen = false" @save="saveCardPosition" />
 
     <AddAccountModal
       :is-open="showAddModal"
@@ -749,6 +754,9 @@
 </template>
 
 <script setup lang="ts">
+import AccountCardOrderModal, { type AccountCardOrderItem } from './AccountCardOrderModal.vue'
+import { useAccountCardOrder } from '../utils/useAccountCardOrder'
+import AccountCardPositionButton from './AccountCardPositionButton.vue'
 import AccountGuildSummary from './AccountGuildSummary.vue'
 import BatchAccountActions from './BatchAccountActions.vue'
 import RedeemUploadDialog from '../features/redeem-upload/RedeemUploadDialog.vue'
@@ -1994,7 +2002,7 @@ const runExpiredTooltipLoop = async () => {
     return
   }
 
-  if (tourOpen.value || isFirstAccountTour.value) {
+  if (tourOpen.value || isFirstAccountTour.value || orderModalOpen.value) {
     expiredTooltipOpen.value = false
     expiredTooltipAccountId.value = null
     expiredTooltipPhase = 'hide'
@@ -3412,6 +3420,26 @@ onBeforeUnmount(() => {
 console.log('🔍 渲染状态:', {
   accountsCount: accounts.value.length,
 })
+
+// Local card order is independent from account data, config, and server-side operations.
+const { orderedAccounts, serverDefaultAccountOrder, orderModalOpen, openOrderModal, handleSaveAccountOrder } =
+  useAccountCardOrder(accounts, () => props.user, () => batchBusy.value || isLoading.value || operatingAccounts.value.size > 0)
+const accountOrderItems = computed<AccountCardOrderItem[]>(() => orderedAccounts.value.map(account => ({
+  id: account.id,
+  nickname: formatAccountCardTitle(account) || `角色 ${account.id}`,
+  serverLabel: String(account.server_name || account.server_id || '区服待同步'),
+  accountMask: formatGameAccountName(account),
+  platform: Number(account.platform),
+  statusLabel: getAccountStatusLabel(account),
+  statusColor: getStatusColor(account.status, getAccountStartedStatus(account)),
+  expired: isAccountExpired(account),
+})))
+const saveCardPosition = (payload: { order: number[]; resetToDefault: boolean }) => {
+  const saved = handleSaveAccountOrder(payload)
+  if (saved) message.success(payload.resetToDefault ? '已恢复默认角色卡片顺序' : '角色卡片位置已保存到当前浏览器')
+  else message.warning('浏览器本地存储不可用，当前顺序仅本次会话生效')
+}
+
 </script>
 
 <style scoped lang="scss">
