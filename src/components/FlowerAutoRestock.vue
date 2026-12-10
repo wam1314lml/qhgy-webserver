@@ -858,8 +858,8 @@ const emit = defineEmits<{ 'view-checkout': [id: string]; changed: [] }>()
 const DEFAULT_LIMITS: RestockLimits = {
   maxPlansPerUser: 1,
   maxFlowersPerPlan: 500,
-  maxGroupsPerFlowerPerRound: 5,
-  maxFlowersPerOrder: 3,
+  maxGroupsPerFlowerPerRound: 10,
+  maxFlowersPerOrder: 10,
   maxSellersPerRound: BUYER_MAX_CONCURRENT_ORDERS,
   maxGlobalActiveRounds: 50,
   maxNewRoundsPerTick: 3,

@@ -1,3 +1,7 @@
+## 2026-12-10 同步自动补库存默认展示上限为每轮 10 种 × 每种 10 组
+
+- `src/components/FlowerAutoRestock.vue` 更新 `DEFAULT_LIMITS` 初始展示回退值为 `maxFlowersPerOrder: 10`、`maxGroupsPerFlowerPerRound: 10`（接口返回后以服务端 `limits` 为准）。
+
 ## 2026-12-10 角色卡首屏非阻塞渲染优化
 
 - `src/components/ScriptConfig.vue` 的 `fetchGameAccounts` 在 `/api/game-accounts/list` 返回后立即渲染角色卡并解除 `isLoading`，不再阻塞等待 `/api/game-accounts/player_records` 返回；随后通过 `isRefreshingAccounts` 互斥并按版本号安全回填实时运行状态与昵称，显著降低首屏等待感。
