@@ -1355,7 +1355,23 @@ const fetchGameAccounts = async () => {
     }
 
     const newAccounts: GameAccount[] = response.data.data
-    const recordsResult = await fetchPlayerRecords(newAccounts.map(account => account.id), undefined, isCurrent)
+    const previousRecordById = new Map(accounts.value.map(current => [current.id, current.record]))
+    // 先渲染角色卡并解除首屏 loading，再后台回填 Redis 运行状态，避免慢状态查询阻塞首屏。
+    accounts.value = newAccounts.map(account => ({
+      ...account,
+      record: previousRecordById.get(account.id),
+    }))
+    isLoading.value = false
+
+    if (newAccounts.length === 0) return
+
+    isRefreshingAccounts = true
+    let recordsResult: Awaited<ReturnType<typeof fetchPlayerRecords>>
+    try {
+      recordsResult = await fetchPlayerRecords(newAccounts.map(account => account.id), undefined, isCurrent)
+    } finally {
+      isRefreshingAccounts = false
+    }
     if (!isCurrent()) return
 
     const recordsMap = new Map(recordsResult.records.map(record => [Number(record.id), record]))

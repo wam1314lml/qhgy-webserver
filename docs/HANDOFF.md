@@ -1,3 +1,7 @@
+## 2026-12-10 角色卡首屏非阻塞渲染优化
+
+- `src/components/ScriptConfig.vue` 的 `fetchGameAccounts` 在 `/api/game-accounts/list` 返回后立即渲染角色卡并解除 `isLoading`，不再阻塞等待 `/api/game-accounts/player_records` 返回；随后通过 `isRefreshingAccounts` 互斥并按版本号安全回填实时运行状态与昵称，显著降低首屏等待感。
+
 ## 2026-12-10 顶部导航栏对齐花园：果贸钱包收进果市、转移配额改为「转💰」
 
 - `src/components/TopNavBar.vue`：移除顶栏「果贸钱包」独立菜单项（保留果市页面右上角钱包入口与内部跳转）；将「果市」提升至「转💰」右侧的主导航项；将「转移配额」显示文案改为与花园一致的 `转💰`（保留 `aria-label="转移配额"` / `title="转移配额"`）。
