@@ -1,4 +1,10 @@
-## 2026-12-10 奇幻果园果市（Fruit Market）前端接入（本地完成，未推送/未部署）
+## 2026-12-10 修复果市/果贸钱包在生产混淆构建下异步分块白屏
+
+- 根因：`build.config.js` 开启 `ENABLE_OBFUSCATION: true`（`rollup-plugin-obfuscator`）时，动态 `defineAsyncComponent(() => import(...))` 与路由懒加载 `() => import(...)` 会导致异步分块在混淆后请求 404 回退 `text/html`，点击「果市 / 果贸钱包」后主内容区白屏。
+- 修复：将 `src/components/Dashboard.vue` 与 `src/router/index.ts` 中的 `FlowerMarket` / `FlowerWallet` 改为与花园及本仓库其他页面一致的静态导入，并为 `Dashboard.vue` 中的组件补齐 `:key="`${user.id}:${token}`"`。
+- 验证：`npx vue-tsc --noEmit` 通过；保留 `low` 混淆与 `REMOVE_CONSOLE` 的生产构建通过；Playwright 对生产 `dist` 实测点击「果市」「果贸钱包」及直访 `/market` 均正常渲染且 0 报错。
+
+## 2026-12-10 奇幻果园果市（Fruit Market）前端接入（已推送 `6217a9d`）
 
 - 依据 `QHGY_MARKET_CONTRACT.md` 完成奇幻果园果市全量前端组件、工具与入口接入（API 路径保持 `/api/flower-market/*`，用户可见文案统一使用「果市 / 水果 / 个 / 果贸币 / 勾玉 / 果园」）：
   - 补全并适配 3 个核心业务组件：`src/components/FlowerAutoRestock.vue`（保留 500 种水果上限、计划/草稿搜索分页、一键全选、批量清空、筛选库存少于 X 个、批量目标数量、批量设置单价、按参考价填充、卡片快捷移除与删空删除计划）、`src/components/FlowerQuoteShop.vue`（展示每组 25 个、支付宝独立 / 其余互通渠道分组提示、交易不中断日常挂机提示、最多同时与 10 位卖家并发加好友交割提示）、`src/components/FlowerMarket.vue`（支持 `buyer_concurrent` 多卖家并发交割展示与独立路由/仪表盘双模式切换）。全部使用 `FruitImage.vue` 与 `src/utils/fruitCatalog.ts`（含 330 水果元数据与支付宝渠道异名解析）。

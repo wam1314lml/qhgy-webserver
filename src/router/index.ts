@@ -8,6 +8,8 @@ import Help from '../components/HelpPage.vue'
 import ProfilePage from '../pages/ProfilePage.vue'
 import UpdateLogsPage from '../pages/UpdateLogsPage.vue'
 import AgentManagement from '../components/AgentManagement.vue'
+import FlowerMarket from '../components/FlowerMarket.vue'
+import FlowerWallet from '../components/FlowerWallet.vue'
 import { getCurrentUser, updateUserBalance } from '@/utils/userUtils'
 import { isSecondLevelAgentRole } from '@/utils/agentRoles'
 
@@ -74,14 +76,14 @@ const routes = [
   {
     path: '/market',
     name: 'FlowerMarket',
-    component: () => import('../components/FlowerMarket.vue'),
+    component: FlowerMarket,
     props: () => ({ userId: getCurrentUser()?.id ?? 0 }),
   },
   {
     path: '/flower-wallet',
     alias: '/fruit-wallet',
     name: 'FlowerWallet',
-    component: () => import('../components/FlowerWallet.vue'),
+    component: FlowerWallet,
     props: () => ({ userId: getCurrentUser()?.id ?? 0 }),
   },
 ]

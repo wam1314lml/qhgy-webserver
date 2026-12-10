@@ -38,6 +38,7 @@
 
     <div v-else-if="currentView === 'flower-market'" class="main-content">
       <FlowerMarket
+        :key="`${user.id}:${token}`"
         :user-id="user.id"
         @navigate="handleMarketNavigate"
         @refresh-accounts="handleMarketRefreshAccounts"
@@ -45,7 +46,7 @@
     </div>
 
     <div v-else-if="currentView === 'flower-wallet'" class="main-content">
-      <FlowerWallet :user-id="user.id" @navigate="handleMarketNavigate" />
+      <FlowerWallet :key="`${user.id}:${token}`" :user-id="user.id" @navigate="handleMarketNavigate" />
     </div>
 
     <div v-else-if="currentView === 'performance'" class="main-content">
@@ -135,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch, computed, defineAsyncComponent } from 'vue'
+import { ref, onMounted, onUnmounted, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { CopyOutlined } from '@ant-design/icons-vue'
 import ScriptConfig from './ScriptConfig.vue'
@@ -150,8 +151,8 @@ import axios from '../utils/axios'
 import { getCurrentUser, updateUserBalance } from '../utils/userUtils'
 import { useFlowerMarketEntries } from '../utils/useFlowerMarketEntries'
 
-const FlowerMarket = defineAsyncComponent(() => import('./FlowerMarket.vue'))
-const FlowerWallet = defineAsyncComponent(() => import('./FlowerWallet.vue'))
+import FlowerMarket from './FlowerMarket.vue'
+import FlowerWallet from './FlowerWallet.vue'
 
 interface User {
   id: number
