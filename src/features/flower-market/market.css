@@ -1,0 +1,103 @@
+/* 果市视觉体系隔离在 .flower-market-surface 容器（含传送弹窗）内。 */
+.flower-market-surface {
+  --market-paper:#fcfffd; --market-mint:#e4f8ec; --market-forest:#173e33;
+  --market-jade:#007f58; --market-muted:#62786c; --market-seal:#b84061;
+  --market-line:rgba(23,62,51,.14); --market-soft:#f3f8f5;
+  --muted:var(--market-muted); --theme-primary:var(--market-jade);
+  color:var(--market-forest); font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  font-variant-numeric:tabular-nums; line-height:1.65; font-size:14px;
+}
+.flower-market-surface *, .flower-market-surface *::before, .flower-market-surface *::after {box-sizing:border-box}
+.flower-market-surface.market-page {max-width:1160px;min-width:0;margin:0 auto;padding:24px 28px 36px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;background:#edf7f1;border-radius:20px}
+.flower-market-surface .panel {min-width:0;border:1px solid var(--market-line);border-radius:14px;background:var(--market-paper);box-shadow:none}
+.flower-market-surface.market-page .panel {padding:22px}
+.flower-market-surface h1 {margin:0;font-size:28px;color:var(--market-forest)}
+.flower-market-surface h2 {margin:0 0 12px;font-size:19px;color:var(--market-forest);font-weight:650}
+.flower-market-surface h3 {color:var(--market-forest)}
+.flower-market-surface .eyebrow {font-size:11px;color:var(--market-muted)}
+.flower-market-surface .page-heading {display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0}
+.flower-market-surface .page-heading p {margin:5px 0 0;color:var(--market-muted);font-size:12px}
+.flower-market-surface .muted {color:var(--market-muted);font-size:12px}
+.flower-market-surface .notice {margin:0;background:#e8f3eb;border:1px solid #ccdfd2;padding:11px 14px;border-radius:9px;overflow-wrap:anywhere;font-size:13px}
+.flower-market-surface .market-error {margin:0;background:#fff3f3;color:#a13643;border:1px solid #eec9ce;padding:11px 14px;border-radius:9px;overflow-wrap:anywhere;font-size:13px}
+.flower-market-surface .button,.flower-market-surface .chip {display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--market-line);border-radius:8px;padding:8px 14px;background:#fff;color:var(--market-forest);cursor:pointer;font:inherit;font-size:13px;line-height:1.5;transition:background-color .15s,border-color .15s,color .15s}
+.flower-market-surface .button:hover:not(:disabled),.flower-market-surface .chip:hover:not(:disabled) {border-color:#94bba5;background:var(--market-soft)}
+.flower-market-surface .button.primary,.flower-market-surface .chip.active {background:var(--market-jade);color:#fff;border-color:var(--market-jade)}
+.flower-market-surface .button.primary:hover:not(:disabled) {background:#006d4c;border-color:#006d4c}
+.flower-market-surface .button:active:not(:disabled) {transform:translateY(1px)}
+.flower-market-surface button:disabled {opacity:.5;cursor:not-allowed}
+.flower-market-surface :where(button,input,select,summary,a):focus-visible {outline:2px solid var(--market-jade);outline-offset:3px}
+.flower-market-surface .chip-row {display:flex;gap:7px;flex-wrap:wrap}
+.flower-market-surface .market-heading {display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.flower-market-surface .market-heading h2 {margin:0}
+.flower-market-surface .market-summary-actions {display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.flower-market-surface .market-tabs {gap:24px;padding:0;margin:0;flex-wrap:nowrap;overflow-x:auto;border-bottom:1px solid var(--market-line);scrollbar-width:thin}
+.flower-market-surface .market-tabs>.chip {flex-shrink:0;white-space:nowrap;padding:9px 0 13px;position:relative;border:0;border-radius:0;background:transparent;color:var(--market-muted);font-size:14px}
+.flower-market-surface .market-tabs>.chip.active {background:transparent;color:var(--market-forest);font-weight:650}
+.flower-market-surface .market-tabs>.chip.active::after {position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--market-jade);border-radius:3px 3px 0 0;content:""}
+.flower-market-surface .market-tabs>.chip:hover {background:transparent;color:var(--market-jade)}
+.flower-market-surface .seller-management {scroll-margin-top:130px}
+.flower-market-surface .seller-management .market-account-picker {grid-column:1/-1}
+.flower-market-surface .seller-management>p:last-child {margin-bottom:0;font-size:12px;color:var(--market-muted)}
+.flower-market-surface .legacy-listings {margin:22px 0;padding:18px 0;border-top:1px solid var(--market-line);border-bottom:1px solid var(--market-line)}
+.flower-market-surface .legacy-listings h3 {font-size:16px}
+.flower-market-surface .market-wallet-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:var(--market-paper);border:1px solid var(--market-line);border-radius:14px;padding:20px 0}
+.flower-market-surface.market-page .market-wallet-grid>.panel {border:0;border-right:1px solid var(--market-line);border-radius:0;background:transparent;padding:2px 24px}
+.flower-market-surface.market-page .market-wallet-grid>.panel:last-child {border-right:0}
+.flower-market-surface .market-number {display:block;font-size:32px;line-height:1.3;font-weight:650;color:var(--market-jade);margin:8px 0;overflow-wrap:anywhere}
+.flower-market-surface .market-wallet-grid small {display:block;color:var(--market-muted);font-size:11px;line-height:1.65}
+.flower-market-surface .market-form form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.flower-market-surface .market-form label,.flower-market-surface .market-field,.flower-market-surface .market-search {display:grid;gap:7px;min-width:0;font-size:13px}
+.flower-market-surface.market-page input,.flower-market-surface.market-page select,.flower-market-surface .inventory-filters input,.flower-market-surface .inventory-filters select,.flower-market-surface .price-input-wrap input,.flower-market-surface .market-field input,.flower-market-surface .market-field select {min-width:0;width:100%;padding:10px 12px;border:1px solid #cfddd3;border-radius:8px;background:#fff;color:var(--market-forest);font:inherit}
+.flower-market-surface input::placeholder {color:#82978a}
+.flower-market-surface .market-field {margin:17px 0}
+.flower-market-surface .market-form form .button {align-self:end;min-height:40px}
+.flower-market-surface .market-actions {display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.flower-market-surface .market-listings {display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:18px}
+.flower-market-surface .market-listing {border:1px solid var(--market-line);border-radius:10px;padding:16px;background:var(--market-paper);min-width:0}
+.flower-market-surface .market-listing strong {display:block;font-size:16px}
+.flower-market-surface .market-listing small {display:block;overflow-wrap:anywhere;margin-top:6px;color:var(--market-muted);font-size:11px}
+.flower-market-surface .market-listing p {margin:10px 0}
+.flower-market-surface .market-history-row,.flower-market-surface .market-order-row {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--market-line);overflow-wrap:anywhere}
+.flower-market-surface .market-history-row small,.flower-market-surface .market-order-row small {display:block;color:var(--market-muted);font-size:11px;margin-top:5px}
+.flower-market-surface .market-history-row p {margin:5px 0;font-size:13px}
+.flower-market-surface .market-history-row>div:last-child {text-align:right}
+.flower-market-surface .market-order-row {width:100%;border-top:0;border-left:0;border-right:0;background:transparent;cursor:pointer;text-align:left;color:var(--market-forest)}
+.flower-market-surface .market-order-row:hover {background:var(--market-soft)}
+.flower-market-surface .market-pagination {display:flex;justify-content:center;align-items:center;gap:13px;flex-wrap:wrap;margin-top:20px;font-size:12px;color:var(--market-muted)}
+.flower-market-surface .market-pagination .button {font-size:12px;padding:6px 12px}
+.flower-market-surface .market-quote {margin:18px 0}
+.flower-market-surface .market-quote>div {display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--market-line);overflow-wrap:anywhere}
+.flower-market-surface .market-quote dt,.flower-market-surface .market-quote dd {min-width:0}
+.flower-market-surface .market-quote dt {color:var(--market-muted)}
+.flower-market-surface .market-quote dd {margin:0;text-align:right}
+.flower-market-surface .market-steps {display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+.flower-market-surface .market-steps span {background:#eff5f1;border:1px solid transparent;border-radius:6px;padding:5px 8px;font-size:11px;color:var(--market-muted)}
+.flower-market-surface .market-steps .active {background:var(--market-mint);color:var(--market-jade);border-color:#b1d8bf;font-weight:600}
+.flower-market-surface .market-events {padding-left:20px;line-height:1.8;font-size:12px;max-height:320px;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+.flower-market-surface .market-events li {padding:3px 0 5px 2px}
+.flower-market-surface .market-price-link {display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:3px 6px;border:0;border-radius:5px;background:#edf4e9;color:#557347;font-size:11px;line-height:1.5;cursor:pointer;vertical-align:middle}
+.flower-market-surface .ant-select {width:100%;min-width:0}
+.flower-market-surface .ant-select-selector {min-height:42px;align-items:center}
+.flower-market-surface .ant-modal-content {border:1px solid #fff;border-radius:18px;background:var(--market-paper);box-shadow:0 20px 80px #123b3233;overflow-wrap:anywhere;padding:22px 24px}
+.flower-market-surface .ant-modal-header {background:transparent;padding-bottom:13px;margin-bottom:16px;border-bottom:1px solid var(--market-line)}
+.flower-market-surface .ant-modal-title {font-family:inherit;font-size:18px;font-weight:650;color:var(--market-forest);padding-right:24px}
+.flower-market-surface .ant-modal-close {color:var(--market-muted)}
+.flower-market-surface .ant-modal-body {color:var(--market-forest);font-size:14px}
+.flower-market-surface .ant-modal-footer {padding-top:14px;margin-top:18px;border-top:1px solid var(--market-line)}
+.flower-market-surface .ant-btn-primary {background:var(--market-jade);box-shadow:none}
+.flower-market-surface .ant-btn-primary:not(:disabled):hover {background:#006d4c}
+.flower-market-surface .ant-btn {border-radius:8px}
+.flower-market-surface.ant-zoom-enter,.flower-market-surface.ant-zoom-appear {animation-name:market-dialog-open;animation-duration:.21s;transform-origin:center!important}
+.flower-market-surface.ant-zoom-leave {animation-name:market-dialog-close;animation-duration:.14s;transform-origin:center!important}
+@keyframes market-dialog-open {from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes market-dialog-close {from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(5px) scale(.99)}}
+@media(max-width:700px){
+ .flower-market-surface.market-page{padding:20px 18px 28px;gap:17px;border-radius:15px}.flower-market-surface.market-page .panel{padding:18px}.flower-market-surface .market-form form{grid-template-columns:1fr}.flower-market-surface .market-tabs{gap:21px}.flower-market-surface .market-tabs>.chip{font-size:13px}.flower-market-surface.market-page .market-wallet-grid>.panel{padding:2px 14px}.flower-market-surface .market-number{font-size:27px}.flower-market-surface .market-wallet-grid small{font-size:10px}.flower-market-surface .market-summary-actions{gap:8px}.flower-market-surface .market-heading .button{white-space:normal}.flower-market-surface .market-listings{grid-template-columns:1fr}
+}
+@media(max-width:500px){
+ .flower-market-surface{font-size:13px}.flower-market-surface.market-page{padding:17px 12px 24px;gap:15px;border-radius:12px}.flower-market-surface.market-page .panel{padding:14px 12px;border-radius:11px}.flower-market-surface h1{font-size:25px}.flower-market-surface h2{font-size:17px}.flower-market-surface .page-heading p,.flower-market-surface .muted{font-size:11px}.flower-market-surface .market-tabs{gap:21px}.flower-market-surface .market-tabs>.chip{font-size:12px}.flower-market-surface .market-wallet-grid{padding:15px 0}.flower-market-surface.market-page .market-wallet-grid>.panel{padding:0 10px}.flower-market-surface .market-number{font-size:23px}.flower-market-surface .market-wallet-grid small{font-size:10px}.flower-market-surface .market-history-row,.flower-market-surface .market-order-row{gap:12px;padding:14px 0;flex-wrap:wrap}.flower-market-surface .market-history-row>div:last-child{text-align:left}.flower-market-surface .market-search{width:100%}.flower-market-surface .button,.flower-market-surface .chip{font-size:12px;padding:7px 11px}.flower-market-surface .market-error,.flower-market-surface .notice{font-size:12px;padding:10px 12px}.flower-market-surface .market-pagination{gap:10px;font-size:11px}.flower-market-surface .ant-modal-content{padding:17px 14px;border-radius:14px}.flower-market-surface .ant-modal-header{margin-bottom:13px;padding-bottom:12px}.flower-market-surface .ant-modal-title{font-size:17px}.flower-market-surface .ant-modal-body{font-size:13px}.flower-market-surface .market-events{font-size:12px;padding-left:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ .flower-market-surface *,.flower-market-surface *::before,.flower-market-surface *::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important;scroll-behavior:auto!important}.flower-market-surface.ant-zoom-enter,.flower-market-surface.ant-zoom-appear,.flower-market-surface.ant-zoom-leave{animation-duration:.001ms!important}.flower-market-surface .button:active:not(:disabled){transform:none}
+}

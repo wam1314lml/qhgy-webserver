@@ -36,6 +36,18 @@
       <QuotaTransfer />
     </div>
 
+    <div v-else-if="currentView === 'flower-market'" class="main-content">
+      <FlowerMarket
+        :user-id="user.id"
+        @navigate="handleMarketNavigate"
+        @refresh-accounts="handleMarketRefreshAccounts"
+      />
+    </div>
+
+    <div v-else-if="currentView === 'flower-wallet'" class="main-content">
+      <FlowerWallet :user-id="user.id" @navigate="handleMarketNavigate" />
+    </div>
+
     <div v-else-if="currentView === 'performance'" class="main-content">
       <PerformanceManagement :user="user" :token="token" />
     </div>
@@ -123,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch, computed } from 'vue'
+import { ref, onMounted, onUnmounted, watch, computed, defineAsyncComponent } from 'vue'
 import { useRouter } from 'vue-router'
 import { CopyOutlined } from '@ant-design/icons-vue'
 import ScriptConfig from './ScriptConfig.vue'
@@ -135,7 +147,11 @@ import AgentManagement from './AgentManagement.vue'
 import WelfarePage from '../pages/WelfarePage.vue'
 import TopNavBar from './TopNavBar.vue'
 import axios from '../utils/axios'
-import { getCurrentUser } from '../utils/userUtils'
+import { getCurrentUser, updateUserBalance } from '../utils/userUtils'
+import { useFlowerMarketEntries } from '../utils/useFlowerMarketEntries'
+
+const FlowerMarket = defineAsyncComponent(() => import('./FlowerMarket.vue'))
+const FlowerWallet = defineAsyncComponent(() => import('./FlowerWallet.vue'))
 
 interface User {
   id: number
@@ -161,7 +177,17 @@ const token = ref<string>('')
 const isLoggedIn = ref(false)
 
 // 响应式数据
-const currentView = ref<'script' | 'admin' | 'performance' | 'agent' | 'welfare' | 'quota-transfer'>('script')
+type DashboardView =
+  | 'script'
+  | 'admin'
+  | 'performance'
+  | 'agent'
+  | 'welfare'
+  | 'quota-transfer'
+  | 'flower-market'
+  | 'flower-wallet'
+const currentView = ref<DashboardView>('script')
+const { marketEntryVisible, walletEntryVisible } = useFlowerMarketEntries()
 const adminToken = ref<string | null>(localStorage.getItem('adminToken'))
 const adminInfo = ref<any>(null)
 const selectedKeys = ref<string[]>(['script'])
@@ -372,8 +398,20 @@ const handleExpiryBannerChange = (visible: boolean) => {
 
 // 处理菜单选择
 const handleMenuSelect = ({ key }: { key: string }) => {
-  currentView.value = key as 'script' | 'admin' | 'performance' | 'agent' | 'welfare' | 'quota-transfer'
+  if (key === 'flower-market' && !marketEntryVisible.value) return
+  if (key === 'flower-wallet' && !walletEntryVisible.value) return
+  currentView.value = key as DashboardView
   selectedKeys.value = [key]
+}
+
+const handleMarketNavigate = (view: 'flower-market' | 'flower-wallet') => {
+  if (view === 'flower-wallet' && !walletEntryVisible.value) return
+  currentView.value = view
+  selectedKeys.value = [view]
+}
+
+const handleMarketRefreshAccounts = () => {
+  void updateUserBalance()
 }
 
 // 检查并清理过期的adminToken

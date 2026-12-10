@@ -1,3 +1,13 @@
+## 2026-12-10 奇幻果园果市（Fruit Market）前端接入（本地完成，未推送/未部署）
+
+- 依据 `QHGY_MARKET_CONTRACT.md` 完成奇幻果园果市全量前端组件、工具与入口接入（API 路径保持 `/api/flower-market/*`，用户可见文案统一使用「果市 / 水果 / 个 / 果贸币 / 勾玉 / 果园」）：
+  - 补全并适配 3 个核心业务组件：`src/components/FlowerAutoRestock.vue`（保留 500 种水果上限、计划/草稿搜索分页、一键全选、批量清空、筛选库存少于 X 个、批量目标数量、批量设置单价、按参考价填充、卡片快捷移除与删空删除计划）、`src/components/FlowerQuoteShop.vue`（展示每组 25 个、支付宝独立 / 其余互通渠道分组提示、交易不中断日常挂机提示、最多同时与 10 位卖家并发加好友交割提示）、`src/components/FlowerMarket.vue`（支持 `buyer_concurrent` 多卖家并发交割展示与独立路由/仪表盘双模式切换）。全部使用 `FruitImage.vue` 与 `src/utils/fruitCatalog.ts`（含 330 水果元数据与支付宝渠道异名解析）。
+  - 完善独立路由兼容与导航接入：`src/router/index.ts` 新增懒加载 `/market` 与 `/flower-wallet`（别名 `/fruit-wallet`）；`src/components/TopNavBar.vue` 与 `src/components/Dashboard.vue` 通过 `useFlowerMarketEntries` 严格按 `marketEntryVisible` / `walletEntryVisible` 控制「果市 / 果贸钱包」入口；`src/components/AdminPanel.vue` 新增受 `hasModuleAccess('flower_market')` 控制的「果市管理」页签（内置 `FlowerMarketAdmin.vue` / `FlowerMarketModeration.vue` / `FlowerMarketAutoBanRule.vue`）；`src/components/FlowerWallet.vue` 兼容独立路由跳转；修复 `src/utils/useFlowerMarketEntries.ts` `TS2454` 类型诊断。
+- 验证：
+  - `npx vue-tsc --noEmit` 退出码 0；`npx vue-tsc -p tsconfig.app.json --noEmit` 对所有果市新增与改动文件 0 诊断。
+  - 生产 Vite 构建（`node scripts/sync-config-share.mjs` + `vue-tsc` + 保留 `low` 混淆与 `REMOVE_CONSOLE` 的生产构建，独立工作区 Junction 依赖临时传 `resolve.preserveSymlinks=true`，未改生产配置）：3652 模块转换通过，50.95 秒完成，退出码 0。
+  - 离线校验：术语审计 0 残留花园专属文案；离线单元测试覆盖渠道分组、330 水果元数据/支付宝异名、库存校验、报价分组、10 卖家并发排队提示及路由/导航/管理面板接线，全部通过。本轮未执行 `git push` 或线上部署。
+
 ## 2026-12-07 抖音小程序扫码二维码显示与重认证适配（授权 Git 交付，未部署）
 
 - 配套果园 Web 后端内置抖音小程序 OAuth 扫码与 uid 校验/命名改造：

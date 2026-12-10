@@ -1,0 +1,4971 @@
+{
+  "source": "qhgy-database.json & qhgy-database-zfb.json (flower_foster + item + fruit-artwork.json)",
+  "count": 330,
+  "zfbOverrideCount": 14,
+  "fruits": {
+    "50001": {
+      "name": "蛇果",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "培育",
+      "marketPrice": [
+        36,
+        54,
+        86
+      ],
+      "icon": "50001.11bd42dfe10a.png"
+    },
+    "50002": {
+      "name": "红颜草莓",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级2解锁",
+      "marketPrice": [
+        36,
+        54,
+        86
+      ],
+      "icon": "50002.8c6bc1fce0f9.png"
+    },
+    "50003": {
+      "name": "金煌芒",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级3解锁",
+      "marketPrice": [
+        36,
+        54,
+        86
+      ],
+      "icon": "50003.ae0d92a75b81.png"
+    },
+    "50004": {
+      "name": "红富士",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级4解锁",
+      "marketPrice": [
+        36,
+        54,
+        86
+      ],
+      "icon": "50004.f1968f55528c.png"
+    },
+    "50005": {
+      "name": "奶油草莓",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级5解锁",
+      "marketPrice": [
+        36,
+        54,
+        86
+      ],
+      "icon": "50005.cbde6bf3a5b1.png"
+    },
+    "50006": {
+      "name": "粉水晶",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级6解锁",
+      "marketPrice": [
+        48,
+        72,
+        115
+      ],
+      "icon": "50006.64dafdc35f88.png",
+      "zfbName": "南果梨"
+    },
+    "50007": {
+      "name": "桂花",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级7解锁",
+      "marketPrice": [
+        48,
+        72,
+        115
+      ],
+      "icon": "50007.039e9b7d6000.png"
+    },
+    "50008": {
+      "name": "女王",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级8解锁",
+      "marketPrice": [
+        48,
+        72,
+        115
+      ],
+      "icon": "50008.7e1b2f881aec.png",
+      "zfbName": "红啤梨"
+    },
+    "50009": {
+      "name": "芭劳奈",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级9解锁",
+      "marketPrice": [
+        48,
+        72,
+        115
+      ],
+      "icon": "50009.0a939b7a7def.png"
+    },
+    "50010": {
+      "name": "青苹果",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级10解锁",
+      "marketPrice": [
+        48,
+        72,
+        115
+      ],
+      "icon": "50010.0a6f8c792c4c.png"
+    },
+    "50011": {
+      "name": "麒麟瓜",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级11解锁",
+      "marketPrice": [
+        58,
+        87,
+        139
+      ],
+      "icon": "50011.c798440e23e1.png"
+    },
+    "50012": {
+      "name": "菠萝",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级12解锁",
+      "marketPrice": [
+        58,
+        87,
+        139
+      ],
+      "icon": "50012.e9a2dc3a2e88.png"
+    },
+    "50013": {
+      "name": "特小凤",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级13解锁",
+      "marketPrice": [
+        58,
+        87,
+        139
+      ],
+      "icon": "50013.4e907b9920ab.png"
+    },
+    "50014": {
+      "name": "脐橙",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级14解锁",
+      "marketPrice": [
+        58,
+        87,
+        139
+      ],
+      "icon": "50014.39ef20a1be5b.png"
+    },
+    "50015": {
+      "name": "三白西瓜",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级15解锁",
+      "marketPrice": [
+        58,
+        87,
+        139
+      ],
+      "icon": "50015.dfb1c4d27e04.png"
+    },
+    "50016": {
+      "name": "油竹",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级16解锁",
+      "marketPrice": [
+        74,
+        111,
+        177
+      ],
+      "icon": "50016.b7b89918d3c0.png"
+    },
+    "50017": {
+      "name": "杨桃",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级17解锁",
+      "marketPrice": [
+        78,
+        117,
+        187
+      ],
+      "icon": "50017.da966fbf8285.png"
+    },
+    "50018": {
+      "name": "果藤黄",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级18解锁",
+      "marketPrice": [
+        82,
+        123,
+        196
+      ],
+      "icon": "50018.20e1aee882b7.png"
+    },
+    "50019": {
+      "name": "蓝莓",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级19解锁",
+      "marketPrice": [
+        86,
+        129,
+        206
+      ],
+      "icon": "50019.d7407d48c599.png"
+    },
+    "50020": {
+      "name": "黄牙子",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级20解锁",
+      "marketPrice": [
+        92,
+        138,
+        220
+      ],
+      "icon": "50020.d465ea36bcbe.png"
+    },
+    "50021": {
+      "name": "红树莓",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级21解锁",
+      "marketPrice": [
+        94,
+        141,
+        225
+      ],
+      "icon": "50021.10003e45ec15.png"
+    },
+    "50022": {
+      "name": "柠檬",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级22解锁",
+      "marketPrice": [
+        96,
+        144,
+        230
+      ],
+      "icon": "50022.34d5ea1b8e77.png"
+    },
+    "50023": {
+      "name": "黑树莓",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级23解锁",
+      "marketPrice": [
+        100,
+        150,
+        240
+      ],
+      "icon": "50023.1c31e6404016.png"
+    },
+    "50024": {
+      "name": "牛油果",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级24解锁",
+      "marketPrice": [
+        102,
+        153,
+        244
+      ],
+      "icon": "50024.e9dfb21dc833.png"
+    },
+    "50025": {
+      "name": "黄树莓",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级25解锁",
+      "marketPrice": [
+        106,
+        159,
+        254
+      ],
+      "icon": "50025.a159b9a0f521.png"
+    },
+    "50026": {
+      "name": "红心芭乐",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级26解锁",
+      "marketPrice": [
+        108,
+        162,
+        259
+      ],
+      "icon": "50026.5be8c7bf6ca5.png"
+    },
+    "50027": {
+      "name": "大红袍枇杷",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级27解锁",
+      "marketPrice": [
+        110,
+        165,
+        264
+      ],
+      "icon": "50027.c47295c4d023.png"
+    },
+    "50028": {
+      "name": "珍珠芭乐",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级28解锁",
+      "marketPrice": [
+        114,
+        171,
+        273
+      ],
+      "icon": "50028.e2eb54b92c04.png"
+    },
+    "50029": {
+      "name": "金桔",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级29解锁",
+      "marketPrice": [
+        116,
+        174,
+        278
+      ],
+      "icon": "50029.a298f0ae97c5.png"
+    },
+    "50030": {
+      "name": "草莓芭乐",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级30解锁",
+      "marketPrice": [
+        120,
+        180,
+        288
+      ],
+      "icon": "50030.cb43100efcf6.png"
+    },
+    "50031": {
+      "name": "红心火龙果",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级31解锁",
+      "marketPrice": [
+        122,
+        183,
+        292
+      ],
+      "icon": "50031.430e70a3f136.png"
+    },
+    "50032": {
+      "name": "白玉枇杷",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级32解锁",
+      "marketPrice": [
+        124,
+        186,
+        297
+      ],
+      "icon": "50032.5670f84f6672.png"
+    },
+    "50033": {
+      "name": "黄心火龙果",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级33解锁",
+      "marketPrice": [
+        128,
+        192,
+        307
+      ],
+      "icon": "50033.d40ae977db9d.png"
+    },
+    "50034": {
+      "name": "凌霄花",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级34解锁",
+      "marketPrice": [
+        130,
+        195,
+        312
+      ],
+      "icon": "50034.e1abd85b7ab2.png"
+    },
+    "50035": {
+      "name": "青龙果",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级35解锁",
+      "marketPrice": [
+        134,
+        201,
+        321
+      ],
+      "icon": "50035.ce15afeba63b.png"
+    },
+    "50036": {
+      "name": "油桃",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级36解锁",
+      "marketPrice": [
+        136,
+        204,
+        326
+      ],
+      "icon": "50036.b594c44a2149.png"
+    },
+    "50037": {
+      "name": "波尔多",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级37解锁",
+      "marketPrice": [
+        138,
+        207,
+        331
+      ],
+      "icon": "50037.a5b2a1e1fae7.png"
+    },
+    "50038": {
+      "name": "黄桃",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级38解锁",
+      "marketPrice": [
+        142,
+        213,
+        340
+      ],
+      "icon": "50038.eb6f31990d67.png"
+    },
+    "50039": {
+      "name": "冰糖橙",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级39解锁",
+      "marketPrice": [
+        144,
+        216,
+        345
+      ],
+      "icon": "50039.cd9590572563.png"
+    },
+    "50040": {
+      "name": "水蜜桃",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级40解锁",
+      "marketPrice": [
+        148,
+        222,
+        355
+      ],
+      "icon": "50040.341612b950fb.png"
+    },
+    "50041": {
+      "name": "牛奶莲雾",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级41解锁",
+      "marketPrice": [
+        150,
+        225,
+        360
+      ],
+      "icon": "50041.9fd8e58ab9d5.png"
+    },
+    "50042": {
+      "name": "紫香百香果",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级42解锁",
+      "marketPrice": [
+        152,
+        228,
+        364
+      ],
+      "icon": "50042.8ce719e93cbd.png"
+    },
+    "50043": {
+      "name": "绿翡翠",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级43解锁",
+      "marketPrice": [
+        156,
+        234,
+        374
+      ],
+      "icon": "50043.c5bdfeabe1bc.png"
+    },
+    "50044": {
+      "name": "黄金百香果",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级44解锁",
+      "marketPrice": [
+        158,
+        237,
+        379
+      ],
+      "icon": "50044.89c54ae750ce.png"
+    },
+    "50045": {
+      "name": "红莲雾",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级45解锁",
+      "marketPrice": [
+        162,
+        243,
+        388
+      ],
+      "icon": "50045.a37c078e3953.png"
+    },
+    "50046": {
+      "name": "牛奶椰",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级46解锁",
+      "marketPrice": [
+        164,
+        246,
+        393
+      ],
+      "icon": "50046.9725ac4664e6.png"
+    },
+    "50047": {
+      "name": "青梅",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级47解锁",
+      "marketPrice": [
+        166,
+        249,
+        398
+      ],
+      "icon": "50047.759622495cf2.png"
+    },
+    "50048": {
+      "name": "青皮椰",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级48解锁",
+      "marketPrice": [
+        170,
+        255,
+        408
+      ],
+      "icon": "50048.81c50eecf01d.png"
+    },
+    "50049": {
+      "name": "中国小樱桃",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级49解锁",
+      "marketPrice": [
+        172,
+        258,
+        412
+      ],
+      "icon": "50049.d676be1ed343.png"
+    },
+    "50050": {
+      "name": "黄金椰",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级50解锁",
+      "marketPrice": [
+        176,
+        264,
+        422
+      ],
+      "icon": "50050.c6683ccdf96e.png"
+    },
+    "50051": {
+      "name": "黑桑葚",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级51解锁",
+      "marketPrice": [
+        178,
+        267,
+        427
+      ],
+      "icon": "50051.bc9134dbddf5.png"
+    },
+    "50052": {
+      "name": "香梨",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级52解锁",
+      "marketPrice": [
+        180,
+        270,
+        432
+      ],
+      "icon": "50052.b4ca069edbb3.png"
+    },
+    "50053": {
+      "name": "长果桑葚",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级53解锁",
+      "marketPrice": [
+        184,
+        276,
+        441
+      ],
+      "icon": "50053.076356e1192c.png"
+    },
+    "50054": {
+      "name": "砂糖橘",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级54解锁",
+      "marketPrice": [
+        186,
+        279,
+        446
+      ],
+      "icon": "50054.97bd7f66f8b4.png"
+    },
+    "50055": {
+      "name": "白桑葚",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级55解锁",
+      "marketPrice": [
+        190,
+        285,
+        456
+      ],
+      "icon": "50055.1615bb030fe6.png"
+    },
+    "50056": {
+      "name": "红牛油果",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级56解锁",
+      "marketPrice": [
+        192,
+        288,
+        460
+      ],
+      "icon": "50056.0da1f3b4293e.png"
+    },
+    "50057": {
+      "name": "黄玉桑葚",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级57解锁",
+      "marketPrice": [
+        194,
+        291,
+        465
+      ],
+      "icon": "50057.14cfb983bef3.png"
+    },
+    "50058": {
+      "name": "黄龙释迦",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级58解锁",
+      "marketPrice": [
+        198,
+        297,
+        475
+      ],
+      "icon": "50058.a1f00c178d07.png"
+    },
+    "50059": {
+      "name": "凤梨释迦",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级59解锁",
+      "marketPrice": [
+        200,
+        300,
+        480
+      ],
+      "icon": "50059.ced5749c9f2b.png"
+    },
+    "50060": {
+      "name": "玫瑰释迦",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级60解锁",
+      "marketPrice": [
+        204,
+        306,
+        489
+      ],
+      "icon": "50060.c65077b5ad1f.png"
+    },
+    "51001": {
+      "name": "法兰西西梅",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园悬赏",
+      "marketPrice": [
+        107,
+        156,
+        245
+      ],
+      "icon": "51001.61ec8ae99d4c.png"
+    },
+    "51002": {
+      "name": "蓝蜜西梅",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园悬赏",
+      "marketPrice": [
+        107,
+        156,
+        245
+      ],
+      "icon": "51002.6a95349ff503.png"
+    },
+    "51003": {
+      "name": "小太阳暖杏",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园悬赏",
+      "marketPrice": [
+        107,
+        156,
+        245
+      ],
+      "icon": "51003.960cdf88ac09.png"
+    },
+    "51004": {
+      "name": "凯特杏",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园悬赏",
+      "marketPrice": [
+        107,
+        156,
+        245
+      ],
+      "icon": "51004.f37a9f27c02b.png"
+    },
+    "51005": {
+      "name": "小白杏",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园悬赏",
+      "marketPrice": [
+        107,
+        156,
+        245
+      ],
+      "icon": "51005.3e9b82eea268.png"
+    },
+    "51006": {
+      "name": "红醋栗",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园悬赏",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51006.db1863655bdb.png"
+    },
+    "51007": {
+      "name": "绿醋栗",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园悬赏",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51007.d4491fb95b28.png"
+    },
+    "51008": {
+      "name": "塔罗科血橙",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园悬赏",
+      "marketPrice": [
+        107,
+        156,
+        245
+      ],
+      "icon": "51008.f2ecb59d68a7.png"
+    },
+    "51009": {
+      "name": "黄元帅",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园悬赏",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51009.377541b67c24.png"
+    },
+    "51010": {
+      "name": "龙眼",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园悬赏",
+      "marketPrice": [
+        107,
+        156,
+        245
+      ],
+      "icon": "51010.0d7e9ff4348f.png"
+    },
+    "51011": {
+      "name": "蔓越莓",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园悬赏",
+      "marketPrice": [
+        107,
+        156,
+        245
+      ],
+      "icon": "51011.ef01a103e429.png"
+    },
+    "51012": {
+      "name": "红果仔",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "圣域灵花",
+      "marketPrice": [
+        151,
+        220,
+        345
+      ],
+      "icon": "51012.019b7b4d5344.png"
+    },
+    "51013": {
+      "name": "鎏金万华镜",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "圣域灵花",
+      "marketPrice": [
+        151,
+        220,
+        345
+      ],
+      "icon": "51013.1924a75071b9.png"
+    },
+    "51014": {
+      "name": "明黄六出花",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "圣域灵花",
+      "marketPrice": [
+        151,
+        220,
+        345
+      ],
+      "icon": "51014.ab370ef802b2.png"
+    },
+    "51015": {
+      "name": "绿天赞小菊",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        138,
+        201,
+        315
+      ],
+      "icon": "51015.3ec00befc733.png"
+    },
+    "51016": {
+      "name": "黄色小菊",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51016.5a7cc86d94ab.png"
+    },
+    "51017": {
+      "name": "暖橙小菊",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51017.94828ebd766a.png"
+    },
+    "51018": {
+      "name": "大红甜",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        151,
+        220,
+        345
+      ],
+      "icon": "51018.30779ad2c952.png"
+    },
+    "51019": {
+      "name": "粉黛蒲苇",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51019.e63a4556a313.png"
+    },
+    "51020": {
+      "name": "黄毛丹",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51020.8702cee43cf7.png"
+    },
+    "51021": {
+      "name": "红掌",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        116,
+        169,
+        265
+      ],
+      "icon": "51021.194401d208b6.png",
+      "zfbName": "博洋72号"
+    },
+    "51022": {
+      "name": "黄叶芋",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        151,
+        220,
+        345
+      ],
+      "icon": "51022.771fe30b1615.png"
+    },
+    "51023": {
+      "name": "绿叶芋",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        151,
+        220,
+        345
+      ],
+      "icon": "51023.d934543451be.png"
+    },
+    "51024": {
+      "name": "白掌",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        138,
+        201,
+        315
+      ],
+      "icon": "51024.61d94273b0f2.png",
+      "zfbName": "博洋9号"
+    },
+    "51025": {
+      "name": "粉掌",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        138,
+        201,
+        315
+      ],
+      "icon": "51025.c1abf721f3df.png",
+      "zfbName": "博洋6号"
+    },
+    "51026": {
+      "name": "油菜花",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51026.f89cf17c2670.png"
+    },
+    "51027": {
+      "name": "粉穗油菜花",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51027.d7a55687861a.png"
+    },
+    "51028": {
+      "name": "红加仑",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        151,
+        220,
+        345
+      ],
+      "icon": "51028.6ee81aa67ff8.png"
+    },
+    "51032": {
+      "name": "玄雾金鱼草",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51032.604bf7bc7d1a.png"
+    },
+    "51033": {
+      "name": "绯樱金鱼草",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "活动-百花成蜜",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51033.4aa5f7deb0a7.png"
+    },
+    "51034": {
+      "name": "黄玉米",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "悦果序曲",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51034.a8e1d272de1d.png"
+    },
+    "51035": {
+      "name": "花玉米",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "VIP商店",
+      "marketPrice": [
+        151,
+        220,
+        345
+      ],
+      "icon": "51035.18d9c97a2f55.png"
+    },
+    "51036": {
+      "name": "蜜翎金鱼草",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "会员商店",
+      "marketPrice": [
+        151,
+        220,
+        345
+      ],
+      "icon": "51036.3ca85428c0b9.png"
+    },
+    "51037": {
+      "name": "白玉米",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "昔时百货",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51037.8b704cea5278.png"
+    },
+    "51038": {
+      "name": "黄山楂",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        101,
+        147,
+        230
+      ],
+      "icon": "51038.19d18fefb2db.png"
+    },
+    "51039": {
+      "name": "绿叶奎尔特夫人",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51039.1fcbc5fc404f.png",
+      "zfbName": "软枣猕猴桃"
+    },
+    "51040": {
+      "name": "奎尔特夫人",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51040.5387e33f24b2.png",
+      "zfbName": "红心猕猴桃"
+    },
+    "51041": {
+      "name": "粉叶奎尔特夫人",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51041.221e56bf9fc0.png",
+      "zfbName": "黄心猕猴桃"
+    },
+    "51042": {
+      "name": "金枕",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        92,
+        134,
+        210
+      ],
+      "icon": "51042.925c67a444da.png"
+    },
+    "51043": {
+      "name": "黑刺",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        138,
+        201,
+        315
+      ],
+      "icon": "51043.283f45798ea9.png"
+    },
+    "51044": {
+      "name": "猫山王",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        138,
+        201,
+        315
+      ],
+      "icon": "51044.2938d4171ec9.png"
+    },
+    "51045": {
+      "name": "墨玉枸杞",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51045.803d4210fac5.png"
+    },
+    "51046": {
+      "name": "珊瑚枸杞",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51046.8a13345e79ef.png"
+    },
+    "51047": {
+      "name": "琥珀枸杞",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51047.80d9b117d1c9.png"
+    },
+    "51050": {
+      "name": "钱德勒柚",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "穿丝绣锦",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51050.5646b63e6ba0.png"
+    },
+    "51051": {
+      "name": "星红宝石柚",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51051.71415162c699.png"
+    },
+    "51052": {
+      "name": "水晶白西柚",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "敬请期待",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51052.1626d512fecb.png"
+    },
+    "51054": {
+      "name": "黑豆",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "昭华礼赞",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51054.dc5f852d0495.png"
+    },
+    "51055": {
+      "name": "红豆",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "昭华礼赞",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51055.a821d6757be2.png"
+    },
+    "51056": {
+      "name": "黄豆",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "昭华礼赞",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51056.d06501ce2b9e.png"
+    },
+    "51057": {
+      "name": "新疆冬枣",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51057.149ba08652c9.png"
+    },
+    "51058": {
+      "name": "牛奶枣",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51058.44608a73d71b.png"
+    },
+    "51059": {
+      "name": "酸枣",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51059.5308d0f4bde6.png"
+    },
+    "51060": {
+      "name": "川佛手",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "穿丝绣锦",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51060.dfe6a9c8099b.png"
+    },
+    "51061": {
+      "name": "广佛手",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "敬请期待",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51061.82fc7af6b4bf.png"
+    },
+    "51062": {
+      "name": "金佛手",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "宠物",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51062.308db39150e6.png"
+    },
+    "51063": {
+      "name": "香蕉",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "盛夏奇遇",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51063.5cca7f9197df.png"
+    },
+    "51067": {
+      "name": "青皮橄榄",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "穿丝绣锦",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51067.fdb361cebc7d.png"
+    },
+    "51068": {
+      "name": "猪腰橄榄",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "果香绘色",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51068.252ec64da7d8.png"
+    },
+    "51069": {
+      "name": "鹅膏乌榄",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "果漾糖衣",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51069.18b33f5ac4a7.png"
+    },
+    "51070": {
+      "name": "新绿四叶草",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "VIP商店",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51070.210c44527af0.png"
+    },
+    "51071": {
+      "name": "晨金四叶草",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "VIP商店",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51071.18eb7197bc67.png"
+    },
+    "51072": {
+      "name": "暮紫四叶草",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "VIP商店",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51072.7e0165c794a4.png"
+    },
+    "51078": {
+      "name": "面包果",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "蜜果之约",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51078.ada939d13990.png"
+    },
+    "51079": {
+      "name": "相思果",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "山海·灵狐引",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51079.f89fab68c94b.png"
+    },
+    "51081": {
+      "name": "仙人掌果",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "馥果之约",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51081.d2dc98ad61b8.png"
+    },
+    "51083": {
+      "name": "太婆梨",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "月照团圆",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51083.0190a914c73e.png"
+    },
+    "51089": {
+      "name": "杨柳",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "山海·青蛇缘",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51089.b690c02de350.png"
+    },
+    "51090": {
+      "name": "油柑",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "御前献珍",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51090.ed8232e5002b.png"
+    },
+    "51096": {
+      "name": "恶魔之吻",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "万圣狂想",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51096.6477a82aad80.png"
+    },
+    "51097": {
+      "name": "丹木果",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "梦入仙洲",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51097.a8f3d5f9f352.png"
+    },
+    "51110": {
+      "name": "海星贝壳",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "山海·红鲤谣",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51110.fcad9cee9a9e.png"
+    },
+    "51118": {
+      "name": "阳光青提",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "绮梦云游",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51118.f2f7427d7432.png"
+    },
+    "51133": {
+      "name": "翠霞星果",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "仲夏夜之梦",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51133.57aea841f84b.png"
+    },
+    "51134": {
+      "name": "车厘子",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "百日庆典",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51134.36380e842616.png"
+    },
+    "51136": {
+      "name": "榅桲",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "感恩乐颂",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51136.62eae2d576bd.png"
+    },
+    "51996": {
+      "name": "虎尾兰",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "御前献珍",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51996.6905d20eeed2.png"
+    },
+    "51997": {
+      "name": "糯黄榴莲蜜",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "蜜果之约",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51997.27e2305162c8.png"
+    },
+    "51998": {
+      "name": "橙肉菠萝蜜",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "蜜果之约",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51998.3f8c3560a5a2.png"
+    },
+    "51999": {
+      "name": "黄肉菠萝蜜",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "蜜果之约",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51999.f0616bec4e9b.png"
+    },
+    "52001": {
+      "name": "总统西梅",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园悬赏",
+      "marketPrice": [
+        199,
+        282,
+        431
+      ],
+      "icon": "52001.c2117746b436.png"
+    },
+    "52002": {
+      "name": "雾琉闻夜铃",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "圣域灵花",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52002.2dbcfbb3a945.png"
+    },
+    "52003": {
+      "name": "桃雾闻夜铃",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "圣域灵花",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52003.a13331100fd4.png"
+    },
+    "52004": {
+      "name": "摸鱼入梦",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "圣域灵花",
+      "marketPrice": [
+        343,
+        486,
+        743
+      ],
+      "icon": "52004.c039b27be2f3.png"
+    },
+    "52005": {
+      "name": "浅塘樱晚",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "圣域灵花",
+      "marketPrice": [
+        343,
+        486,
+        743
+      ],
+      "icon": "52005.9eb0da6c93eb.png"
+    },
+    "52006": {
+      "name": "红山楂",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        216,
+        306,
+        468
+      ],
+      "icon": "52006.8a0a78111285.png"
+    },
+    "52008": {
+      "name": "甜粉萌礼",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52008.de16c1c8711b.png"
+    },
+    "52009": {
+      "name": "奶油向日葵",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "累计充值",
+      "marketPrice": [
+        357,
+        506,
+        774
+      ],
+      "icon": "52009.a9dca6687d76.png"
+    },
+    "52010": {
+      "name": "红宝石葡萄",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        357,
+        506,
+        774
+      ],
+      "icon": "52010.72e0d4389a6d.png"
+    },
+    "52011": {
+      "name": "桃花仙树",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "累计充值",
+      "marketPrice": [
+        372,
+        527,
+        806
+      ],
+      "icon": "52011.843aa78b8ca4.png"
+    },
+    "52012": {
+      "name": "三月红",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52012.aaa41e60a819.png"
+    },
+    "52013": {
+      "name": "吐鲁番葡萄",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52013.5ef912e7d55d.png"
+    },
+    "52014": {
+      "name": "黑加仑",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        379,
+        537,
+        821
+      ],
+      "icon": "52014.ce7a150ff80f.png"
+    },
+    "52015": {
+      "name": "人参果",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52015.80be6648fbfe.png"
+    },
+    "52016": {
+      "name": "越橘",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52016.cd8502e5eac9.png"
+    },
+    "52017": {
+      "name": "冰琉闻夜铃",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52017.5ab2b5d89b3f.png"
+    },
+    "52018": {
+      "name": "黄宵月烬",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52018.69a493a8cdf0.png"
+    },
+    "52019": {
+      "name": "嫩黄兔尾",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52019.a3776c458f95.png"
+    },
+    "52020": {
+      "name": "幽蓝兔尾",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52020.1dde7e80f3d4.png"
+    },
+    "52021": {
+      "name": "小白棉球",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52021.b7c7bc16c327.png"
+    },
+    "52022": {
+      "name": "幽蓝棉球",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52022.c21cc4a7a6b9.png"
+    },
+    "52023": {
+      "name": "雾蓝蒲苇",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52023.af02e62bcb6e.png"
+    },
+    "52024": {
+      "name": "粉粉香蒲",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52024.9751a57c8e22.png"
+    },
+    "52025": {
+      "name": "嫩黄香蒲",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52025.ca10b27de0be.png"
+    },
+    "52028": {
+      "name": "玄紫龙面",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52028.f1f596e87ae3.png"
+    },
+    "52029": {
+      "name": "冰蓝六出花",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52029.37a711daa108.png"
+    },
+    "52030": {
+      "name": "橙火棘",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52030.58d108861328.png"
+    },
+    "52031": {
+      "name": "粉火棘",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52031.297b66131f0e.png"
+    },
+    "52032": {
+      "name": "粉醋栗",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        333,
+        472,
+        722
+      ],
+      "icon": "52032.83b8156ed377.png"
+    },
+    "52033": {
+      "name": "橙山楂",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52033.6c0239903ce2.png"
+    },
+    "52034": {
+      "name": "紫萝卜",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52034.7d6c55627cb5.png"
+    },
+    "52035": {
+      "name": "橙柿",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52035.f35928a6c188.png"
+    },
+    "52036": {
+      "name": "红柿",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52036.f7eaabeeffb4.png"
+    },
+    "52037": {
+      "name": "黄柿",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52037.f0325931d5a7.png"
+    },
+    "52038": {
+      "name": "金黄向日葵",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52038.8b2d8b784473.png"
+    },
+    "52039": {
+      "name": "油画向日葵",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52039.5ab96b7b8bb8.png"
+    },
+    "52040": {
+      "name": "白萝卜",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52040.bd9c8e62a70b.png"
+    },
+    "52041": {
+      "name": "澄蓝萌礼",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52041.3caba05e06d8.png"
+    },
+    "52042": {
+      "name": "荧黄萌礼",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52042.90f95c8dd524.png"
+    },
+    "52045": {
+      "name": "玄紫紫荆花",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52045.552109822247.png",
+      "zfbName": "蓝宝石莓"
+    },
+    "52046": {
+      "name": "柔粉紫荆花",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52046.18d4e61979e5.png",
+      "zfbName": "蛋白石莓"
+    },
+    "52047": {
+      "name": "冰雪紫荆花",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52047.f5801eb2e070.png",
+      "zfbName": "珍珠石莓"
+    },
+    "52048": {
+      "name": "玫瑰血橙",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        271,
+        384,
+        587
+      ],
+      "icon": "52048.ad3043cf2e68.png"
+    },
+    "52049": {
+      "name": "黄菇娘",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52049.c5a27400d715.png"
+    },
+    "52050": {
+      "name": "红菇娘",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52050.b2275eb818aa.png"
+    },
+    "52051": {
+      "name": "妃子笑",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52051.4f6620020186.png"
+    },
+    "52052": {
+      "name": "白糖罂",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52052.5ae0553f94cd.png"
+    },
+    "52053": {
+      "name": "玛瑙籽",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52053.577820b33a54.png"
+    },
+    "52054": {
+      "name": "红如意",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52054.83e39570aea4.png"
+    },
+    "52055": {
+      "name": "粉月星眠",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52055.88d1cc62516d.png"
+    },
+    "52056": {
+      "name": "蓝星沉夜",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52056.936ca671ecac.png"
+    },
+    "52057": {
+      "name": "玉菇",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        271,
+        384,
+        587
+      ],
+      "icon": "52057.a0ce940b521a.png"
+    },
+    "52058": {
+      "name": "哈密瓜",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        271,
+        384,
+        587
+      ],
+      "icon": "52058.3579ca79cfe6.png"
+    },
+    "52059": {
+      "name": "粉粉兔尾",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52059.505642bbdbf3.png"
+    },
+    "52060": {
+      "name": "粉粉棉球",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52060.5bca422cfb13.png"
+    },
+    "52061": {
+      "name": "果绿蒲苇",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52061.dcf012fddc4e.png"
+    },
+    "52062": {
+      "name": "宝蓝香蒲",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52062.168b324ceeb6.png"
+    },
+    "52063": {
+      "name": "红毛丹",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52063.15695ca7ab9b.png"
+    },
+    "52064": {
+      "name": "紫毛丹",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52064.121a30b1e9b3.png"
+    },
+    "52065": {
+      "name": "柔粉龙面",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52065.611bdf41ac88.png"
+    },
+    "52066": {
+      "name": "青龙面",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52066.7977c1dccfb4.png"
+    },
+    "52067": {
+      "name": "蜜桃万华镜",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52067.e594c0285b42.png"
+    },
+    "52068": {
+      "name": "星澜万华镜",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52068.334fbf548709.png"
+    },
+    "52069": {
+      "name": "云粉六出花",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52069.d0d4994313ab.png"
+    },
+    "52070": {
+      "name": "红火棘",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52070.448a67de2d90.png"
+    },
+    "52071": {
+      "name": "堇梦倒挂金钟",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52071.76ae485ecafb.png",
+      "zfbName": "橘贝贝"
+    },
+    "52072": {
+      "name": "水果萝卜",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52072.c586fab63845.png"
+    },
+    "52073": {
+      "name": "粉叶芋",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52073.09946d363118.png"
+    },
+    "52074": {
+      "name": "橙穗油菜花",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52074.579e11559f3a.png"
+    },
+    "52075": {
+      "name": "云桃豌豆荚",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52075.9c6d6e9f7619.png"
+    },
+    "52076": {
+      "name": "云堇豌豆荚",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52076.7310a7c5cd33.png"
+    },
+    "52077": {
+      "name": "蜜橘豌豆荚",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52077.2dafd89b07c4.png"
+    },
+    "52078": {
+      "name": "嫩黄绿绒蒿",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52078.5900d955832f.png"
+    },
+    "52079": {
+      "name": "冰蓝绿绒蒿",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52079.29ddc4d0856f.png"
+    },
+    "52080": {
+      "name": "暖橙甜椒",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52080.3329af48dde2.png"
+    },
+    "52081": {
+      "name": "蜜金甜椒",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52081.1a0b7f33ec2f.png"
+    },
+    "52082": {
+      "name": "雾粉绿绒蒿",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        206,
+        292,
+        447
+      ],
+      "icon": "52082.fecd49668240.png"
+    },
+    "52083": {
+      "name": "朱胭甜椒",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52083.0b86273168ac.png"
+    },
+    "52084": {
+      "name": "余姚杨梅",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "成长之路",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52084.eca10f98d069.png"
+    },
+    "52085": {
+      "name": "浮宫杨梅",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52085.94489eda9e55.png"
+    },
+    "52086": {
+      "name": "水晶杨梅",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52086.2a72902de1a6.png"
+    },
+    "52087": {
+      "name": "雾汐倒挂金钟",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "七日签到",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52087.619097b4dadb.png",
+      "zfbName": "贝贝南瓜"
+    },
+    "52088": {
+      "name": "桃绒倒挂金钟",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52088.0fd228ec75ff.png",
+      "zfbName": "奶油贝贝"
+    },
+    "52089": {
+      "name": "闪闪绒球",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "盛夏蜜桃",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52089.dce2d182c891.png"
+    },
+    "52090": {
+      "name": "小白兔狸藻",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "盛夏蜜桃",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52090.ac3f605231d2.png"
+    },
+    "52091": {
+      "name": "绮梦甜兔",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "首充壕礼",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52091.515bf77861a4.png"
+    },
+    "52092": {
+      "name": "缤纷气球",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "七日登录",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52092.a9709b33d536.png"
+    },
+    "52093": {
+      "name": "七彩花",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "成长之路",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52093.9358a67c301a.png"
+    },
+    "52094": {
+      "name": "仙泽莲花",
+      "quality": 3,
+      "raceScore": 21,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "累计充值",
+      "marketPrice": [
+        372,
+        527,
+        806
+      ],
+      "icon": "52094.e22d1449f854.png"
+    },
+    "52097": {
+      "name": "绯云海棠果",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52097.e2a014d46e42.png"
+    },
+    "52098": {
+      "name": "夕云海棠果",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52098.bbc3cf0768a5.png"
+    },
+    "52099": {
+      "name": "金霞海棠果",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52099.59d8be1809c2.png"
+    },
+    "52100": {
+      "name": "香水柠檬",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "秋玉盈枝",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52100.74170c847ea6.png"
+    },
+    "52101": {
+      "name": "苏里南樱桃",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "秋玉盈枝",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52101.a5f49a243cf5.png"
+    },
+    "52107": {
+      "name": "蓝靛果",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52107.d11278d763b0.png"
+    },
+    "52108": {
+      "name": "紫色蓝靛果",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52108.209dd944e803.png"
+    },
+    "52109": {
+      "name": "黄色蓝靛果",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52109.95488f7b0407.png"
+    },
+    "52111": {
+      "name": "苹果乐章",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "甜苹华舞",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52111.6e45dbb1afb6.png"
+    },
+    "52112": {
+      "name": "檬檬之声",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "甜苹华舞",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52112.90681ef42b26.png"
+    },
+    "52113": {
+      "name": "琥光山莓",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52113.9e125923d5bb.png"
+    },
+    "52114": {
+      "name": "玫胭山莓",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52114.f04e85167736.png"
+    },
+    "52115": {
+      "name": "蜜霞山莓",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52115.8e2bcc2229a6.png"
+    },
+    "52119": {
+      "name": "星海寄愿",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "星棱观曜",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52119.9fb53df1325b.png"
+    },
+    "52120": {
+      "name": "杨桃星灯",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "星棱观曜",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52120.e8ec31861f45.png"
+    },
+    "52121": {
+      "name": "曦光星瓣果",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52121.4729e3a52569.png"
+    },
+    "52122": {
+      "name": "暮光星瓣果",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52122.e00f6ebf60e9.png"
+    },
+    "52123": {
+      "name": "极光星瓣果",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52123.6fb0a3930b07.png"
+    },
+    "52136": {
+      "name": "红绡玉露",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "御前献珍",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52136.f5c61154de2a.png"
+    },
+    "52144": {
+      "name": "风狸杖果",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "梦入仙洲",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52144.eee8d6e530ee.png"
+    },
+    "52145": {
+      "name": "玉兔琼实",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "梦入仙洲",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52145.dbda16e9ea30.png"
+    },
+    "52164": {
+      "name": "星月萦光",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "云端果园",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52164.0aa6d8112ed9.png"
+    },
+    "52165": {
+      "name": "绯光幻莓",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "云端果园",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52165.2451dcbc7988.png"
+    },
+    "52186": {
+      "name": "庆典糖果",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "百日庆典",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52186.859f95fc5c66.png"
+    },
+    "52187": {
+      "name": "庆典礼盒",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "百日庆典",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52187.b6fbb08ea12f.png"
+    },
+    "52996": {
+      "name": "黄金榴莲",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "首充壕礼",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52996.0bbd23e6aa3f.png"
+    },
+    "52999": {
+      "name": "普罗旺斯红番茄",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "蜜果之约",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52999.8d13c944142f.png"
+    },
+    "53001": {
+      "name": "绿宝香瓜",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "圣域灵花",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53001.6f37af039df2.png"
+    },
+    "53002": {
+      "name": "月亮仙船",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "累计充值",
+      "marketPrice": [
+        960,
+        1160,
+        1360
+      ],
+      "icon": "53002.22871bbcea8c.png"
+    },
+    "53003": {
+      "name": "幻梦仙蝶",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "果灵商店",
+      "marketPrice": [
+        806,
+        974,
+        1142
+      ],
+      "icon": "53003.0d7fc627f6f6.png"
+    },
+    "53004": {
+      "name": "夜落彼岸",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "果灵商店",
+      "marketPrice": [
+        806,
+        974,
+        1142
+      ],
+      "icon": "53004.99c04d397017.png"
+    },
+    "53005": {
+      "name": "汀南暖熹",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53005.2a334729f051.png"
+    },
+    "53006": {
+      "name": "江隅蓝霏",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53006.f77fa40d1cd2.png"
+    },
+    "53007": {
+      "name": "羽使邮差",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53007.85370af0ab52.png"
+    },
+    "53008": {
+      "name": "闲享餐食",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53008.2b2d3026ad8d.png"
+    },
+    "53009": {
+      "name": "梅绒甜羔",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53009.5beb98ed48d7.png"
+    },
+    "53010": {
+      "name": "苹果小屋",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53010.ab131336109e.png"
+    },
+    "53011": {
+      "name": "山竹小屋",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53011.edce03a9afa0.png"
+    },
+    "53012": {
+      "name": "芒果小屋",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53012.27e80dac1248.png"
+    },
+    "53013": {
+      "name": "竹林之王",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "orchard"
+      ],
+      "sourceText": "百果园兑换",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53013.b4c18065e0de.png"
+    },
+    "53014": {
+      "name": "西瓜萌主",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53014.5d71a90cd1b2.png"
+    },
+    "53015": {
+      "name": "蜜了个猴",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53015.e3496348c19b.png"
+    },
+    "53016": {
+      "name": "狗狗冲锋",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53016.5d82743527a6.png"
+    },
+    "53020": {
+      "name": "静谧午后",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53020.a4ae6bf16aa2.png"
+    },
+    "53021": {
+      "name": "七彩仙芝",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "果灵商店",
+      "marketPrice": [
+        806,
+        974,
+        1142
+      ],
+      "icon": "53021.05f9d2c8ad8d.png"
+    },
+    "53022": {
+      "name": "青苹星梦",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53022.640adf831e0f.png"
+    },
+    "53023": {
+      "name": "星桃伴眠",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53023.d7cce7e888c8.png"
+    },
+    "53024": {
+      "name": "梨窝栖宠",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53024.a9b36998efe8.png"
+    },
+    "53031": {
+      "name": "草莓木马",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53031.a14ef2deebcf.png"
+    },
+    "53032": {
+      "name": "杨桃飞机",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53032.050f429504b3.png"
+    },
+    "53033": {
+      "name": "芭乐旋转杯",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53033.15fc43f2f92c.png"
+    },
+    "53036": {
+      "name": "柠趣气球",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "昭华礼赞",
+      "marketPrice": [
+        772,
+        936,
+        1120
+      ],
+      "icon": "53036.3d88e01f3a6b.png"
+    },
+    "53037": {
+      "name": "苹苹无敌",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "昭华礼赞",
+      "marketPrice": [
+        772,
+        936,
+        1120
+      ],
+      "icon": "53037.0c09de8a9af8.png"
+    },
+    "53038": {
+      "name": "马克菠萝",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "昭华礼赞",
+      "marketPrice": [
+        772,
+        936,
+        1120
+      ],
+      "icon": "53038.f07dfa7ff8d5.png"
+    },
+    "53039": {
+      "name": "悠然海钓",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "盛夏奇遇",
+      "marketPrice": [
+        772,
+        936,
+        1120
+      ],
+      "icon": "53039.7130992b586f.png"
+    },
+    "53043": {
+      "name": "椰居闲趣",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "蜜果之约",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53043.eb5df6733f54.png"
+    },
+    "53052": {
+      "name": "星糖蜜语",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "蜜果之约",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53052.b6ae34d33d8d.png"
+    },
+    "53053": {
+      "name": "赤狐幻莲",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "山海·灵狐引",
+      "marketPrice": [
+        772,
+        936,
+        1120
+      ],
+      "icon": "53053.2e50a31c3bec.png"
+    },
+    "53054": {
+      "name": "星蜜吐司",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "馥果之约",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53054.c68ca57ac0ab.png"
+    },
+    "53057": {
+      "name": "桂树升月",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "月照团圆",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53057.e0eaccc4bd10.png"
+    },
+    "53058": {
+      "name": "秋宵月影",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "月照团圆",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53058.25eb4f930ec8.png"
+    },
+    "53059": {
+      "name": "月亮天灯",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "月照团圆",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53059.94d2718af5aa.png"
+    },
+    "53061": {
+      "name": "湖畔灵塔",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "山海·青蛇缘",
+      "marketPrice": [
+        772,
+        936,
+        1120
+      ],
+      "icon": "53061.6820d3aaebbf.png"
+    },
+    "53062": {
+      "name": "霓裳醉乐",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "御前献珍",
+      "marketPrice": [
+        772,
+        936,
+        1120
+      ],
+      "icon": "53062.b371eefb82e6.png"
+    },
+    "53063": {
+      "name": "山河映月",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "御前献珍",
+      "marketPrice": [
+        772,
+        936,
+        1120
+      ],
+      "icon": "53063.63e657e44bd2.png"
+    },
+    "53069": {
+      "name": "提灯伴游",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "万圣狂想",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53069.1d7116956b9c.png"
+    },
+    "53070": {
+      "name": "诡园夜笑",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "万圣狂想",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53070.95072c26dc21.png"
+    },
+    "53074": {
+      "name": "凤引扶桑",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "梦入仙洲",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53074.197905b2c267.png"
+    },
+    "53075": {
+      "name": "橘音泡泡",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "山海·红鲤谣",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53075.2333a6ae6684.png"
+    },
+    "53091": {
+      "name": "莓飞色舞",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "莓光筑翼",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53091.58aced235dc0.png"
+    },
+    "53092": {
+      "name": "火热鱼艇",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53092.89eb7289034c.png"
+    },
+    "53093": {
+      "name": "绮梦星铃",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "绮梦云游",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53093.55925447c759.png"
+    },
+    "53094": {
+      "name": "七宝灵葫",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "云端果园",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53094.0f05aa547f58.png"
+    },
+    "53105": {
+      "name": "花溪鹿眠",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "仲夏夜之梦",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53105.fe0f695f6a55.png"
+    },
+    "53106": {
+      "name": "荧夜斟星",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "仲夏夜之梦",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53106.6851e4a03160.png"
+    },
+    "53107": {
+      "name": "云航欢庆",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "百日庆典",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53107.d423d5a5b535.png"
+    },
+    "53108": {
+      "name": "鸣鼓欢奏",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "百日庆典",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53108.0103d55e0c21.png"
+    },
+    "53111": {
+      "name": "金菠巡礼",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "感恩乐颂",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53111.662715521a8c.png"
+    },
+    "53112": {
+      "name": "跃动火龙",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "感恩乐颂",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53112.986051339673.png"
+    },
+    "53123": {
+      "name": "无花颂歌",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "感恩乐颂",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53123.b9f48c66f4b3.png"
+    },
+    "53997": {
+      "name": "蜜舟穿行",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "蜜果之约",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53997.88315e1dbcda.png"
+    },
+    "53998": {
+      "name": "蓝星钓辰",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "蜜果之约",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53998.c4eb475a7d10.png"
+    },
+    "54001": {
+      "name": "圣域灵花",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "圣域灵花",
+      "marketPrice": [
+        1326,
+        1581,
+        1836
+      ],
+      "icon": "54001.6cc7416962b9.png"
+    },
+    "54002": {
+      "name": "九尾仙狐",
+      "quality": 5,
+      "raceScore": 30,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "累计充值",
+      "marketPrice": [
+        1534,
+        1829,
+        2124
+      ],
+      "icon": "54002.c75b749f4915.png"
+    },
+    "54003": {
+      "name": "祥瑞灵鸾",
+      "quality": 5,
+      "raceScore": 30,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "果灵商店",
+      "marketPrice": [
+        1560,
+        1860,
+        2160
+      ],
+      "icon": "54003.565301dd4e55.png"
+    },
+    "54004": {
+      "name": "盛夏蜜桃",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "盛夏蜜桃",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54004.aa54d1c5c07d.png"
+    },
+    "54005": {
+      "name": "繁光华树",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "果灵商店",
+      "marketPrice": [
+        1456,
+        1736,
+        2016
+      ],
+      "icon": "54005.6db2fb6420b4.png"
+    },
+    "54007": {
+      "name": "秋玉盈枝",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "秋玉盈枝",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54007.857e8e3f681d.png"
+    },
+    "54011": {
+      "name": "甜苹华舞",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "甜苹华舞",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54011.43382acd3833.png"
+    },
+    "54013": {
+      "name": "昭华礼赞",
+      "quality": 5,
+      "raceScore": 30,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "昭华礼赞",
+      "marketPrice": [
+        1560,
+        1860,
+        2160
+      ],
+      "icon": "54013.8c2b4272ca0a.png"
+    },
+    "54014": {
+      "name": "绚烂夏日",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "绚烂夏日",
+      "marketPrice": [
+        1445,
+        1728,
+        1998
+      ],
+      "icon": "54014.b3e16629731c.png"
+    },
+    "54015": {
+      "name": "星棱观曜",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "星棱观曜",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54015.c23b0ccc4cab.png"
+    },
+    "54020": {
+      "name": "山海·灵狐引",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "山海·灵狐引",
+      "marketPrice": [
+        1372,
+        1636,
+        1900
+      ],
+      "icon": "54020.4fee164167e6.png"
+    },
+    "54022": {
+      "name": "祈月共舞",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "月照团圆",
+      "marketPrice": [
+        1372,
+        1636,
+        1900
+      ],
+      "icon": "54022.22d625e84883.png"
+    },
+    "54023": {
+      "name": "山海·青蛇缘",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "山海·青蛇缘",
+      "marketPrice": [
+        1372,
+        1636,
+        1900
+      ],
+      "icon": "54023.ebf1f36d2fbd.png"
+    },
+    "54024": {
+      "name": "贵妃醉酒",
+      "quality": 5,
+      "raceScore": 30,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "御前献珍",
+      "marketPrice": [
+        1560,
+        1860,
+        2160
+      ],
+      "icon": "54024.6bbdc4fdeee8.png"
+    },
+    "54026": {
+      "name": "幽夜奇遇",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "万圣狂想",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54026.3221b74bf5bd.png"
+    },
+    "54029": {
+      "name": "山海·红鲤谣",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "山海·红鲤谣",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54029.8f9869fc2377.png"
+    },
+    "54037": {
+      "name": "在逃公主",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "绮梦云游",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54037.8d8748b35527.png"
+    },
+    "54041": {
+      "name": "仲夏幻梦",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "仲夏夜之梦",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54041.d4ce94d88380.png"
+    },
+    "54042": {
+      "name": "瑶穗弦歌",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "感恩乐颂",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54042.3c19a9c6eb7c.png"
+    }
+  }
+}

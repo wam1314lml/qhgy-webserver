@@ -8,7 +8,7 @@ import Help from '../components/HelpPage.vue'
 import ProfilePage from '../pages/ProfilePage.vue'
 import UpdateLogsPage from '../pages/UpdateLogsPage.vue'
 import AgentManagement from '../components/AgentManagement.vue'
-import { updateUserBalance } from '@/utils/userUtils'
+import { getCurrentUser, updateUserBalance } from '@/utils/userUtils'
 import { isSecondLevelAgentRole } from '@/utils/agentRoles'
 
 const routes = [
@@ -70,6 +70,19 @@ const routes = [
     path: '/changelog',
     name: 'UpdateLogs',
     component: UpdateLogsPage,
+  },
+  {
+    path: '/market',
+    name: 'FlowerMarket',
+    component: () => import('../components/FlowerMarket.vue'),
+    props: () => ({ userId: getCurrentUser()?.id ?? 0 }),
+  },
+  {
+    path: '/flower-wallet',
+    alias: '/fruit-wallet',
+    name: 'FlowerWallet',
+    component: () => import('../components/FlowerWallet.vue'),
+    props: () => ({ userId: getCurrentUser()?.id ?? 0 }),
   },
 ]
 

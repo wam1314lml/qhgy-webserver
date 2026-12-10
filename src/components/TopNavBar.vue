@@ -103,6 +103,10 @@ import { EllipsisOutlined, LeftOutlined } from '@ant-design/icons-vue'
 import UserAvatar from './UserAvatar.vue'
 import RechargeModal from './RechargeModal.vue'
 import { isSecondLevelAgentRole } from '@/utils/agentRoles'
+import {
+  resetFlowerMarketEntries,
+  useFlowerMarketEntries,
+} from '@/utils/useFlowerMarketEntries'
 
 interface User {
   id: number
@@ -140,12 +144,15 @@ const emit = defineEmits<{
 
 const router = useRouter()
 const { hasActiveActivities } = useWelfareNotifications()
+const { marketEntryVisible, walletEntryVisible } = useFlowerMarketEntries()
 
 // 用户信息状态
 const user = ref<User | null>(null)
 const isMobile = useMediaQuery('(max-width: 768px)')
 const managementItems = computed(() => {
   const items: { key: string; label: string }[] = []
+  if (marketEntryVisible.value) items.push({ key: 'flower-market', label: '果市' })
+  if (walletEntryVisible.value) items.push({ key: 'flower-wallet', label: '果贸钱包' })
   if (user.value?.permissions?.invite_system) items.push({ key: 'performance', label: '业绩管理' })
   if (isSecondLevelAgentRole(user.value?.role)) items.push({ key: 'agent', label: '代理后台' })
   if (user.value?.role === 'admin' || user.value?.role === 'subadmin' || (user.value?.role !== 'user' && user.value?.permissions?.admin_panel === true)) items.push({ key: 'admin', label: '管理面板' })
@@ -189,6 +196,7 @@ const handleUserInfoUpdated = (e: CustomEvent) => {
 // 处理退出登录
 const handleLogout = () => {
   clearWelfareNotifications()
+  resetFlowerMarketEntries()
   window.dispatchEvent(new CustomEvent('logout'))
   localStorage.removeItem('token')
   localStorage.removeItem('user')
