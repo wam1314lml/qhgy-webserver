@@ -1,5 +1,6 @@
 /** 奇幻果园平台与果市渠道分组定义（与服务端 QHGY_MARKET_CONTRACT 保持一致）。 */
 export const GROUP_SIZE = 25
+export const MIN_LISTING_UNIT_PRICE = 5
 export const BUYER_MAX_CONCURRENT_ORDERS = 10
 
 const MARKET_PLATFORMS = [

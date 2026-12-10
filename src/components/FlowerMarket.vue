@@ -911,7 +911,7 @@ function confirm(options: Parameters<typeof Modal.confirm>[0]) {
     ...options,
     afterClose: () => {
       dialogs.delete(handle)
-      options.afterClose?.()
+      if (options.afterClose) options.afterClose()
     },
   })
   dialogs.add(handle)
@@ -1711,7 +1711,7 @@ async function load(recheckEntry = false) {
       if (result.status === 'rejected') throw result.reason
       if (result.value) apply(marketData<T>(result.value))
     } catch (cause) {
-      failed?.()
+      if (failed) failed()
       failures.push(marketError(cause))
     }
   }

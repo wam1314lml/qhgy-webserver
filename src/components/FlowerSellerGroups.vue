@@ -410,7 +410,7 @@
               继续选果
             </button>
           </div>
-          <p class="muted pricing-hint">每张卡片都可单独改价。相同价格的水果，也可以先统一设置。</p>
+          <p class="muted pricing-hint">每张卡片都可单独改价（挂单保底 {{ MIN_LISTING_UNIT_PRICE }} 果贸币/组）。相同价格的水果，也可以先统一设置。</p>
           <div class="group-fields">
             <div class="bulk-price">
               <label class="market-field">
@@ -418,7 +418,7 @@
                 <input
                   aria-label="统一设置每组果贸币"
                   type="number"
-                  min="1"
+                  :min="MIN_LISTING_UNIT_PRICE"
                   max="50000000000"
                   step="1"
                   v-model.number="price"
@@ -434,6 +434,9 @@
                 应用到已选水果
               </button>
               <small>点击应用才会覆盖已选价格，之后仍可单独修改。</small>
+              <small v-if="!validPrice(price)" class="price-error">
+                请输入 {{ MIN_LISTING_UNIT_PRICE }}–50000000000 之间的整数价格（挂单保底 {{ MIN_LISTING_UNIT_PRICE }} 果贸币/组）。
+              </small>
               <small v-if="priceNotice" class="price-notice" role="status">{{ priceNotice }}</small>
             </div>
             <div v-if="mode === 'fixed'" class="quantity-setting">
@@ -483,7 +486,7 @@
                       :aria-label="selectedName(id) + '每组果贸币'"
                       type="number"
                       inputmode="numeric"
-                      min="1"
+                      :min="MIN_LISTING_UNIT_PRICE"
                       max="50000000000"
                       step="1"
                       v-model.number="flowerPrices[id]"
@@ -494,7 +497,7 @@
                   </span>
                 </label>
                 <small v-if="!validPrice(flowerPrices[id])" class="price-error">
-                  请输入 1–50000000000 之间的整数价格。
+                  请输入 {{ MIN_LISTING_UNIT_PRICE }}–50000000000 之间的整数价格（挂单保底 {{ MIN_LISTING_UNIT_PRICE }} 果贸币/组）。
                 </small>
               </li>
             </ul>
@@ -668,6 +671,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import FlowerInventoryPicker from './FlowerInventoryPicker.vue'
 import {
+  MIN_LISTING_UNIT_PRICE,
   coinText,
   integerInput,
   marketData,
@@ -770,7 +774,7 @@ const canRelist = computed(
 const editing = ref<FlowerSellGroup | null>(null)
 const removing = ref<FlowerSellGroup | null>(null)
 const mode = ref<'fixed' | 'managed'>('fixed')
-const price = ref(1)
+const price = ref(MIN_LISTING_UNIT_PRICE)
 const flowerPrices = ref<Record<number, number>>({})
 const count = ref(1)
 const enabled = ref(true)
@@ -802,13 +806,17 @@ watch([() => props.accountId, groups, loading, error], () => {
       ),
   )
 })
-const validPrice = (value: number) => integerInput(value) && value <= 50_000_000_000
+const validPrice = (value: number) =>
+  integerInput(value) && value >= MIN_LISTING_UNIT_PRICE && value <= 50_000_000_000
 watch(
   selectedIds,
   (ids) => {
     priceNotice.value = ''
     flowerPrices.value = Object.fromEntries(
-      ids.map((id) => [id, flowerPrices.value[id] ?? (validPrice(price.value) ? price.value : 1)]),
+      ids.map((id) => [
+        id,
+        flowerPrices.value[id] ?? (validPrice(price.value) ? price.value : MIN_LISTING_UNIT_PRICE),
+      ]),
     )
   },
   { flush: 'sync' },
@@ -915,7 +923,7 @@ function reset() {
   selectedIds.value = []
   mode.value = 'fixed'
   count.value = 1
-  price.value = 1
+  price.value = MIN_LISTING_UNIT_PRICE
   flowerPrices.value = {}
   enabled.value = true
   confirmOpen.value = false

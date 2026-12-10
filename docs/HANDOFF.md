@@ -1,3 +1,9 @@
+## 2026-12-10 果市卖家挂单保底单价调整为 5 果贸币/组
+
+- `src/utils/flowerMarket.ts` 新增 `MIN_LISTING_UNIT_PRICE = 5`。
+- `src/components/FlowerSellerGroups.vue` 将统一价格与逐果价格默认值、重置值、输入框 `:min`、`validPrice` 校验及提示文案同步提升为保底 `5` 果贸币/组，低于 5 禁止应用与提交。
+- `src/components/FlowerMarket.vue` 将两处可选调用（`failed?.()`、`options.afterClose?.()`）改为显式判空调用，规避生产混淆插件（`javascript-obfuscator`）改写可选调用导致 `TypeError: e is not a function` 的问题。
+
 ## 2026-12-10 修复果市/果贸钱包在生产混淆构建下异步分块白屏
 
 - 根因：`build.config.js` 开启 `ENABLE_OBFUSCATION: true`（`rollup-plugin-obfuscator`）时，动态 `defineAsyncComponent(() => import(...))` 与路由懒加载 `() => import(...)` 会导致异步分块在混淆后请求 404 回退 `text/html`，点击「果市 / 果贸钱包」后主内容区白屏。
