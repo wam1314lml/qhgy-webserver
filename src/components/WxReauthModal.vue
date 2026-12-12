@@ -34,6 +34,10 @@
       <p :class="['failure-text', phase === 'expired' ? 'is-expired' : 'is-error']">
         {{ errorMessage || defaultFailureText }}
       </p>
+      <div v-if="errorJson" class="failure-json-box">
+        <div class="failure-json-title">失败返回 JSON</div>
+        <pre class="failure-json">{{ errorJson }}</pre>
+      </div>
       <div class="action-row">
         <a-button :loading="canceling" @click="emit('cancel')">取消</a-button>
         <a-button type="primary" @click="emit('start')">重新获取</a-button>
@@ -50,6 +54,7 @@ const props = defineProps<{
   qrImage: string
   scanStatus: string
   errorMessage: string
+  errorJson?: string
   canceling: boolean
 }>()
 
@@ -129,6 +134,36 @@ const defaultFailureText = computed(() =>
   color: #cf1322;
   background: #fff1f0;
   border: 1px solid #ffa39e;
+}
+
+.failure-json-box {
+  margin-bottom: 14px;
+  text-align: left;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  background: #fafafa;
+  overflow: hidden;
+}
+
+.failure-json-title {
+  padding: 5px 10px;
+  font-size: 12px;
+  color: #595959;
+  background: #f5f5f5;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.failure-json {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 180px;
+  overflow: auto;
+  font-family: Consolas, Monaco, 'Courier New', monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #262626;
+  white-space: pre-wrap;
+  word-break: break-all;
 }
 
 .action-row {

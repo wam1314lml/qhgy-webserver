@@ -119,7 +119,14 @@
               <p class="scan-qrcode-loading-text">正在获取微信二维码...</p>
             </div>
             <div v-else-if="!wxQrcodeImage" class="qrcode-placeholder">
-              <p>点击"获取二维码"开始微信扫码登录</p>
+              <p v-if="wxScanStatus === 'error'" class="wx-error-summary">
+                ❌ {{ wxErrorMessage || '获取微信二维码失败，请重试' }}
+              </p>
+              <p v-else>点击"获取二维码"开始微信扫码登录</p>
+              <div v-if="wxScanStatus === 'error' && wxErrorJson" class="wx-error-json-box">
+                <div class="wx-error-json-title">失败返回 JSON</div>
+                <pre class="wx-error-json">{{ wxErrorJson }}</pre>
+              </div>
             </div>
             <div v-else class="qrcode-container">
               <h5>请使用微信扫描二维码并在手机上确认</h5>
@@ -136,10 +143,10 @@
                       <span v-else-if="wxScanStatus === 'scanned'">✅ 已扫码，正在获取角色信息...</span>
                       <span v-else-if="wxScanStatus === 'completed'">🎉 扫码成功！</span>
                       <span v-else-if="wxScanStatus === 'expired'" style="color: #ff4d4f">
-                        ⚠️ 二维码已过期，请重新获取
+                        ⚠️ {{ wxErrorMessage || '二维码已过期，请重新获取' }}
                       </span>
                       <span v-else-if="wxScanStatus === 'error'" style="color: #ff4d4f">
-                        ❌ 扫码失败，请重试
+                        ❌ {{ wxErrorMessage || '扫码失败，请重试' }}
                       </span>
                     </p>
                   </div>
@@ -148,6 +155,13 @@
               <div class="qrcode-status">
                 <p v-if="isWxPolling" style="color: #1890ff">请在5分钟内完成扫码...</p>
                 <p v-else-if="wxLoginData" style="color: #52c41a">✅ 已取得角色区服，请继续</p>
+              </div>
+              <div
+                v-if="(wxScanStatus === 'error' || wxScanStatus === 'expired') && wxErrorJson"
+                class="wx-error-json-box"
+              >
+                <div class="wx-error-json-title">失败返回 JSON</div>
+                <pre class="wx-error-json">{{ wxErrorJson }}</pre>
               </div>
             </div>
           </div>
@@ -300,6 +314,13 @@
               <p>暂无可用服务器</p>
               <p class="server-hint">请检查游戏账号信息是否正确</p>
             </div>
+            <div v-if="selectedChannel === 3 && wxErrorMessage" class="wx-bind-error-box">
+              <p class="wx-error-summary">❌ {{ wxErrorMessage }}</p>
+              <div v-if="wxErrorJson" class="wx-error-json-box">
+                <div class="wx-error-json-title">失败返回 JSON</div>
+                <pre class="wx-error-json">{{ wxErrorJson }}</pre>
+              </div>
+            </div>
           </a-form>
 
           <div v-if="selectedChannel === 1 || selectedChannel === 2" class="script-server-info">
@@ -430,6 +451,7 @@ import {
   normalizeMobileSmsServers,
   type MobileSmsMember,
 } from '../utils/mobileSmsLogin'
+import { formatWxFailureJson, getSafeWxReauthError } from '../utils/wxReauth'
 
 // 支付宝登录数据接口（新接口）
 interface AlipayLoginData {
@@ -848,6 +870,8 @@ const QR_MIN_LOADING_MS = 1400
 const wxFlowId = ref<string>('')
 const wxQrcodeImage = ref<string>('')
 const wxScanStatus = ref<'pending' | 'scanned' | 'completed' | 'expired' | 'error' | ''>('')
+const wxErrorMessage = ref<string>('')
+const wxErrorJson = ref<string>('')
 const isWxQrLoading = ref(false)
 const isWxPolling = ref(false)
 const wxLoginData = ref<WxLoginData | null>(null)
@@ -1552,6 +1576,8 @@ const clearWxState = () => {
   wxFlowId.value = ''
   wxQrcodeImage.value = ''
   wxScanStatus.value = ''
+  wxErrorMessage.value = ''
+  wxErrorJson.value = ''
   wxLoginData.value = null
   wxPollErrors = 0
 }
@@ -1580,12 +1606,16 @@ const finishWxLogin = async (data: any) => {
   if (servers.length === 0) {
     stopWxPolling()
     wxScanStatus.value = 'error'
-    message.warning('微信登录成功，但该账号没有可绑定的角色区服')
+    wxErrorMessage.value = '微信登录成功，但该账号没有可绑定的角色区服'
+    wxErrorJson.value = formatWxFailureJson(data)
+    message.warning(wxErrorMessage.value)
     return
   }
 
   stopWxPolling()
   wxScanStatus.value = 'completed'
+  wxErrorMessage.value = ''
+  wxErrorJson.value = ''
   serverList.value = servers
   selectedServer.value = null
   serverForm.value.server = undefined
@@ -1640,11 +1670,15 @@ const pollWxLogin = async () => {
     } else if (['EXPIRED', 'CANCELLED', 'NOT_FOUND'].includes(status)) {
       stopWxPolling()
       wxScanStatus.value = 'expired'
-      message.warning(body.message || body.msg || '微信二维码已过期，请重新获取')
+      wxErrorMessage.value = getSafeWxReauthError(body, '微信二维码已过期，请重新获取')
+      wxErrorJson.value = formatWxFailureJson(body, response.status)
+      message.warning(wxErrorMessage.value)
     } else if (body.success === false && !['PENDING', 'WAITING', ''].includes(status)) {
       stopWxPolling()
       wxScanStatus.value = 'error'
-      message.error(body.message || body.msg || '微信扫码登录失败')
+      wxErrorMessage.value = getSafeWxReauthError(body, '微信扫码登录失败')
+      wxErrorJson.value = formatWxFailureJson(body, response.status)
+      message.error(wxErrorMessage.value)
     } else if (Date.now() >= wxPollDeadlineAt) {
       expireWxPolling()
     } else {
@@ -1660,7 +1694,16 @@ const pollWxLogin = async () => {
     if (wxPollErrors >= 3) {
       stopWxPolling()
       wxScanStatus.value = 'error'
-      message.error(error.response?.data?.message || '微信扫码状态查询失败，请重试')
+      wxErrorMessage.value = getSafeWxReauthError(
+        error.response?.data,
+        error.message || '微信扫码状态查询失败，请重试',
+      )
+      wxErrorJson.value = formatWxFailureJson(
+        error.response?.data,
+        error.response?.status,
+        error.message,
+      )
+      message.error(wxErrorMessage.value)
     }
   } finally {
     if (pollingFlowId === wxFlowId.value) wxPollInFlight = false
@@ -1670,6 +1713,8 @@ const pollWxLogin = async () => {
 const startWxPolling = () => {
   stopWxPolling()
   wxPollErrors = 0
+  wxErrorMessage.value = ''
+  wxErrorJson.value = ''
   wxPollDeadlineAt = Date.now() + WX_POLL_WINDOW_MS
   isWxPolling.value = true
   wxScanStatus.value = 'pending'
@@ -1692,7 +1737,11 @@ const handleWxLogin = async () => {
     )
     const success = body.success === true || body.code === 200
     if (!success || !flowId || !qrcodeImage) {
-      throw new Error(body.message || body.msg || '微信二维码响应不完整')
+      wxScanStatus.value = 'error'
+      wxErrorMessage.value = getSafeWxReauthError(body, '微信二维码响应不完整')
+      wxErrorJson.value = formatWxFailureJson(body, response.status)
+      message.error(wxErrorMessage.value)
+      return
     }
 
     wxFlowId.value = flowId
@@ -1702,7 +1751,16 @@ const handleWxLogin = async () => {
   } catch (error: any) {
     clearWxState()
     wxScanStatus.value = 'error'
-    message.error(error.response?.data?.message || error.message || '获取微信二维码失败')
+    wxErrorMessage.value = getSafeWxReauthError(
+      error.response?.data,
+      error.message || '获取微信二维码失败',
+    )
+    wxErrorJson.value = formatWxFailureJson(
+      error.response?.data,
+      error.response?.status,
+      error.message,
+    )
+    message.error(wxErrorMessage.value)
   } finally {
     isWxQrLoading.value = false
   }
@@ -2052,6 +2110,8 @@ const handleBind = async () => {
       }
 
       // flow_id 是网页后端生成的短期句柄；前端不接触游戏 token、OpenID 或脚本 bind_token。
+      wxErrorMessage.value = ''
+      wxErrorJson.value = ''
       const response = await axios.post('/api/game-accounts/bind_wx', {
         flow_id: wxFlowId.value,
         server_id: selectedServer.value.serverId,
@@ -2063,12 +2123,20 @@ const handleBind = async () => {
         emit('success')
         emit('close')
       } else {
-        message.error(response.data.message || response.data.msg || '微信绑定失败')
+        wxErrorMessage.value = getSafeWxReauthError(response.data, '微信绑定失败')
+        wxErrorJson.value = formatWxFailureJson(response.data, response.status)
+        message.error(wxErrorMessage.value)
       }
     }
   } catch (error: any) {
     const errorBody = error.response?.data
-    message.error(errorBody?.message || errorBody?.msg || errorBody?.err || '绑定失败，请重试')
+    if (selectedChannel.value === 3) {
+      wxErrorMessage.value = getSafeWxReauthError(errorBody, error.message || '绑定失败，请重试')
+      wxErrorJson.value = formatWxFailureJson(errorBody, error.response?.status, error.message)
+      message.error(wxErrorMessage.value)
+    } else {
+      message.error(errorBody?.message || errorBody?.msg || errorBody?.err || '绑定失败，请重试')
+    }
   } finally {
     loading.value = false
   }
@@ -2313,6 +2381,44 @@ watch(selectedChannel, (channel, previous) => {
 .mobile-selected-summary-tip {
   color: #8c8c8c;
   font-size: 12px;
+}
+.wx-error-summary {
+  margin: 6px 0 8px;
+  color: #ff4d4f;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.wx-bind-error-box {
+  margin-top: 12px;
+}
+.wx-error-json-box {
+  margin: 10px auto 0;
+  max-width: 100%;
+  text-align: left;
+  border: 1px solid #ffccc7;
+  border-radius: 6px;
+  background: #fff2f0;
+  overflow: hidden;
+}
+.wx-error-json-title {
+  padding: 5px 10px;
+  font-size: 12px;
+  color: #cf1322;
+  background: #ffece8;
+  border-bottom: 1px solid #ffccc7;
+}
+.wx-error-json {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 180px;
+  overflow: auto;
+  font-family: Consolas, Monaco, 'Courier New', monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #262626;
+  white-space: pre-wrap;
+  word-break: break-all;
 }
 @media (max-width: 480px) {
   .custom-steps :deep(.ant-steps-item) { flex: 1; margin: 0; padding: 0; overflow: visible; }

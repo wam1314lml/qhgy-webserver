@@ -1,3 +1,11 @@
+## 2026-12-12 微信扫码与重认证失败原因及返回 JSON 展示
+
+- 配套 `qhgy-web` 微信扫码上游失败详情：
+  - `src/utils/wxReauth.ts`：放宽 `getSafeWxReauthError` 对后端已脱敏占位符（`[hidden]`/`[redacted]`/`[id]`）及短数字错误码（如 `code=-101`）的展示兼容，同时保持敏感凭据拦截；新增 `formatWxFailureJson` 将失败响应整理为脱敏后的格式化 JSON（自动省略 `image_base64` 与敏感键）。
+  - `src/components/AddAccountModal.vue`：微信新增账号在取码、轮询、绑定失败时，弹窗内直接展示失败 `error/message` 及「失败返回 JSON」代码块。
+  - `src/components/ScriptConfig.vue` 与 `src/components/WxReauthModal.vue`：微信重认证失败时同样展示具体失败原因及「失败返回 JSON」代码块。
+- 验证：`vue-tsc`、`npm run build` 及脱敏单元测试通过；需与 `qhgy-web` 后端配套发布。
+
 ## 2026-12-10 同步自动补库存默认展示上限为每轮 10 种 × 每种 10 组
 
 - `src/components/FlowerAutoRestock.vue` 更新 `DEFAULT_LIMITS` 初始展示回退值为 `maxFlowersPerOrder: 10`、`maxGroupsPerFlowerPerRound: 10`（接口返回后以服务端 `limits` 为准）。

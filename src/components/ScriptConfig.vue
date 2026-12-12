@@ -581,6 +581,7 @@
         :qr-image="wxReauthQrImage"
         :scan-status="wxReauthScanStatus"
         :error-message="wxReauthErrorMessage"
+        :error-json="wxReauthErrorJson"
         :canceling="wxReauthCanceling"
         @start="handleWxReauthStart"
         @cancel="handleWxReauthCancel"
@@ -786,7 +787,7 @@ import AlipayReauthModal from './AlipayReauthModal.vue'
 import DouyinReauthModal from './DouyinReauthModal.vue'
 import WxReauthModal from './WxReauthModal.vue'
 import MobileSmsReauthModal from './MobileSmsReauthModal.vue'
-import { getSafeWxReauthError, isWxReauthRequired } from '../utils/wxReauth'
+import { formatWxFailureJson, getSafeWxReauthError, isWxReauthRequired } from '../utils/wxReauth'
 import { isMobileSmsReauthRequired } from '../utils/mobileSmsLogin'
 import { updateUserBalance } from '../utils/userUtils'
 import { fetchPlayerRecordsWithRetry, hasPlayerRecordState, isAccountAlreadyRunning } from '../utils/playerRecordRetry'
@@ -1796,6 +1797,7 @@ const wxReauthFlowId = ref('')
 const wxReauthQrImage = ref('')
 const wxReauthScanStatus = ref('')
 const wxReauthErrorMessage = ref('')
+const wxReauthErrorJson = ref('')
 const wxReauthPhase = ref<WxReauthPhase>('prompt')
 const wxReauthCanceling = ref(false)
 let wxReauthPollTimer: ReturnType<typeof setInterval> | null = null
@@ -2826,6 +2828,7 @@ const resetWxReauthView = () => {
   wxReauthQrImage.value = ''
   wxReauthScanStatus.value = ''
   wxReauthErrorMessage.value = ''
+  wxReauthErrorJson.value = ''
   wxReauthPhase.value = 'prompt'
   wxReauthPollErrors = 0
 }
@@ -2859,11 +2862,12 @@ const openWxReauthPrompt = async (accountId: number) => {
   wxReauthVisible.value = true
 }
 
-const failWxReauth = (phase: 'expired' | 'error', errorMessage: string) => {
+const failWxReauth = (phase: 'expired' | 'error', errorMessage: string, errorJson = '') => {
   stopWxReauthPolling()
   wxReauthPhase.value = phase
   wxReauthScanStatus.value = phase.toUpperCase()
   wxReauthErrorMessage.value = errorMessage
+  wxReauthErrorJson.value = errorJson
 }
 
 const completeWxReauth = async (accountId: number) => {
@@ -2927,17 +2931,29 @@ const pollWxReauth = async (accountId: number, flowId: string) => {
     }
 
     if (['EXPIRED', 'CANCELLED', 'NOT_FOUND'].includes(status)) {
-      failWxReauth('expired', getWxReauthError(body, '微信二维码已过期，请重新获取'))
+      failWxReauth(
+        'expired',
+        getWxReauthError(body, '微信二维码已过期，请重新获取'),
+        formatWxFailureJson(body, response.status),
+      )
       return
     }
 
     if (['ERROR', 'FAILED'].includes(status)) {
-      failWxReauth('error', getWxReauthError(body, '微信扫码失败，请重新获取'))
+      failWxReauth(
+        'error',
+        getWxReauthError(body, '微信扫码失败，请重新获取'),
+        formatWxFailureJson(body, response.status),
+      )
       return
     }
 
     if (body.success === false && !WX_REAUTH_POLL_ACTIVE_STATUSES.includes(status)) {
-      failWxReauth('error', getWxReauthError(body, '微信扫码失败，请重新获取'))
+      failWxReauth(
+        'error',
+        getWxReauthError(body, '微信扫码失败，请重新获取'),
+        formatWxFailureJson(body, response.status),
+      )
       return
     }
 
@@ -2969,7 +2985,8 @@ const pollWxReauth = async (accountId: number, flowId: string) => {
     if (wxReauthPollErrors >= 3) {
       failWxReauth(
         'error',
-        getWxReauthError(error.response?.data, '微信扫码状态查询失败，请重新获取'),
+        getWxReauthError(error.response?.data, error.message || '微信扫码状态查询失败，请重新获取'),
+        formatWxFailureJson(error.response?.data, error.response?.status, error.message),
       )
     }
   } finally {
@@ -3018,6 +3035,7 @@ const handleWxReauthStart = async () => {
   wxReauthHandled = false
   wxReauthScanStatus.value = ''
   wxReauthErrorMessage.value = ''
+  wxReauthErrorJson.value = ''
   wxReauthFlowId.value = ''
   wxReauthQrImage.value = ''
 
@@ -3058,12 +3076,22 @@ const handleWxReauthStart = async () => {
     }
 
     if (status !== 'SCAN_REQUIRED') {
-      throw new Error(getWxReauthError(body, '微信重认证返回状态无效'))
+      failWxReauth(
+        'error',
+        getWxReauthError(body, '微信重认证返回状态无效'),
+        formatWxFailureJson(body, response.status),
+      )
+      return
     }
 
     const qrImage = getWxReauthQrImage(data)
     if (!flowId || !qrImage.startsWith('data:image/')) {
-      throw new Error('微信重认证二维码响应不完整')
+      failWxReauth(
+        'error',
+        '微信重认证二维码响应不完整',
+        formatWxFailureJson(body, response.status),
+      )
+      return
     }
 
     wxReauthFlowId.value = flowId
@@ -3078,6 +3106,7 @@ const handleWxReauthStart = async () => {
     failWxReauth(
       'error',
       getWxReauthError(error.response?.data, error.message || '微信重认证启动失败'),
+      formatWxFailureJson(error.response?.data, error.response?.status, error.message),
     )
   } finally {
     if (wxReauthStartController === controller) {
