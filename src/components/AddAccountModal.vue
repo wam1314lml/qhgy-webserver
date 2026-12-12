@@ -115,6 +115,21 @@
 
           <!-- 微信扫码登录界面 -->
           <div v-else-if="selectedChannel === 3" class="alipay-login">
+            <div class="wx-area-selector">
+              <span class="wx-area-label">代理地区：</span>
+              <a-select
+                v-model:value="wxScanArea"
+                show-search
+                :options="WX_SCAN_AREA_OPTIONS"
+                :filter-option="filterWxScanAreaOption"
+                :disabled="isWxQrLoading"
+                placeholder="选择扫码代理地区"
+                size="middle"
+                class="wx-area-select"
+                @change="handleWxAreaChange"
+              />
+            </div>
+            <p v-if="wxProxyLabel" class="wx-proxy-hint">当前代理出口：{{ wxProxyLabel }}</p>
             <div v-if="isWxQrLoading" class="scan-qrcode-loading">
               <p class="scan-qrcode-loading-text">正在获取微信二维码...</p>
             </div>
@@ -451,7 +466,15 @@ import {
   normalizeMobileSmsServers,
   type MobileSmsMember,
 } from '../utils/mobileSmsLogin'
-import { formatWxFailureJson, getSafeWxReauthError } from '../utils/wxReauth'
+import {
+  filterWxScanAreaOption,
+  formatWxFailureJson,
+  formatWxProxyLabel,
+  getSafeWxReauthError,
+  loadSavedWxScanArea,
+  saveWxScanArea,
+  WX_SCAN_AREA_OPTIONS,
+} from '../utils/wxReauth'
 
 // 支付宝登录数据接口（新接口）
 interface AlipayLoginData {
@@ -870,6 +893,8 @@ const QR_MIN_LOADING_MS = 1400
 const wxFlowId = ref<string>('')
 const wxQrcodeImage = ref<string>('')
 const wxScanStatus = ref<'pending' | 'scanned' | 'completed' | 'expired' | 'error' | ''>('')
+const wxScanArea = ref<string>(loadSavedWxScanArea())
+const wxProxyLabel = ref<string>('')
 const wxErrorMessage = ref<string>('')
 const wxErrorJson = ref<string>('')
 const isWxQrLoading = ref(false)
@@ -1576,6 +1601,7 @@ const clearWxState = () => {
   wxFlowId.value = ''
   wxQrcodeImage.value = ''
   wxScanStatus.value = ''
+  wxProxyLabel.value = ''
   wxErrorMessage.value = ''
   wxErrorJson.value = ''
   wxLoginData.value = null
@@ -1722,13 +1748,23 @@ const startWxPolling = () => {
   wxPollTimer = setInterval(() => void pollWxLogin(), 2000)
 }
 
+const handleWxAreaChange = (value: unknown) => {
+  const nextArea = String(value ?? '').trim()
+  wxScanArea.value = nextArea
+  saveWxScanArea(nextArea)
+  if (selectedChannel.value === 3 && (wxQrcodeImage.value || isWxPolling.value)) {
+    void handleWxLogin()
+  }
+}
+
 const handleWxLogin = async () => {
   if (isConversionChannel.value) return
   if (wxFlowId.value) await cancelWxFlow()
   clearWxState()
   isWxQrLoading.value = true
   try {
-    const response = await axios.post('/api/game-accounts/wx/qrcode', {})
+    const payload = wxScanArea.value ? { area: wxScanArea.value } : {}
+    const response = await axios.post('/api/game-accounts/wx/qrcode', payload)
     const body = response.data || {}
     const data = body.data || {}
     const flowId = String(data.flow_id ?? data.flowId ?? '').trim()
@@ -1746,6 +1782,7 @@ const handleWxLogin = async () => {
 
     wxFlowId.value = flowId
     wxQrcodeImage.value = qrcodeImage
+    wxProxyLabel.value = formatWxProxyLabel(data.proxy)
     message.success('微信二维码已生成，请扫码确认')
     startWxPolling()
   } catch (error: any) {
@@ -2388,6 +2425,28 @@ watch(selectedChannel, (channel, previous) => {
   font-size: 13px;
   line-height: 1.5;
   word-break: break-word;
+}
+.wx-area-selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.wx-area-label {
+  color: #595959;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.wx-area-select {
+  width: 220px;
+  text-align: left;
+}
+.wx-proxy-hint {
+  margin: -4px 0 10px;
+  color: #1677ff;
+  font-size: 12px;
+  text-align: center;
 }
 .wx-bind-error-box {
   margin-top: 12px;

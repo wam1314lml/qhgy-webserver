@@ -1,5 +1,23 @@
 <template>
   <div class="wx-reauth-content">
+    <div v-if="phase !== 'starting'" class="area-row">
+      <span class="area-label">代理地区：</span>
+      <a-select
+        :value="area"
+        show-search
+        :options="WX_SCAN_AREA_OPTIONS"
+        :filter-option="filterWxScanAreaOption"
+        :disabled="canceling"
+        size="middle"
+        class="area-select"
+        placeholder="选择扫码代理地区"
+        @change="handleAreaChange"
+      />
+    </div>
+    <p v-if="proxyLabel && phase === 'scanning'" class="proxy-hint">
+      当前代理出口：{{ proxyLabel }}
+    </p>
+
     <template v-if="phase === 'prompt'">
       <p class="hint-text">
         检测到微信登录凭据已失效。重新认证会刷新当前账号凭据，不会新增或删除游戏账号。
@@ -48,6 +66,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { filterWxScanAreaOption, WX_SCAN_AREA_OPTIONS } from '../utils/wxReauth'
 
 const props = defineProps<{
   phase: 'prompt' | 'starting' | 'scanning' | 'expired' | 'error'
@@ -55,13 +74,20 @@ const props = defineProps<{
   scanStatus: string
   errorMessage: string
   errorJson?: string
+  area: string
+  proxyLabel?: string
   canceling: boolean
 }>()
 
 const emit = defineEmits<{
   start: []
   cancel: []
+  'change-area': [value: string]
 }>()
+
+const handleAreaChange = (value: unknown) => {
+  emit('change-area', String(value ?? '').trim())
+}
 
 const statusText = computed(() => {
   const statusMap: Record<string, string> = {
@@ -86,6 +112,31 @@ const defaultFailureText = computed(() =>
 .wx-reauth-content {
   padding: 8px 0 4px;
   text-align: center;
+}
+
+.area-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.area-label {
+  color: #595959;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.area-select {
+  width: 210px;
+  text-align: left;
+}
+
+.proxy-hint {
+  margin: -4px 0 10px;
+  color: #1677ff;
+  font-size: 12px;
 }
 
 .hint-text {

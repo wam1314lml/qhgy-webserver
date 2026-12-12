@@ -1,3 +1,11 @@
+## 2026-12-12 微信扫码与重认证弹窗新增代理地区选择
+
+- 配套 `qhgy-web` 与新版 `wxcode-go` 的短效代理地区选择：
+  - `src/utils/wxReauth.ts`：新增 31 省标准 6 位地区编码选项 `WX_SCAN_AREA_OPTIONS`（含「跟随服务端默认地区」）、`localStorage` 持久化读写及 `formatWxProxyLabel` 出口归属地展示。
+  - `src/components/AddAccountModal.vue`：微信新增账号扫码弹窗新增可搜索「代理地区」下拉框与当前代理出口展示；切换地区时自动刷新二维码并向 `/api/game-accounts/wx/qrcode` 传 `area`。
+  - `src/components/WxReauthModal.vue` 与 `src/components/ScriptConfig.vue`：微信重新认证弹窗同样加入「代理地区」选择与出口展示，切换地区时在扫码中自动重拉二维码并透传 `area` 至 `/api/game-accounts/wx/reauth/start`。
+- 验证：`vue-tsc` 及 `npm run build` 生产构建通过；需与 `qhgy-web` 后端及新版 `wxcode-go` 配套发布。
+
 ## 2026-12-12 微信扫码与重认证失败原因及返回 JSON 展示
 
 - 配套 `qhgy-web` 微信扫码上游失败详情：

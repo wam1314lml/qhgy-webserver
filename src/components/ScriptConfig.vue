@@ -582,9 +582,12 @@
         :scan-status="wxReauthScanStatus"
         :error-message="wxReauthErrorMessage"
         :error-json="wxReauthErrorJson"
+        :area="wxReauthArea"
+        :proxy-label="wxReauthProxyLabel"
         :canceling="wxReauthCanceling"
         @start="handleWxReauthStart"
         @cancel="handleWxReauthCancel"
+        @change-area="handleWxReauthAreaChange"
       />
     </a-modal>
 
@@ -787,7 +790,14 @@ import AlipayReauthModal from './AlipayReauthModal.vue'
 import DouyinReauthModal from './DouyinReauthModal.vue'
 import WxReauthModal from './WxReauthModal.vue'
 import MobileSmsReauthModal from './MobileSmsReauthModal.vue'
-import { formatWxFailureJson, getSafeWxReauthError, isWxReauthRequired } from '../utils/wxReauth'
+import {
+  formatWxFailureJson,
+  formatWxProxyLabel,
+  getSafeWxReauthError,
+  isWxReauthRequired,
+  loadSavedWxScanArea,
+  saveWxScanArea,
+} from '../utils/wxReauth'
 import { isMobileSmsReauthRequired } from '../utils/mobileSmsLogin'
 import { updateUserBalance } from '../utils/userUtils'
 import { fetchPlayerRecordsWithRetry, hasPlayerRecordState, isAccountAlreadyRunning } from '../utils/playerRecordRetry'
@@ -1798,6 +1808,8 @@ const wxReauthQrImage = ref('')
 const wxReauthScanStatus = ref('')
 const wxReauthErrorMessage = ref('')
 const wxReauthErrorJson = ref('')
+const wxReauthArea = ref(loadSavedWxScanArea())
+const wxReauthProxyLabel = ref('')
 const wxReauthPhase = ref<WxReauthPhase>('prompt')
 const wxReauthCanceling = ref(false)
 let wxReauthPollTimer: ReturnType<typeof setInterval> | null = null
@@ -2829,6 +2841,7 @@ const resetWxReauthView = () => {
   wxReauthScanStatus.value = ''
   wxReauthErrorMessage.value = ''
   wxReauthErrorJson.value = ''
+  wxReauthProxyLabel.value = ''
   wxReauthPhase.value = 'prompt'
   wxReauthPollErrors = 0
 }
@@ -3005,6 +3018,14 @@ const startWxReauthPolling = (accountId: number, flowId: string) => {
   wxReauthPollTimer = setInterval(() => void pollWxReauth(accountId, flowId), 2000)
 }
 
+const handleWxReauthAreaChange = (area: string) => {
+  wxReauthArea.value = area
+  saveWxScanArea(area)
+  if (wxReauthVisible.value && wxReauthPhase.value === 'scanning') {
+    void handleWxReauthStart()
+  }
+}
+
 const handleWxReauthStart = async () => {
   const accountId = wxReauthAccountId.value
   if (!accountId || wxReauthPhase.value === 'starting') return
@@ -3036,13 +3057,17 @@ const handleWxReauthStart = async () => {
   wxReauthScanStatus.value = ''
   wxReauthErrorMessage.value = ''
   wxReauthErrorJson.value = ''
+  wxReauthProxyLabel.value = ''
   wxReauthFlowId.value = ''
   wxReauthQrImage.value = ''
 
   try {
+    const startPayload = wxReauthArea.value
+      ? { accountId, area: wxReauthArea.value }
+      : { accountId }
     const response = await axios.post(
       '/api/game-accounts/wx/reauth/start',
-      { accountId },
+      startPayload,
       { timeout: WX_REAUTH_START_TIMEOUT_MS, signal: controller.signal },
     )
     if (
@@ -3096,6 +3121,7 @@ const handleWxReauthStart = async () => {
 
     wxReauthFlowId.value = flowId
     wxReauthQrImage.value = qrImage
+    wxReauthProxyLabel.value = formatWxProxyLabel(data.proxy)
     wxReauthScanStatus.value = status
     wxReauthPhase.value = 'scanning'
     wxReauthStartController = null
