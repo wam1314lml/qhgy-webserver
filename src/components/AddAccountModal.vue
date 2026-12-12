@@ -115,19 +115,33 @@
 
           <!-- 微信扫码登录界面 -->
           <div v-else-if="selectedChannel === 3" class="alipay-login">
-            <div class="wx-area-selector">
-              <span class="wx-area-label">代理地区：</span>
-              <a-select
-                v-model:value="wxScanArea"
-                show-search
-                :options="WX_SCAN_AREA_OPTIONS"
-                :filter-option="filterWxScanAreaOption"
-                :disabled="isWxQrLoading"
-                placeholder="选择扫码代理地区"
-                size="middle"
-                class="wx-area-select"
-                @change="handleWxAreaChange"
-              />
+            <div class="wx-scan-options">
+              <div class="wx-area-selector">
+                <span class="wx-area-label">授权渠道：</span>
+                <a-select
+                  v-model:value="wxScanChannel"
+                  :options="WX_SCAN_CHANNEL_OPTIONS"
+                  :disabled="isWxQrLoading"
+                  placeholder="选择扫码授权渠道"
+                  size="middle"
+                  class="wx-channel-select"
+                  @change="handleWxChannelChange"
+                />
+              </div>
+              <div class="wx-area-selector">
+                <span class="wx-area-label">代理地区：</span>
+                <a-select
+                  v-model:value="wxScanArea"
+                  show-search
+                  :options="WX_SCAN_AREA_OPTIONS"
+                  :filter-option="filterWxScanAreaOption"
+                  :disabled="isWxQrLoading"
+                  placeholder="选择扫码代理地区"
+                  size="middle"
+                  class="wx-area-select"
+                  @change="handleWxAreaChange"
+                />
+              </div>
             </div>
             <p v-if="wxProxyLabel" class="wx-proxy-hint">当前代理出口：{{ wxProxyLabel }}</p>
             <div v-if="isWxQrLoading" class="scan-qrcode-loading">
@@ -472,8 +486,11 @@ import {
   formatWxProxyLabel,
   getSafeWxReauthError,
   loadSavedWxScanArea,
+  loadSavedWxScanChannel,
   saveWxScanArea,
+  saveWxScanChannel,
   WX_SCAN_AREA_OPTIONS,
+  WX_SCAN_CHANNEL_OPTIONS,
 } from '../utils/wxReauth'
 
 // 支付宝登录数据接口（新接口）
@@ -893,6 +910,7 @@ const QR_MIN_LOADING_MS = 1400
 const wxFlowId = ref<string>('')
 const wxQrcodeImage = ref<string>('')
 const wxScanStatus = ref<'pending' | 'scanned' | 'completed' | 'expired' | 'error' | ''>('')
+const wxScanChannel = ref<'' | 'appstore' | 'qbbrowser'>(loadSavedWxScanChannel())
 const wxScanArea = ref<string>(loadSavedWxScanArea())
 const wxProxyLabel = ref<string>('')
 const wxErrorMessage = ref<string>('')
@@ -1748,6 +1766,17 @@ const startWxPolling = () => {
   wxPollTimer = setInterval(() => void pollWxLogin(), 2000)
 }
 
+const handleWxChannelChange = (value: unknown) => {
+  const normalized = String(value ?? '').trim().toLowerCase()
+  const nextChannel =
+    normalized === 'appstore' || normalized === 'qbbrowser' ? normalized : ''
+  wxScanChannel.value = nextChannel
+  saveWxScanChannel(nextChannel)
+  if (selectedChannel.value === 3 && (wxQrcodeImage.value || isWxPolling.value)) {
+    void handleWxLogin()
+  }
+}
+
 const handleWxAreaChange = (value: unknown) => {
   const nextArea = String(value ?? '').trim()
   wxScanArea.value = nextArea
@@ -1763,7 +1792,9 @@ const handleWxLogin = async () => {
   clearWxState()
   isWxQrLoading.value = true
   try {
-    const payload = wxScanArea.value ? { area: wxScanArea.value } : {}
+    const payload: Record<string, string> = {}
+    if (wxScanArea.value) payload.area = wxScanArea.value
+    if (wxScanChannel.value) payload.channel = wxScanChannel.value
     const response = await axios.post('/api/game-accounts/wx/qrcode', payload)
     const body = response.data || {}
     const data = body.data || {}
@@ -2426,20 +2457,31 @@ watch(selectedChannel, (channel, previous) => {
   line-height: 1.5;
   word-break: break-word;
 }
+.wx-scan-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+}
 .wx-area-selector {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 6px;
 }
 .wx-area-label {
   color: #595959;
   font-size: 13px;
   white-space: nowrap;
 }
+.wx-channel-select {
+  width: 150px;
+  text-align: left;
+}
 .wx-area-select {
-  width: 220px;
+  width: 195px;
   text-align: left;
 }
 .wx-proxy-hint {

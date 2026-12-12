@@ -1,3 +1,11 @@
+## 2026-12-12 微信扫码与重认证弹窗新增授权渠道选择
+
+- 配套 `qhgy-web` 与新版 `wxcode-go` 的双授权渠道：
+  - `src/utils/wxReauth.ts`：新增 `WX_SCAN_CHANNEL_OPTIONS`（跟随服务端默认 / 应用宝 `appstore` / QQ 浏览器 `qbbrowser`）及 `localStorage` 持久化读写。
+  - `src/components/AddAccountModal.vue`：微信新增账号扫码弹窗新增「授权渠道」下拉框，与「代理地区」并列展示；已出码时切换渠道自动重拉二维码并向 `/api/game-accounts/wx/qrcode` 传 `channel`。
+  - `src/components/WxReauthModal.vue` 与 `src/components/ScriptConfig.vue`：微信重新认证弹窗同步加入「授权渠道」下拉框，扫码中切换渠道自动重拉二维码并透传 `channel` 至 `/api/game-accounts/wx/reauth/start`。
+- 验证：`vue-tsc` 及 `npm run build` 生产构建通过；需与 `qhgy-web` 后端及新版 `wxcode-go` 配套发布。
+
 ## 2026-12-12 微信扫码与重认证弹窗新增代理地区选择
 
 - 配套 `qhgy-web` 与新版 `wxcode-go` 的短效代理地区选择：

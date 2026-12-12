@@ -8,6 +8,42 @@ export interface WxScanAreaOption {
   label: string
 }
 
+export interface WxScanChannelOption {
+  value: '' | 'appstore' | 'qbbrowser'
+  label: string
+}
+
+// 微信扫码授权渠道选项；空值表示跟随 wxcode-go resource/scan-channel.txt（未配置时默认应用宝）。
+export const WX_SCAN_CHANNEL_OPTIONS: WxScanChannelOption[] = [
+  { value: '', label: '跟随服务端默认' },
+  { value: 'appstore', label: '应用宝' },
+  { value: 'qbbrowser', label: 'QQ 浏览器' },
+]
+
+const WX_SCAN_CHANNEL_STORAGE_KEY = 'qhgy_wx_scan_channel'
+
+export const loadSavedWxScanChannel = (): '' | 'appstore' | 'qbbrowser' => {
+  try {
+    const raw = String(localStorage.getItem(WX_SCAN_CHANNEL_STORAGE_KEY) || '').trim().toLowerCase()
+    return raw === 'appstore' || raw === 'qbbrowser' ? raw : ''
+  } catch {
+    return ''
+  }
+}
+
+export const saveWxScanChannel = (channel: string): void => {
+  try {
+    const normalized = String(channel || '').trim().toLowerCase()
+    if (normalized === 'appstore' || normalized === 'qbbrowser') {
+      localStorage.setItem(WX_SCAN_CHANNEL_STORAGE_KEY, normalized)
+    } else {
+      localStorage.removeItem(WX_SCAN_CHANNEL_STORAGE_KEY)
+    }
+  } catch {
+    // 隐私模式或存储受限时忽略持久化
+  }
+}
+
 // 神龙代理标准 6 位省级行政区划编码；空值表示跟随 wxcode-go proxy.json 的 default_area。
 export const WX_SCAN_AREA_OPTIONS: WxScanAreaOption[] = [
   { value: '', label: '跟随服务端默认地区' },

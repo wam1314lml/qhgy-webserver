@@ -582,11 +582,13 @@
         :scan-status="wxReauthScanStatus"
         :error-message="wxReauthErrorMessage"
         :error-json="wxReauthErrorJson"
+        :channel="wxReauthChannel"
         :area="wxReauthArea"
         :proxy-label="wxReauthProxyLabel"
         :canceling="wxReauthCanceling"
         @start="handleWxReauthStart"
         @cancel="handleWxReauthCancel"
+        @change-channel="handleWxReauthChannelChange"
         @change-area="handleWxReauthAreaChange"
       />
     </a-modal>
@@ -796,7 +798,9 @@ import {
   getSafeWxReauthError,
   isWxReauthRequired,
   loadSavedWxScanArea,
+  loadSavedWxScanChannel,
   saveWxScanArea,
+  saveWxScanChannel,
 } from '../utils/wxReauth'
 import { isMobileSmsReauthRequired } from '../utils/mobileSmsLogin'
 import { updateUserBalance } from '../utils/userUtils'
@@ -1808,6 +1812,7 @@ const wxReauthQrImage = ref('')
 const wxReauthScanStatus = ref('')
 const wxReauthErrorMessage = ref('')
 const wxReauthErrorJson = ref('')
+const wxReauthChannel = ref<'' | 'appstore' | 'qbbrowser'>(loadSavedWxScanChannel())
 const wxReauthArea = ref(loadSavedWxScanArea())
 const wxReauthProxyLabel = ref('')
 const wxReauthPhase = ref<WxReauthPhase>('prompt')
@@ -3018,6 +3023,14 @@ const startWxReauthPolling = (accountId: number, flowId: string) => {
   wxReauthPollTimer = setInterval(() => void pollWxReauth(accountId, flowId), 2000)
 }
 
+const handleWxReauthChannelChange = (channel: '' | 'appstore' | 'qbbrowser') => {
+  wxReauthChannel.value = channel
+  saveWxScanChannel(channel)
+  if (wxReauthVisible.value && wxReauthPhase.value === 'scanning') {
+    void handleWxReauthStart()
+  }
+}
+
 const handleWxReauthAreaChange = (area: string) => {
   wxReauthArea.value = area
   saveWxScanArea(area)
@@ -3062,9 +3075,11 @@ const handleWxReauthStart = async () => {
   wxReauthQrImage.value = ''
 
   try {
-    const startPayload = wxReauthArea.value
-      ? { accountId, area: wxReauthArea.value }
-      : { accountId }
+    const startPayload: { accountId: number; area?: string; channel?: 'appstore' | 'qbbrowser' } = {
+      accountId,
+    }
+    if (wxReauthArea.value) startPayload.area = wxReauthArea.value
+    if (wxReauthChannel.value) startPayload.channel = wxReauthChannel.value
     const response = await axios.post(
       '/api/game-accounts/wx/reauth/start',
       startPayload,

@@ -1,18 +1,32 @@
 <template>
   <div class="wx-reauth-content">
-    <div v-if="phase !== 'starting'" class="area-row">
-      <span class="area-label">代理地区：</span>
-      <a-select
-        :value="area"
-        show-search
-        :options="WX_SCAN_AREA_OPTIONS"
-        :filter-option="filterWxScanAreaOption"
-        :disabled="canceling"
-        size="middle"
-        class="area-select"
-        placeholder="选择扫码代理地区"
-        @change="handleAreaChange"
-      />
+    <div v-if="phase !== 'starting'" class="scan-options-box">
+      <div class="area-row">
+        <span class="area-label">授权渠道：</span>
+        <a-select
+          :value="channel"
+          :options="WX_SCAN_CHANNEL_OPTIONS"
+          :disabled="canceling"
+          size="middle"
+          class="area-select"
+          placeholder="选择扫码授权渠道"
+          @change="handleChannelChange"
+        />
+      </div>
+      <div class="area-row">
+        <span class="area-label">代理地区：</span>
+        <a-select
+          :value="area"
+          show-search
+          :options="WX_SCAN_AREA_OPTIONS"
+          :filter-option="filterWxScanAreaOption"
+          :disabled="canceling"
+          size="middle"
+          class="area-select"
+          placeholder="选择扫码代理地区"
+          @change="handleAreaChange"
+        />
+      </div>
     </div>
     <p v-if="proxyLabel && phase === 'scanning'" class="proxy-hint">
       当前代理出口：{{ proxyLabel }}
@@ -66,7 +80,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { filterWxScanAreaOption, WX_SCAN_AREA_OPTIONS } from '../utils/wxReauth'
+import {
+  filterWxScanAreaOption,
+  WX_SCAN_AREA_OPTIONS,
+  WX_SCAN_CHANNEL_OPTIONS,
+} from '../utils/wxReauth'
 
 const props = defineProps<{
   phase: 'prompt' | 'starting' | 'scanning' | 'expired' | 'error'
@@ -74,6 +92,7 @@ const props = defineProps<{
   scanStatus: string
   errorMessage: string
   errorJson?: string
+  channel: '' | 'appstore' | 'qbbrowser'
   area: string
   proxyLabel?: string
   canceling: boolean
@@ -82,8 +101,17 @@ const props = defineProps<{
 const emit = defineEmits<{
   start: []
   cancel: []
+  'change-channel': [value: '' | 'appstore' | 'qbbrowser']
   'change-area': [value: string]
 }>()
+
+const handleChannelChange = (value: unknown) => {
+  const normalized = String(value ?? '').trim().toLowerCase()
+  emit(
+    'change-channel',
+    normalized === 'appstore' || normalized === 'qbbrowser' ? normalized : '',
+  )
+}
 
 const handleAreaChange = (value: unknown) => {
   emit('change-area', String(value ?? '').trim())
@@ -114,12 +142,18 @@ const defaultFailureText = computed(() =>
   text-align: center;
 }
 
+.scan-options-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
 .area-row {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-bottom: 12px;
 }
 
 .area-label {
