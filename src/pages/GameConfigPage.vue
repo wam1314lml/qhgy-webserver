@@ -32,6 +32,8 @@
           <a-tabs v-model:activeKey="activeTab">
             <a-tab-pane v-for="tab in tabs" :key="tab"><template #tab><span>{{ tab }}<button v-if="missingTabCounts[tab]" type="button" class="config-missing-tab-count" :aria-label="'未设置 ' + missingTabCounts[tab] + ' 项，点击定位'" :disabled="loading || importConfigLoading" @click.stop="goToFirstMissingConfig(tab)">{{ missingTabCounts[tab] }}</button></span></template></a-tab-pane>
           </a-tabs>
+          <ConfigModuleSearch :key="accountId" :sections="configFieldSections" :active="activeTab" :disabled="loading || importConfigLoading" :tabs="tabs"
+            @jump="activeTab = $event.tab" />
         </div>
       </a-affix>
 
@@ -3288,7 +3290,8 @@
 </template>
 
 <script setup lang="ts">
-import { configFieldRows } from 'virtual:game-config-fields'
+import ConfigModuleSearch from '../components/ConfigModuleSearch.vue'
+import { configFieldRows, configFieldSections } from 'virtual:game-config-fields'
 import { vConfigMissing } from '../utils/configMissing'
 import { useConfigMissing } from '../utils/useConfigMissing'
 import '../utils/config-missing.css'

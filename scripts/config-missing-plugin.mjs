@@ -6,11 +6,14 @@ const resolvedId = '\0' + virtualId
 const attr = (node, name) => node.props?.find(p => p.type === 6 && p.name === name)?.value?.content
 const bind = (node, name) => node.props?.find(p => p.type === 7 && p.name === 'bind' && p.arg?.content === name)?.exp?.content
 const formTags = ['CustomFormItem', 'Form.Item', 'a-form-item']
+const sectionTitle = node => node.children.filter(child => child.type === 2).map(child => child.content).join('').trim()
 export function indexConfigFields(source) {
   const { descriptor } = parse(source)
   const rows = [], sections = [], edits = []
   const mark = (node, id) => edits.push({ at: node.loc.start.offset + node.tag.length + 1,
     text: ` v-config-missing="missingConfigMarkers['${id}']"` })
+  const markModule = (node, id) => edits.push({ at: node.loc.start.offset + node.tag.length + 1,
+    text: ` data-config-module="${id}"` })
   function pathsOf(node, direct = false) {
     const paths = new Set()
     if (attr(node, 'data-config-paths')) return attr(node, 'data-config-paths').split(',').map(p => p.trim())
@@ -33,12 +36,20 @@ export function indexConfigFields(source) {
     const tab = node.props.find(p => p.type === 7 && ['if','show','else-if'].includes(p.name))?.exp?.content.match(/^activeTab === '([^']+)'$/)?.[1]
     if (tab) {
       context = { tab, section: `config-sec-${sections.length}` }
-      sections.push({ id: context.section, tab }); mark(node, context.section)
+      const shopping = tab === '购物' || tab === 'shopping'
+      sections.push({ id: context.section, tab, title: shopping ? '商店购物' : '', keywords: shopping ? ['商店', '商品', '购买'] : [] })
+      mark(node, context.section)
+      if (shopping) markModule(node, context.section)
     }
     if (context.tab && ['Divider','a-divider'].includes(node.tag)) {
       context.section = `config-sec-${sections.length}`
-      sections.push({ id: context.section, tab: context.tab }); mark(node, context.section)
+      sections.push({ id: context.section, tab: context.tab, title: sectionTitle(node), keywords: [] })
+      mark(node, context.section)
+      markModule(node, context.section)
     }
+    // Index the captions, including dependent controls, without rendering inactive tabs.
+    const label = attr(node, 'label')
+    if (context.section && label) sections.find(group => group.id === context.section)?.keywords?.push(label)
     if (context.tab && context.section) {
       const isRow = formTags.includes(node.tag) || attr(node, 'data-config-paths')
       // Dedicated model-bound editors (shops/routes/etc.) are a single navigation row.
@@ -57,6 +68,7 @@ export function indexConfigFields(source) {
   for (const child of descriptor.template.ast.children) visit(child, {})
   let code = source
   for (const e of edits.sort((a,b) => b.at-a.at)) code = code.slice(0,e.at)+e.text+code.slice(e.at)
+  for (const group of sections) group.keywords = [...new Set(group.keywords)].join(' ')
   return { rows, sections, code }
 }
 export function configMissingPlugin(pageFile) {
