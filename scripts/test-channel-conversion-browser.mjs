@@ -132,7 +132,7 @@ try {
   const choose=async value=>{await evaluate(`document.querySelector('input[type=radio][value="${value}"]').click()`);await sleep(80)};
   for(const width of [1280,390,320]){
     await command('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<500});await sleep(100);
-    assert.deepEqual(await evaluate("[...document.querySelectorAll('input[type=radio]')].map(e=>Number(e.value))"),[0,1,2,3]);
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('input[type=radio]')].map(e=>Number(e.value))"),[0,4,1,2,3]);
     assert.equal(await evaluate("document.querySelector('input[type=radio]:checked').value"),'0');
     assert.ok(await evaluate("[...document.querySelectorAll('.ant-steps-item-title')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1})"));
     await capture('channel-order-'+width);
@@ -148,7 +148,10 @@ try {
     }
     await choose(3);await click('下一步');
     assert.equal(await evaluate("document.querySelector('.channel-conversion-notice')"),null);
-    assert.ok((await text()).includes('开始微信扫码登录'));
+    assert.ok((await text()).includes('微信扫码登陆官方已限制，请微信小程序用户转为手机号+验证码登陆，链接在下面，转好后请选择手机验证码渠道登陆'));
+    assert.ok(!(await text()).includes('开始微信扫码登录'));
+    assert.equal(await evaluate("document.querySelector('.qrcode-placeholder a').href"), 'https://www.kdocs.cn/l/ckrF2rxSlmok');
+    assert.equal(await evaluate("document.querySelector('.qrcode-placeholder a').target"), '_blank');
     await click('获取二维码');
     assert.ok((await text()).includes('正在获取微信二维码'));
     await waitForText('等待微信扫码');

@@ -151,7 +151,12 @@
               <p v-if="wxScanStatus === 'error'" class="wx-error-summary">
                 ❌ {{ wxErrorMessage || '获取微信二维码失败，请重试' }}
               </p>
-              <p v-else>点击"获取二维码"开始微信扫码登录</p>
+              <template v-else>
+                <p>微信扫码登陆官方已限制，请微信小程序用户转为手机号+验证码登陆，链接在下面，转好后请选择手机验证码渠道登陆</p>
+                <a href="https://www.kdocs.cn/l/ckrF2rxSlmok" target="_blank" rel="noopener noreferrer">
+                  手机号+验证码登陆转换教程
+                </a>
+              </template>
               <div v-if="wxScanStatus === 'error' && wxErrorJson" class="wx-error-json-box">
                 <div class="wx-error-json-title">失败返回 JSON</div>
                 <pre class="wx-error-json">{{ wxErrorJson }}</pre>
