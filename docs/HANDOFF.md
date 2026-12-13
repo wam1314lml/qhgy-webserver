@@ -1,3 +1,8 @@
+## 2026-12-13 果市挂单最低单价回调为 1 果贸币/组
+
+- 配套 `qhgy-web` 将 `src/utils/flowerMarket.ts` 中 `MIN_LISTING_UNIT_PRICE` 从 `5` 改回 `1`，`FlowerSellerGroups.vue` 统一设价与逐果改价的最小值、默认单价、校验及提示同步恢复为允许最低 `1` 果贸币/组。
+- 验证：前端类型检查与生产构建通过；需与后端 `MIN_LISTING_UNIT_PRICE = 1` 配套发布。
+
 ## 2026-12-12 微信扫码与重认证弹窗新增授权渠道选择
 
 - 配套 `qhgy-web` 与新版 `wxcode-go` 的双授权渠道：
