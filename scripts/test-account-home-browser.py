@@ -62,6 +62,8 @@ def route_request(route):
         data = {'success': True, 'data': [] if state['empty'] else accounts}
     elif req.method == 'GET' and url.path == '/api/game-accounts/player_records':
         data = {'code': 200, 'data': {'results': records}}
+    elif req.method == 'GET' and url.path == '/api/update-logs/latest':
+        data = {'success': True, 'data': {'latestId': 0}}
     elif req.method == 'GET' and url.path == '/api/points/balance':
         data = {'success': True, 'points': 500}
     elif req.method == 'GET' and url.path == '/api/challenge':
@@ -121,6 +123,29 @@ try:
             page.set_viewport_size({'width': width, 'height': 1000})
             assert cards.evaluate_all('(items) => items.every(e => {const r=e.getBoundingClientRect();return r.left >= 0 && r.right <= innerWidth + 1})'), width
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+            toggle = page.locator('.account-quick-tools-fab')
+            batch = page.locator('.account-batch-fab > .ant-float-btn')
+            log = page.locator('.account-changelog-fab')
+            position = page.locator('.account-position-fab')
+            for button in (toggle, log, batch, position):
+                button.click(trial=True)  # 检查中心点未被其他按钮遮挡
+            batch.click()
+            expect(page.locator('.account-batch-action').first).to_be_visible()
+            toggle.click()
+            expect(toggle).to_have_attribute('aria-expanded', 'false')
+            for button in (log, batch, position):
+                expect(button).to_be_hidden()
+            toggle.click()
+            expect(toggle).to_have_attribute('aria-expanded', 'true')
+            expect(page.locator('.account-batch-action').first).to_be_hidden()
+            position.click()
+            expect(page.get_by_text('调整角色卡片位置', exact=True)).to_be_visible()
+            page.locator('.ant-modal:visible .ant-modal-close').click()
+            cards.first.locator('.menu-button').click()
+            page.get_by_text('增加配额', exact=True).click()
+            expect(page.get_by_text('延期配额 - 合成角色1', exact=True)).to_be_visible()
+            page.locator('.ant-modal:visible .ant-modal-close').click()
+            expect(page.locator('.ant-modal:visible')).to_have_count(0)
             if args.screenshots:
                 args.screenshots.mkdir(parents=True, exist_ok=True)
                 page.screenshot(path=str(args.screenshots / f'{game}-home-{width}.png'))

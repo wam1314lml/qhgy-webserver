@@ -171,7 +171,7 @@ onBeforeUnmount(() => { window.removeEventListener('beforeunload', beforeUnload)
 
 <style scoped>
 .account-fab { width: 48px; bottom: calc(48px + env(safe-area-inset-bottom)); inset-block-end: calc(48px + env(safe-area-inset-bottom)); }
-.account-fab.account-batch-fab { bottom: calc(98px + env(safe-area-inset-bottom)) !important; inset-block-end: calc(98px + env(safe-area-inset-bottom)) !important; }
+.account-fab.account-batch-fab { bottom: calc(156px + env(safe-area-inset-bottom)) !important; inset-block-end: calc(156px + env(safe-area-inset-bottom)) !important; }
 .account-fab :deep(> .ant-float-btn) { width: 48px; height: 48px; min-height: 48px; border-radius: 8px; }
 .account-fab :deep(> .ant-float-btn .ant-float-btn-body) { height: 100%; border-radius: 8px; }
 .account-fab :deep(> .ant-float-btn .ant-float-btn-content) { padding: 4px; gap: 2px; }

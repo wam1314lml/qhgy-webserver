@@ -1,6 +1,6 @@
 <template>
-  <div class="script-config-container" :class="{ 'quick-tools-collapsed': !quickToolsOpen }">
-    <BatchAccountActions ref="batchActionsRef" :accounts="accounts" :disabled="isLoading || operatingAccounts.size > 0 || showAddModal || showQuotaModal || addingQuota || showDeleteModal || showUpdatePasswordModal || showQuotaConfirmModal || douyinReauthVisible || wxReauthVisible || mobileSmsReauthVisible || tourOpen"
+  <div class="script-config-container">
+    <BatchAccountActions ref="batchActionsRef" :show-menu="quickToolsOpen" :accounts="accounts" :disabled="isLoading || operatingAccounts.size > 0 || showAddModal || showQuotaModal || addingQuota || showDeleteModal || showUpdatePasswordModal || showQuotaConfirmModal || douyinReauthVisible || wxReauthVisible || mobileSmsReauthVisible || tourOpen"
       :owner-key="String(props.user?.id || '') + ':' + props.token" :get-started="getBatchAccountStarted"
       @busy="setBatchBusy" @started="markAccountStarted" @balance="updateBatchBalance" @finished="refreshAfterBatch" @menu-open="handleBatchMenuOpen" />
     <div class="accounts-grid">
@@ -315,7 +315,7 @@
       </template>
     </div>
 
-    <AccountCardPositionButton v-if="orderedAccounts.length > 1" :disabled="batchBusy || isLoading || operatingAccounts.size > 0"
+    <AccountCardPositionButton v-if="quickToolsOpen && orderedAccounts.length > 1" :disabled="batchBusy || isLoading || operatingAccounts.size > 0"
       :open="orderModalOpen" @click="openOrderModal()" />
     <AccountCardOrderModal :open="orderModalOpen" :accounts="accountOrderItems" :default-order="serverDefaultAccountOrder"
       @close="orderModalOpen = false" @save="saveCardPosition" />
@@ -735,6 +735,7 @@
 
     <!-- 左下角更新日志入口（位于批量按钮下方，分两行显示） -->
     <button
+      v-if="quickToolsOpen"
       type="button"
       class="account-changelog-fab"
       :class="{ 'account-changelog-fab--unread': hasUnreadChangelog }"
@@ -920,6 +921,7 @@ const accounts = ref<GameAccount[]>([])
 const teamOrderDay = ref(getTeamOrderDay())
 const quickToolsOpen = ref(true)
 const toggleQuickTools = () => {
+  if (quickToolsOpen.value) batchActionsRef.value?.closeMenu()
   quickToolsOpen.value = !quickToolsOpen.value
 }
 let teamOrderDayTimer: number | null = null
@@ -3715,7 +3717,7 @@ li.ant-dropdown-menu-item.trial-item .anticon,
   position: fixed;
   z-index: 99;
   left: 24px;
-  bottom: calc(36px + env(safe-area-inset-bottom));
+  bottom: calc(96px + env(safe-area-inset-bottom));
   width: 48px;
   height: 48px;
   padding: 0;
@@ -3799,18 +3801,6 @@ li.ant-dropdown-menu-item.trial-item .anticon,
   vertical-align: middle;
 }
 
-.script-config-container .account-changelog-fab {
-  bottom: calc(96px + env(safe-area-inset-bottom)) !important;
-}
-.script-config-container.script-config-container .account-batch-fab.account-batch-fab {
-  bottom: calc(156px + env(safe-area-inset-bottom)) !important;
-  inset-block-end: calc(156px + env(safe-area-inset-bottom)) !important;
-}
-.script-config-container.quick-tools-collapsed .account-changelog-fab,
-.script-config-container.quick-tools-collapsed .account-batch-fab,
-.script-config-container.quick-tools-collapsed .account-position-fab {
-  display: none !important;
-}
 .account-quick-tools-fab {
   position: fixed;
   z-index: 100;
