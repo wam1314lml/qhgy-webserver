@@ -90,8 +90,7 @@
                     <a-menu @click="(e: any) => handleMenuClick(e, account)">
                       <a-menu-item key="extend">
                         <template #icon>
-                          <PlusOutlined,
-  CloseOutlined />
+                          <PlusOutlined />
                         </template>
                         增加配额
                       </a-menu-item>
@@ -789,6 +788,7 @@ import type { TourProps } from 'ant-design-vue'
 import {
   ShoppingCartOutlined,
   PlusOutlined,
+  CloseOutlined,
   QuestionCircleOutlined,
   CustomerServiceOutlined,
   WechatOutlined,
@@ -3802,13 +3802,13 @@ li.ant-dropdown-menu-item.trial-item .anticon,
 .script-config-container .account-changelog-fab {
   bottom: calc(96px + env(safe-area-inset-bottom)) !important;
 }
-.script-config-container :deep(.account-batch-fab) {
+.script-config-container.script-config-container .account-batch-fab.account-batch-fab {
   bottom: calc(156px + env(safe-area-inset-bottom)) !important;
   inset-block-end: calc(156px + env(safe-area-inset-bottom)) !important;
 }
 .script-config-container.quick-tools-collapsed .account-changelog-fab,
-.script-config-container.quick-tools-collapsed :deep(.account-batch-fab),
-.script-config-container.quick-tools-collapsed :deep(.account-position-fab) {
+.script-config-container.quick-tools-collapsed .account-batch-fab,
+.script-config-container.quick-tools-collapsed .account-position-fab {
   display: none !important;
 }
 .account-quick-tools-fab {
