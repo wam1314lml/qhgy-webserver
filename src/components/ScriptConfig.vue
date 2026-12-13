@@ -1,5 +1,5 @@
 <template>
-  <div class="script-config-container">
+  <div class="script-config-container" :class="{ 'quick-tools-collapsed': !quickToolsOpen }">
     <BatchAccountActions ref="batchActionsRef" :accounts="accounts" :disabled="isLoading || operatingAccounts.size > 0 || showAddModal || showQuotaModal || addingQuota || showDeleteModal || showUpdatePasswordModal || showQuotaConfirmModal || douyinReauthVisible || wxReauthVisible || mobileSmsReauthVisible || tourOpen"
       :owner-key="String(props.user?.id || '') + ':' + props.token" :get-started="getBatchAccountStarted"
       @busy="setBatchBusy" @started="markAccountStarted" @balance="updateBatchBalance" @finished="refreshAfterBatch" @menu-open="handleBatchMenuOpen" />
@@ -90,7 +90,8 @@
                     <a-menu @click="(e: any) => handleMenuClick(e, account)">
                       <a-menu-item key="extend">
                         <template #icon>
-                          <PlusOutlined />
+                          <PlusOutlined,
+  CloseOutlined />
                         </template>
                         增加配额
                       </a-menu-item>
@@ -744,6 +745,19 @@
       <span v-if="hasUnreadChangelog" class="account-changelog-new">new</span>
       <span class="account-changelog-text"><span>更新</span><span>日志</span></span>
     </button>
+    <button
+      type="button"
+      class="account-quick-tools-fab"
+      aria-label="收纳"
+      :title="quickToolsOpen ? '收起快捷功能' : '展开快捷功能'"
+      :aria-expanded="quickToolsOpen"
+      @click="toggleQuickTools"
+    >
+      <span v-if="!quickToolsOpen && hasUnreadChangelog" class="account-changelog-new">new</span>
+      <CloseOutlined v-if="quickToolsOpen" aria-hidden="true" />
+      <PlusOutlined v-else aria-hidden="true" />
+      <span>收纳</span>
+    </button>
 
     <!-- Tour 漫游式引导 -->
     <Tour
@@ -904,6 +918,10 @@ console.log('🚀 ScriptConfig 组件加载')
 // 所有状态管理
 const accounts = ref<GameAccount[]>([])
 const teamOrderDay = ref(getTeamOrderDay())
+const quickToolsOpen = ref(true)
+const toggleQuickTools = () => {
+  quickToolsOpen.value = !quickToolsOpen.value
+}
 let teamOrderDayTimer: number | null = null
 
 // 只在日切时刷新日期；即使账号离线、Redis 未更新，也不会继续显示昨日团单。
@@ -3779,5 +3797,50 @@ li.ant-dropdown-menu-item.trial-item .anticon,
   border: 1px solid #87e8de;
   border-radius: 4px;
   vertical-align: middle;
+}
+
+.script-config-container .account-changelog-fab {
+  bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+}
+.script-config-container :deep(.account-batch-fab) {
+  bottom: calc(156px + env(safe-area-inset-bottom)) !important;
+  inset-block-end: calc(156px + env(safe-area-inset-bottom)) !important;
+}
+.script-config-container.quick-tools-collapsed .account-changelog-fab,
+.script-config-container.quick-tools-collapsed :deep(.account-batch-fab),
+.script-config-container.quick-tools-collapsed :deep(.account-position-fab) {
+  display: none !important;
+}
+.account-quick-tools-fab {
+  position: fixed;
+  z-index: 100;
+  left: 24px;
+  bottom: calc(36px + env(safe-area-inset-bottom));
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--theme-primary, #22c55e);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.34), 0 3px 6px rgba(0, 0, 0, 0.12);
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 140ms ease, box-shadow 180ms ease;
+}
+.account-quick-tools-fab:hover {
+  background: var(--theme-primary-dark, #16a34a);
+  transform: translateY(-1px);
+}
+.account-quick-tools-fab:active {
+  transform: scale(0.97);
 }
 </style>

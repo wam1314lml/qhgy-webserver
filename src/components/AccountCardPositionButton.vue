@@ -12,11 +12,11 @@ defineEmits<{ click: [] }>()
   position: fixed;
   z-index: 98;
   left: max(24px, env(safe-area-inset-left));
-  bottom: calc(158px + env(safe-area-inset-bottom));
+  bottom: calc(216px + env(safe-area-inset-bottom));
   width: 48px; height: 48px; box-sizing: border-box;
   padding: 8px 0; border: 0; border-radius: 8px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: var(--theme-primary, #1677ff); color: white;
+  background: var(--theme-primary, #22c55e); color: white;
   box-shadow: 0 4px 12px rgba(0,0,0,.18);
   font: inherit; font-size: 12px; font-weight: 600; line-height: 15px;
   cursor: pointer;
