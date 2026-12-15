@@ -60,18 +60,18 @@ export const ELVES: Record<string, string> = {
   "210410": "【星棱观曜】蓝星沉夜果灵（ID：210410）",
   "210411": "【星棱观曜】山竹小屋果灵（ID：210411）",
   "210412": "【星棱观曜】杨桃飞机果灵（ID：210412）",
-  "210501": "【金牛・丰穰星绘】凯特杏果灵（ID：210501）",
+  "210501": "【茶茶星旅记】小白杏果灵（ID：210501）",
   "210502": "【金牛・丰穰星绘】粉掌果灵（ID：210502）",
-  "210503": "【金牛・丰穰星绘】玄雾金鱼草果灵（ID：210503）",
-  "210504": "【金牛・丰穰星绘】蓝絮满天果灵（ID：210504）",
-  "210505": "【金牛・丰穰星绘】空蓝杰奎琳果灵（ID：210505）",
-  "210506": "【金牛・丰穰星绘】蜜橘豌豆荚果灵（ID：210506）",
-  "210507": "【金牛・丰穰星绘】妃子笑果灵（ID：210507）",
-  "210508": "【金牛・丰穰星绘】橙穗油菜花果灵（ID：210508）",
-  "210509": "【金牛・丰穰星绘】蜜金甜椒果灵（ID：210509）",
-  "210510": "【金牛・丰穰星绘】云堇豌豆荚果灵（ID：210510）",
-  "210511": "【金牛・丰穰星绘】竹林之王果灵（ID：210511）",
-  "210512": "【金牛・丰穰星绘】苏濛清韵果灵（ID：210512）",
+  "210503": "【茶茶星旅记】玄雾金鱼草果灵（ID：210503）",
+  "210504": "【茶茶星旅记】琥珀枸杞果灵（ID：210504）",
+  "210505": "【茶茶星旅记】星红宝石柚果灵（ID：210505）",
+  "210506": "【茶茶星旅记】粉月星眠果灵（ID：210506）",
+  "210507": "【茶茶星旅记】蜜金甜椒果灵（ID：210507）",
+  "210508": "【茶茶星旅记】果绿蒲苇果灵（ID：210508）",
+  "210509": "【茶茶星旅记】黄菇娘果灵（ID：210509）",
+  "210510": "【茶茶星旅记】紫色蓝靛果果灵（ID：210510）",
+  "210511": "【茶茶星旅记】草莓木马果灵（ID：210511）",
+  "210512": "【茶茶星旅记】芭乐旋转杯果灵（ID：210512）",
   "210601": "【双子・星宿双影】飞霞雪光花果灵（ID：210601）",
   "210602": "【双子・星宿双影】红心海菜花果灵（ID：210602）",
   "210603": "【双子・星宿双影】花玉米果灵（ID：210603）",
@@ -461,10 +461,10 @@ export const ELF_IDENTITIES: Record<string, { title: string; titleSource: string
     "secondaryFruitName": "杨桃飞机"
   },
   "210501": {
-    "title": "金牛・丰穰星绘",
+    "title": "茶茶星旅记",
     "titleSource": "description",
-    "mainFruitName": "金牛・丰穰星绘",
-    "secondaryFruitName": "凯特杏"
+    "mainFruitName": "茶茶星旅记",
+    "secondaryFruitName": "小白杏"
   },
   "210502": {
     "title": "金牛・丰穰星绘",
@@ -473,64 +473,64 @@ export const ELF_IDENTITIES: Record<string, { title: string; titleSource: string
     "secondaryFruitName": "粉掌"
   },
   "210503": {
-    "title": "金牛・丰穰星绘",
+    "title": "茶茶星旅记",
     "titleSource": "description",
-    "mainFruitName": "金牛・丰穰星绘",
+    "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "玄雾金鱼草"
   },
   "210504": {
-    "title": "金牛・丰穰星绘",
+    "title": "茶茶星旅记",
     "titleSource": "description",
-    "mainFruitName": "金牛・丰穰星绘",
-    "secondaryFruitName": "白玉米"
+    "mainFruitName": "茶茶星旅记",
+    "secondaryFruitName": "琥珀枸杞"
   },
   "210505": {
-    "title": "金牛・丰穰星绘",
+    "title": "茶茶星旅记",
     "titleSource": "description",
-    "mainFruitName": "金牛・丰穰星绘",
-    "secondaryFruitName": "空蓝杰奎琳"
+    "mainFruitName": "茶茶星旅记",
+    "secondaryFruitName": "星红宝石柚"
   },
   "210506": {
-    "title": "金牛・丰穰星绘",
+    "title": "茶茶星旅记",
     "titleSource": "description",
-    "mainFruitName": "金牛・丰穰星绘",
-    "secondaryFruitName": "蜜橘豌豆荚"
+    "mainFruitName": "茶茶星旅记",
+    "secondaryFruitName": "粉月星眠"
   },
   "210507": {
-    "title": "金牛・丰穰星绘",
+    "title": "茶茶星旅记",
     "titleSource": "description",
-    "mainFruitName": "金牛・丰穰星绘",
-    "secondaryFruitName": "妃子笑"
-  },
-  "210508": {
-    "title": "金牛・丰穰星绘",
-    "titleSource": "description",
-    "mainFruitName": "金牛・丰穰星绘",
-    "secondaryFruitName": "橙穗油菜花"
-  },
-  "210509": {
-    "title": "金牛・丰穰星绘",
-    "titleSource": "description",
-    "mainFruitName": "金牛・丰穰星绘",
+    "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "蜜金甜椒"
   },
-  "210510": {
-    "title": "金牛・丰穰星绘",
+  "210508": {
+    "title": "茶茶星旅记",
     "titleSource": "description",
-    "mainFruitName": "金牛・丰穰星绘",
-    "secondaryFruitName": "云堇豌豆荚"
+    "mainFruitName": "茶茶星旅记",
+    "secondaryFruitName": "果绿蒲苇"
+  },
+  "210509": {
+    "title": "茶茶星旅记",
+    "titleSource": "description",
+    "mainFruitName": "茶茶星旅记",
+    "secondaryFruitName": "黄菇娘"
+  },
+  "210510": {
+    "title": "茶茶星旅记",
+    "titleSource": "description",
+    "mainFruitName": "茶茶星旅记",
+    "secondaryFruitName": "紫色蓝靛果"
   },
   "210511": {
-    "title": "金牛・丰穰星绘",
+    "title": "茶茶星旅记",
     "titleSource": "description",
-    "mainFruitName": "金牛・丰穰星绘",
-    "secondaryFruitName": "竹林之王"
+    "mainFruitName": "茶茶星旅记",
+    "secondaryFruitName": "草莓木马"
   },
   "210512": {
-    "title": "金牛・丰穰星绘",
+    "title": "茶茶星旅记",
     "titleSource": "description",
-    "mainFruitName": "金牛・丰穰星绘",
-    "secondaryFruitName": "苏濛清韵"
+    "mainFruitName": "茶茶星旅记",
+    "secondaryFruitName": "芭乐旋转杯"
   },
   "210601": {
     "title": "双子・星宿双影",
