@@ -513,6 +513,9 @@
                   "type": "scalar"
                 }
               },
+              "plantStartTime": {
+                "type": "string"
+              },
               "delayedHarvestEnabled": {
                 "type": "boolean"
               },
@@ -971,10 +974,22 @@
               "enabled": {
                 "type": "boolean"
               },
+              "autoBuyTaskCount": {
+                "type": "boolean"
+              },
+              "buyTaskLimit": {
+                "type": "number"
+              },
+              "buyTaskDiamondReserve": {
+                "type": "number"
+              },
               "autoEnableModules": {
                 "type": "boolean"
               },
               "useSpeedUpTicketInTask": {
+                "type": "boolean"
+              },
+              "preSpeedUpTicketInTask": {
                 "type": "boolean"
               },
               "acceptRules": {

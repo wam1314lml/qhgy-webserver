@@ -1,3 +1,13 @@
+## 2026-12-15 公会竞赛购买次数/前置加速与果灵定时种植/延迟收获时间可修改（Git 交付，未部署）
+
+- 参照花园在「公会 → 公会竞赛」与「种植 → 果灵」同步交付两项前端配置（保留远端全页签搜索与红点提示，Web 后端通用存储无需改动）：
+  1. **公会竞赛「购买任务次数」与「前置加速」**：
+     - `GameConfigPage.vue`、`types.ts`、`defaultConfig.ts`、`normalizeConfigSelects.ts`、`project.schema.json` 新增 `union.fmlRace.autoBuyTaskCount`（含勾玉消耗二次确认弹窗）、`buyTaskLimit`（0～1000）、`buyTaskDiamondReserve`（0～1000000000）与 `preSpeedUpTicketInTask`。
+  2. **果灵「定时种植」与「延迟收获时间可修改（1～999 分钟）」**：
+     - `GameConfigPage.vue` 在「指定果灵」下、「延迟收获」上新增「几点开始种（时分）」（`plant.elves.plantStartTime`，北京时间 `00:00`～`23:59`，默认 `00:00` 全天）；果灵「延迟时间（分）」（`plant.elves.delayedHarvestMinutes`）下限由 `10` 放开至 `1`（1～999，新增 `handleElvesDelayedHarvestMinutesBlur` 失焦校验及低于 5 分钟风险提示）。
+     - `types.ts`、`defaultConfig.ts`、`normalizeConfigSelects.ts`、`project.schema.json` 同步 `plantStartTime` 及 `delayedHarvestMinutes` 下限（10 → 1，非法回退 10）。
+- 独立交付工作区 `J:/CodeBuddy/.codex-work/qhgy-race-elves-20261215-front` 基于最新 `origin/main` 整理，保留原工作区未提交改动；未部署或重启线上服务。
+
 ## 2026-12-15 蝶梦花境与冒险启航（Git 交付，未部署）
 
 - 分别从微信 1.0.65 与支付宝 0.1.5 的可读数据库生成配置选项。两端各新增蝶梦果、机会盒子、蝶卷寻芳、幸运浣浣、幻术奇游、山海·芳蝶叙、金翼巡旅，新增蝶梦花境 5435（543501）和冒险启航 5438（543801、543802）。现有 337 种水果、820 个配方、59 个花瓶。百果园 57 种水果和 14 个赏味拍档逐项不变。

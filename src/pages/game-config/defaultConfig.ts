@@ -185,6 +185,7 @@ export const createDefaultGameConfig = (): GameConfig =>
       elves: {
         enabled: false,
         selectedElvesIds: [],
+        plantStartTime: '00:00',
         delayedHarvestEnabled: false,
         delayedHarvestMinutes: 10,
         delayedHarvestStopAt500FriendCoin: false,
@@ -311,8 +312,12 @@ export const createDefaultGameConfig = (): GameConfig =>
       },
       fmlRace: {
         enabled: false,
+        autoBuyTaskCount: false,
+        buyTaskLimit: 0,
+        buyTaskDiamondReserve: 0,
         autoEnableModules: false,
         useSpeedUpTicketInTask: false,
+        preSpeedUpTicketInTask: false,
         acceptRules: createDefaultFmlRaceAcceptRules(),
         completeTakenTask: false,
         avoidProgressTask: false,

@@ -1320,9 +1320,36 @@
             </CustomFormItem>
             <CustomFormItem
               v-if="config.plant.elves.enabled"
+              label="几点开始种（时分）"
+              name="plant.elves.plantStartTime"
+              tooltip="每天到达该时间（北京时间，00:00-23:59，精确到分，不跨天）后才开始种植果灵；未到时间不种植新果灵；默认00:00即全天"
+            >
+              <Space align="center" wrap>
+                <Select v-model:value="elvesPlantStartHour" class="w-24!">
+                  <Select.Option
+                    v-for="h in residentOrderHourOptions"
+                    :key="`elves-start-h-${h}`"
+                    :value="h"
+                  >
+                    {{ String(h).padStart(2, '0') }}时
+                  </Select.Option>
+                </Select>
+                <Select v-model:value="elvesPlantStartMinute" class="w-24!">
+                  <Select.Option
+                    v-for="m in residentOrderMinuteOptions"
+                    :key="`elves-start-m-${m}`"
+                    :value="m"
+                  >
+                    {{ String(m).padStart(2, '0') }}分
+                  </Select.Option>
+                </Select>
+              </Space>
+            </CustomFormItem>
+            <CustomFormItem
+              v-if="config.plant.elves.enabled"
               label="延迟收获"
               name="plant.elves.delayedHarvestEnabled"
-              tooltip="浇水/加速后等待指定分钟数再收获，让果灵在地里待一会儿供好友偷取"
+              tooltip="浇水/加速后等待指定分钟数再收获，让果灵在地里待一会儿供好友偷取（最低可设1分钟；低于5分钟存在好友摸不到的情况）"
             >
               <Switch v-model:checked="config.plant.elves.delayedHarvestEnabled" />
             </CustomFormItem>
@@ -1330,14 +1357,26 @@
               v-if="config.plant.elves.enabled && config.plant.elves.delayedHarvestEnabled"
               label="延迟时间（分）"
               name="plant.elves.delayedHarvestMinutes"
+              tooltip="最低可设1分钟；低于5分钟存在好友摸不到的情况"
             >
               <CustomInputNumber
                 v-model:value="config.plant.elves.delayedHarvestMinutes"
-                :min="10"
+                :min="1"
                 :max="999"
                 :step="1"
+                @blur="handleElvesDelayedHarvestMinutesBlur"
                 class="w-42! sm:w-48!"
               />
+              <div
+                v-if="Number(config.plant.elves.delayedHarvestMinutes) > 0 && Number(config.plant.elves.delayedHarvestMinutes) < 5"
+                role="status"
+                class="mt-2 text-xs text-amber-700 leading-relaxed"
+              >
+                注意：当前低于5分钟，存在好友摸不到的情况。
+              </div>
+              <div v-else class="mt-1.5 text-xs text-slate-500 leading-relaxed">
+                最低可设1分钟，低于5分钟存在好友摸不到的情况。
+              </div>
             </CustomFormItem>
             <CustomFormItem
               v-if="config.plant.elves.enabled && config.plant.elves.delayedHarvestEnabled"
@@ -2313,6 +2352,45 @@
               <Switch v-model:checked="config.union.fmlRace.enabled" />
             </CustomFormItem>
             <CustomFormItem
+              label="购买任务次数"
+              name="union.fmlRace.autoBuyTaskCount"
+              tooltip="开启自动完成且本期次数用尽并存在合格可接任务时，每次补买1次。不会超过下方本期上限、游戏限购或勾玉保留量。"
+            >
+              <Switch
+                :checked="config.union.fmlRace.autoBuyTaskCount"
+                @change="
+                  (checked) =>
+                    handleDiamondCostSwitchChange('union.fmlRace.autoBuyTaskCount', checked)
+                "
+              />
+            </CustomFormItem>
+            <template v-if="config.union.fmlRace.autoBuyTaskCount">
+              <CustomFormItem
+                label="本期最多购买次数"
+                name="union.fmlRace.buyTaskLimit"
+                tooltip="包含本期在游戏内已购买的次数，填0不购买；不是每天重新购买。"
+              >
+                <CustomInputNumber
+                  v-model:value="config.union.fmlRace.buyTaskLimit"
+                  :min="0"
+                  :max="1000"
+                  :precision="0"
+                />
+              </CustomFormItem>
+              <CustomFormItem
+                label="购买次数保留勾玉"
+                name="union.fmlRace.buyTaskDiamondReserve"
+                tooltip="购买后勾玉余额不得低于此数，填0不额外保留。"
+              >
+                <CustomInputNumber
+                  v-model:value="config.union.fmlRace.buyTaskDiamondReserve"
+                  :min="0"
+                  :max="1000000000"
+                  :precision="0"
+                />
+              </CustomFormItem>
+            </template>
+            <CustomFormItem
               label="自动启用模块"
               name="union.fmlRace.autoEnableModules"
               tooltip="根据任务类型自动启用相关模块，任务完成后自动恢复原始配置"
@@ -2325,6 +2403,13 @@
               tooltip="公会竞赛种植任务期间临时开启加速卡，忽略加速卡上限（任务结束后自动恢复原始配置）"
             >
               <Switch v-model:checked="config.union.fmlRace.useSpeedUpTicketInTask" />
+            </CustomFormItem>
+            <CustomFormItem
+              label="前置加速"
+              name="union.fmlRace.preSpeedUpTicketInTask"
+              tooltip="默认关闭。已接且未完成的指定收获任务期间，按剩余收获需求计算地块数，计入已有竞赛水果的剩余波次、进阶增产和现有空地，只用加速卡逐茬腾出还缺的非竞赛地块并按需补种；背包库存不抵扣，其他旧作物保留。竞赛确认种够后，多余空地释放给其他订单与普通种植方案；期间竞赛优先，忽略其他订单优先级、种植模板和整组等待，暂停新种果灵及普通水果延迟收获；已有果灵及其延迟保留，不铲地腾位。前置加速不受每日上限、成熟时间和保留张数限制，多茬作物可能消耗多张卡。竞赛水果自身加速仍由原开关控制。取消后保存并停止、重新启动账号任务，即恢复原逻辑。"
+            >
+              <Switch v-model:checked="config.union.fmlRace.preSpeedUpTicketInTask" />
             </CustomFormItem>
             <Divider orientation="left" :orientation-margin="0">接取规则</Divider>
             <p class="fml-race-rule-help">
@@ -3462,6 +3547,14 @@ const handleFlowerDelayedHarvestMinutesBlur = () => {
   )
 }
 
+const handleElvesDelayedHarvestMinutesBlur = () => {
+  config.value.plant.elves.delayedHarvestMinutes = clampInteger(
+    config.value.plant.elves.delayedHarvestMinutes,
+    1,
+    999,
+  )
+}
+
 const handleCultivateEnabledChange = (enabled: boolean) => {
   config.value.plant.cultivate.autoHarvestEnabled = enabled
 }
@@ -3491,6 +3584,7 @@ type DiamondCostSwitchPath =
   | 'order.palace.diamondRefresh'
   | 'order.team.oneMore'
   | 'union.build.dmd'
+  | 'union.fmlRace.autoBuyTaskCount'
   | 'union.fmlRace.upgradeTask'
   | 'union.fmlRace.onlyDiamondUpgradeTask'
   | 'union.fmlRace.diamondRefreshTask'
@@ -3804,6 +3898,18 @@ const residentOrderEndMinute = computed({
     config.value.order.resident.endTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
   },
 })
+
+const elvesPlantStartTimePart = (part: 'hour' | 'minute') =>
+  computed({
+    get: () => parseResidentOrderTime(config.value.plant.elves.plantStartTime)[part],
+    set: (value: number) => {
+      const time = parseResidentOrderTime(config.value.plant.elves.plantStartTime)
+      time[part] = value
+      config.value.plant.elves.plantStartTime = `${String(time.hour).padStart(2, '0')}:${String(time.minute).padStart(2, '0')}`
+    },
+  })
+const elvesPlantStartHour = elvesPlantStartTimePart('hour')
+const elvesPlantStartMinute = elvesPlantStartTimePart('minute')
 
 
 const parseForceCollectTime = (time?: string) => {

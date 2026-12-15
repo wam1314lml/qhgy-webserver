@@ -512,10 +512,23 @@ export function normalizeGameConfigSelects(config: GameConfig, platform?: unknow
 
   config.plant.elves.selectedElvesIds = normalizeSelectedElvesIds(config.plant.elves.selectedElvesIds)
   config.plant.elves.clearBeforePlant = config.plant.elves.clearBeforePlant !== false
+  const rawElvesStartTime: unknown = config.plant.elves.plantStartTime
+  const elvesStartMatch = typeof rawElvesStartTime === 'string'
+    ? /^(\d{1,2}):(\d{2})$/.exec(rawElvesStartTime.trim())
+    : null
+  if (elvesStartMatch && Number(elvesStartMatch[1]) < 24 && Number(elvesStartMatch[2]) < 60) {
+    config.plant.elves.plantStartTime = `${String(Number(elvesStartMatch[1])).padStart(2, '0')}:${String(Number(elvesStartMatch[2])).padStart(2, '0')}`
+  } else {
+    config.plant.elves.plantStartTime = '00:00'
+  }
   config.plant.elves.delayedHarvestStopAt500FriendCoin = config.plant.elves.delayedHarvestStopAt500FriendCoin === true
-  const delayedHarvestMinutes = Number(config.plant.elves.delayedHarvestMinutes)
+  const rawElvesDelayedInput: unknown = config.plant.elves.delayedHarvestMinutes
+  const delayedHarvestMinutes = typeof rawElvesDelayedInput === 'number'
+    || (typeof rawElvesDelayedInput === 'string' && rawElvesDelayedInput.trim() !== '')
+    ? Number(rawElvesDelayedInput)
+    : NaN
   config.plant.elves.delayedHarvestMinutes = Number.isFinite(delayedHarvestMinutes)
-    ? Math.min(999, Math.max(10, Math.floor(delayedHarvestMinutes)))
+    ? Math.min(999, Math.max(1, Math.floor(delayedHarvestMinutes)))
     : 10
   config.plant.elves.helpFrdMode = 'limit3'
 
@@ -675,6 +688,20 @@ export function normalizeGameConfigSelects(config: GameConfig, platform?: unknow
     delete (fmlRace as unknown as Record<string, unknown>)[key]
   }
   fmlRace.acceptRules = normalizeFmlRaceAcceptRules(fmlRace.acceptRules)
+  fmlRace.autoBuyTaskCount = fmlRace.autoBuyTaskCount === true
+  const rawBuyTaskLimit: unknown = fmlRace.buyTaskLimit
+  const parsedBuyTaskLimit = typeof rawBuyTaskLimit === 'number'
+    || (typeof rawBuyTaskLimit === 'string' && rawBuyTaskLimit.trim() !== '')
+    ? Number(rawBuyTaskLimit) : NaN
+  fmlRace.buyTaskLimit = Number.isFinite(parsedBuyTaskLimit)
+    ? Math.min(1000, Math.max(0, Math.floor(parsedBuyTaskLimit))) : 0
+  const rawBuyTaskReserve: unknown = fmlRace.buyTaskDiamondReserve
+  const parsedBuyTaskReserve = typeof rawBuyTaskReserve === 'number'
+    || (typeof rawBuyTaskReserve === 'string' && rawBuyTaskReserve.trim() !== '')
+    ? Number(rawBuyTaskReserve) : NaN
+  fmlRace.buyTaskDiamondReserve = Number.isFinite(parsedBuyTaskReserve)
+    ? Math.min(1000000000, Math.max(0, Math.floor(parsedBuyTaskReserve))) : 0
+  fmlRace.preSpeedUpTicketInTask = fmlRace.preSpeedUpTicketInTask === true
   fmlRace.completeTakenTask = fmlRace.completeTakenTask === true
   fmlRace.avoidProgressTask = !!fmlRace.avoidProgressTask
   fmlRace.keepProgressTask = fmlRace.keepProgressTask === true

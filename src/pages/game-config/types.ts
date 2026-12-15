@@ -165,6 +165,7 @@ export interface GameConfig {
     elves: {
       enabled: boolean
       selectedElvesIds: Array<number | string>
+      plantStartTime: string
       delayedHarvestEnabled: boolean
       delayedHarvestMinutes: number
       delayedHarvestStopAt500FriendCoin: boolean
@@ -293,8 +294,12 @@ export interface GameConfig {
     }
     fmlRace: {
       enabled: boolean
+      autoBuyTaskCount: boolean
+      buyTaskLimit: number
+      buyTaskDiamondReserve: number
       autoEnableModules: boolean
       useSpeedUpTicketInTask: boolean
+      preSpeedUpTicketInTask: boolean
       acceptRules: FmlRaceAcceptRules
       completeTakenTask: boolean
       avoidProgressTask: boolean
