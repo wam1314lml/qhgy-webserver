@@ -60,7 +60,6 @@
                     v-if="account.id === expiredTooltipAccountId"
                     :open="expiredTooltipOpen"
                     placement="bottomRight"
-                    :title="expiredTooltipText"
                     :overlayStyle="expiredTooltipOuterStyle"
                     :overlayInnerStyle="expiredTooltipInnerStyle"
                     :getPopupContainer="getTooltipContainer"
@@ -68,6 +67,12 @@
                     destroy-tooltip-on-hide
                     :auto-adjust-overflow="false"
                   >
+                    <template #title>
+                      {{ expiredTooltipText }}
+                      <button type="button" class="dismiss-expired-tooltip" @click.stop="dismissExpiredTooltip">
+                        不再提醒
+                      </button>
+                    </template>
                     <a-button
                       class="menu-button"
                       shape="circle"
@@ -774,6 +779,7 @@
 </template>
 
 <script setup lang="ts">
+import { useLocalStorage } from '@vueuse/core'
 import AccountCardOrderModal, { type AccountCardOrderItem } from './AccountCardOrderModal.vue'
 import { useAccountCardOrder } from '../utils/useAccountCardOrder'
 import AccountCardPositionButton from './AccountCardPositionButton.vue'
@@ -1900,6 +1906,10 @@ const isFirstAccountTour = ref(false)
 const isFloatMenuExpanded = computed(
   () => floatButtonOpen.value || (tourOpen.value && !isFirstAccountTour.value),
 )
+const expiredTooltipDismissed = useLocalStorage('qhgy:expiredTooltipDismissed', false, {
+  writeDefaults: false,
+  flush: 'sync',
+})
 const expiredTooltipAccountId = ref<number | null>(null)
 const expiredTooltipOpen = ref(false)
 const expiredTooltipText = '如需试用、使用辅助，请点击三个点，开通试用/增加配额'
@@ -1989,6 +1999,7 @@ const firstAccountTourSteps = ref<TourProps['steps']>([
 ])
 
 const getExpiredAccountForTooltip = (list: GameAccount[]): GameAccount | null => {
+  if (expiredTooltipDismissed.value) return null
   return list.find((account) => isAccountExpired(account)) || null
 }
 
@@ -2012,6 +2023,14 @@ const stopExpiredTooltipLoop = () => {
   expiredTooltipAccountId.value = null
   expiredTooltipPhase = 'hide'
 }
+
+const dismissExpiredTooltip = () => {
+  expiredTooltipDismissed.value = true
+}
+
+watch(expiredTooltipDismissed, (dismissed) => {
+  if (dismissed) stopExpiredTooltipLoop()
+}, { flush: 'sync' })
 
 const stopGroupChatTooltipLoop = () => {
   clearGroupChatTooltipTimer()
@@ -2057,6 +2076,7 @@ const runExpiredTooltipLoop = async () => {
 
   expiredTooltipAccountId.value = targetAccount.id
   await nextTick()
+  if (isDisposed || expiredTooltipDismissed.value) return
 
   const targetButton = document.querySelector(
     `.menu-button[data-account-id="${targetAccount.id}"]`,
@@ -3534,6 +3554,15 @@ const saveCardPosition = (payload: { order: number[]; resetToDefault: boolean })
 
 <style scoped lang="scss">
 @import './ScriptConfig.css';
+.dismiss-expired-tooltip {
+  display: block;
+  margin-left: auto;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: #69c0ff;
+  cursor: pointer;
+}
 .account-state-pending {
   margin-left: 6px;
   font-size: 12px;

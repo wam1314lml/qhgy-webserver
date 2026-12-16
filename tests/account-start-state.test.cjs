@@ -52,6 +52,10 @@ function harness(initial = {}) {
     const exports = {}
     const requireMock = id => {
       if (id === 'vue') return vue
+      if (id === '@vueuse/core') {
+        const { useStorage } = require('@vueuse/core')
+        return { useLocalStorage: (key, value, options) => useStorage(key, value, initial.localStorage || storage, options) }
+      }
       if (id === 'vue-router') return { useRouter: () => ({ push() {}, replace() {} }) }
       if (id === 'ant-design-vue') return { message: msg, Modal: { confirm() {} }, Tour: stub }
       if (id === '@ant-design/icons-vue') return new Proxy({}, { get: (_, key) => key === '__esModule' ? true : stub })
@@ -355,4 +359,32 @@ test('starting a list reload invalidates in-flight polling and removed accounts 
   assert.equal(h.state.accounts.length, 0)
   const requests = h.requests.length; h.tickIntervals(); await h.settle()
   assert.equal(h.requests.length, requests)
+})
+
+test('不再提醒立即关闭配额气泡，重新进入页面时保留选择', async t => {
+  const values = new Map()
+  const localStorage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: key => values.delete(key),
+  }
+  const expired = { ...account(), expire_time: null }
+  const first = harness({ localStorage })
+  try {
+    await first.settle()
+    assert.equal(first.state.getExpiredAccountForTooltip([expired]), expired)
+    first.state.expiredTooltipAccountId = expired.id
+    first.state.expiredTooltipOpen = true
+    first.state.dismissExpiredTooltip()
+    assert.equal(first.state.expiredTooltipOpen, false)
+    assert.equal(first.state.expiredTooltipAccountId, null)
+    assert.equal(localStorage.getItem('qhgy:expiredTooltipDismissed'), 'true')
+  } finally {
+    first.app.unmount()
+  }
+  const reopened = harness({ localStorage })
+  t.after(() => reopened.app.unmount())
+  await reopened.settle()
+  assert.equal(reopened.state.getExpiredAccountForTooltip([expired]), null)
+  assert.equal(reopened.state.expiredTooltipOpen, false)
 })
