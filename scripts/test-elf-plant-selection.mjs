@@ -81,8 +81,8 @@ async function test(name, fn) {
   console.log(`PASS ${name}`)
 }
 
-await test('种植目录包含当前图鉴的 48 个有效主副果组合，逐项对应脚本导出', () => {
-  assert.equal(expected.length, 48)
+await test('种植目录包含当前图鉴的 60 个有效主副果组合，逐项对应脚本导出', () => {
+  assert.equal(expected.length, 60)
   assert.equal(m.elfPlantOptions.length, expected.length)
   assert.equal(new Set(m.elfPlantOptions.map(option => option.value)).size, expected.length)
   assert.deepEqual(m.elfPlantOptions.map(option => option.value).sort(), expected.map(({ row }) => String(row.id)).sort())

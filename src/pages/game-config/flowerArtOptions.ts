@@ -49,6 +49,7 @@ export const flowerArtOptions: Array<{ value: string; label: string }> = [
   { value: "5415", label: "夏日狂欢" },
   { value: "5416", label: "天仪观星" },
   { value: "5419", label: "青丘画轴" },
+  { value: "5420", label: "星旅茶台" },
   { value: "5422", label: "仙姝揽月" },
   { value: "5423", label: "青蛇灵踪" },
   { value: "5424", label: "华清醉晚" },

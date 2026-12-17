@@ -61,7 +61,7 @@ export const ELVES: Record<string, string> = {
   "210411": "【星棱观曜】山竹小屋果灵（ID：210411）",
   "210412": "【星棱观曜】杨桃飞机果灵（ID：210412）",
   "210501": "【茶茶星旅记】小白杏果灵（ID：210501）",
-  "210502": "【金牛・丰穰星绘】粉掌果灵（ID：210502）",
+  "210502": "【茶茶星旅记】龙眼果灵（ID：210502）",
   "210503": "【茶茶星旅记】玄雾金鱼草果灵（ID：210503）",
   "210504": "【茶茶星旅记】琥珀枸杞果灵（ID：210504）",
   "210505": "【茶茶星旅记】星红宝石柚果灵（ID：210505）",
@@ -462,73 +462,73 @@ export const ELF_IDENTITIES: Record<string, { title: string; titleSource: string
   },
   "210501": {
     "title": "茶茶星旅记",
-    "titleSource": "description",
+    "titleSource": "book",
     "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "小白杏"
   },
   "210502": {
-    "title": "金牛・丰穰星绘",
-    "titleSource": "description",
-    "mainFruitName": "金牛・丰穰星绘",
-    "secondaryFruitName": "粉掌"
+    "title": "茶茶星旅记",
+    "titleSource": "book",
+    "mainFruitName": "茶茶星旅记",
+    "secondaryFruitName": "龙眼"
   },
   "210503": {
     "title": "茶茶星旅记",
-    "titleSource": "description",
+    "titleSource": "book",
     "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "玄雾金鱼草"
   },
   "210504": {
     "title": "茶茶星旅记",
-    "titleSource": "description",
+    "titleSource": "book",
     "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "琥珀枸杞"
   },
   "210505": {
     "title": "茶茶星旅记",
-    "titleSource": "description",
+    "titleSource": "book",
     "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "星红宝石柚"
   },
   "210506": {
     "title": "茶茶星旅记",
-    "titleSource": "description",
+    "titleSource": "book",
     "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "粉月星眠"
   },
   "210507": {
     "title": "茶茶星旅记",
-    "titleSource": "description",
+    "titleSource": "book",
     "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "蜜金甜椒"
   },
   "210508": {
     "title": "茶茶星旅记",
-    "titleSource": "description",
+    "titleSource": "book",
     "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "果绿蒲苇"
   },
   "210509": {
     "title": "茶茶星旅记",
-    "titleSource": "description",
+    "titleSource": "book",
     "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "黄菇娘"
   },
   "210510": {
     "title": "茶茶星旅记",
-    "titleSource": "description",
+    "titleSource": "book",
     "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "紫色蓝靛果"
   },
   "210511": {
     "title": "茶茶星旅记",
-    "titleSource": "description",
+    "titleSource": "book",
     "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "草莓木马"
   },
   "210512": {
     "title": "茶茶星旅记",
-    "titleSource": "description",
+    "titleSource": "book",
     "mainFruitName": "茶茶星旅记",
     "secondaryFruitName": "芭乐旋转杯"
   },

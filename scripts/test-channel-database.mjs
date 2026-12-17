@@ -25,11 +25,16 @@ let checks = 0
 async function test(name, fn) { await fn(); checks++; console.log(`PASS ${name}`) }
 
 await test('只有数字1和字符串1使用支付宝，其他渠道默认微信且交替读取不会串库', () => {
+  const sourceByChannel = Object.fromEntries(['wx', 'zfb'].map(ch => [ch,
+    JSON.parse(fs.readFileSync(path.resolve(root, '../../qhgy-assistant-master/export', ch === 'zfb' ? 'qhgy-database-zfb' : 'qhgy-database', 'fruits.json'), 'utf8'))
+  ]))
   for (const platform of [1, '1', 3, '3', 0, '0', 2, null, undefined, false, true, '', '01', 'zfb', 1]) {
     const zfb = platform === 1 || platform === '1'
-    assert.equal(m.getGameCatalog(platform).flowerOptions.find(row => row.value === '52046').label, zfb ? '蛋白石莓' : '柔粉紫荆花')
-    assert.equal(m.getFlowerPickerOptions([], platform).find(row => row.value === '52046').label, zfb ? '蛋白石莓' : '柔粉紫荆花')
+    const expectedName52046 = sourceByChannel[zfb ? 'zfb' : 'wx'].find(row => row.id === 52046).name
+    assert.equal(m.getGameCatalog(platform).flowerOptions.find(row => row.value === '52046').label, expectedName52046)
+    assert.equal(m.getFlowerPickerOptions([], platform).find(row => row.value === '52046').label, expectedName52046)
     assert.equal(m.getGameCatalog(platform).elfPlantOptions.find(row => row.bookId === 200304).secondaryFruitId, zfb ? 51017 : 51039)
+    assert.ok(m.getGameCatalog(platform).elfPlantOptions.find(row => row.bookId === 200304).label.includes(zfb ? '暖橙小菊' : '绿叶奎尔特夫人'))
   }
 })
 
