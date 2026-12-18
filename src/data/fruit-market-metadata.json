@@ -1,7 +1,7 @@
 {
   "source": "qhgy-database.json & qhgy-database-zfb.json (flower_foster + item + fruit-artwork.json)",
-  "count": 330,
-  "zfbOverrideCount": 14,
+  "count": 341,
+  "zfbOverrideCount": 0,
   "fruits": {
     "50001": {
       "name": "蛇果",
@@ -91,8 +91,7 @@
         72,
         115
       ],
-      "icon": "50006.64dafdc35f88.png",
-      "zfbName": "南果梨"
+      "icon": "50006.64dafdc35f88.png"
     },
     "50007": {
       "name": "桂花",
@@ -122,8 +121,7 @@
         72,
         115
       ],
-      "icon": "50008.7e1b2f881aec.png",
-      "zfbName": "红啤梨"
+      "icon": "50008.7e1b2f881aec.png"
     },
     "50009": {
       "name": "芭劳奈",
@@ -1218,8 +1216,7 @@
         169,
         265
       ],
-      "icon": "51021.194401d208b6.png",
-      "zfbName": "博洋72号"
+      "icon": "51021.194401d208b6.png"
     },
     "51022": {
       "name": "黄叶芋",
@@ -1264,8 +1261,7 @@
         201,
         315
       ],
-      "icon": "51024.61d94273b0f2.png",
-      "zfbName": "博洋9号"
+      "icon": "51024.61d94273b0f2.png"
     },
     "51025": {
       "name": "粉掌",
@@ -1280,8 +1276,7 @@
         201,
         315
       ],
-      "icon": "51025.c1abf721f3df.png",
-      "zfbName": "博洋6号"
+      "icon": "51025.c1abf721f3df.png"
     },
     "51026": {
       "name": "油菜花",
@@ -1446,8 +1441,7 @@
         214,
         335
       ],
-      "icon": "51039.1fcbc5fc404f.png",
-      "zfbName": "软枣猕猴桃"
+      "icon": "51039.1fcbc5fc404f.png"
     },
     "51040": {
       "name": "奎尔特夫人",
@@ -1462,8 +1456,7 @@
         214,
         335
       ],
-      "icon": "51040.5387e33f24b2.png",
-      "zfbName": "红心猕猴桃"
+      "icon": "51040.5387e33f24b2.png"
     },
     "51041": {
       "name": "粉叶奎尔特夫人",
@@ -1478,8 +1471,7 @@
         214,
         335
       ],
-      "icon": "51041.221e56bf9fc0.png",
-      "zfbName": "黄心猕猴桃"
+      "icon": "51041.221e56bf9fc0.png"
     },
     "51042": {
       "name": "金枕",
@@ -1991,6 +1983,21 @@
       ],
       "icon": "51110.fcad9cee9a9e.png"
     },
+    "51117": {
+      "name": "蝶梦果",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "山海·芳蝶叙",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51117.9c501de57422.png"
+    },
     "51118": {
       "name": "阳光青提",
       "quality": 2,
@@ -2005,6 +2012,21 @@
         335
       ],
       "icon": "51118.f2f7427d7432.png"
+    },
+    "51132": {
+      "name": "机会盒子",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "缤纷冒险",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51132.07a13f1e1da4.png"
     },
     "51133": {
       "name": "翠霞星果",
@@ -2709,8 +2731,7 @@
         333,
         509
       ],
-      "icon": "52045.552109822247.png",
-      "zfbName": "蓝宝石莓"
+      "icon": "52045.552109822247.png"
     },
     "52046": {
       "name": "柔粉紫荆花",
@@ -2725,8 +2746,7 @@
         333,
         509
       ],
-      "icon": "52046.18d4e61979e5.png",
-      "zfbName": "蛋白石莓"
+      "icon": "52046.18d4e61979e5.png"
     },
     "52047": {
       "name": "冰雪紫荆花",
@@ -2741,8 +2761,7 @@
         333,
         509
       ],
-      "icon": "52047.f5801eb2e070.png",
-      "zfbName": "珍珠石莓"
+      "icon": "52047.f5801eb2e070.png"
     },
     "52048": {
       "name": "玫瑰血橙",
@@ -3102,8 +3121,7 @@
         370,
         566
       ],
-      "icon": "52071.76ae485ecafb.png",
-      "zfbName": "橘贝贝"
+      "icon": "52071.76ae485ecafb.png"
     },
     "52072": {
       "name": "水果萝卜",
@@ -3343,8 +3361,7 @@
         370,
         566
       ],
-      "icon": "52087.619097b4dadb.png",
-      "zfbName": "贝贝南瓜"
+      "icon": "52087.619097b4dadb.png"
     },
     "52088": {
       "name": "桃绒倒挂金钟",
@@ -3359,8 +3376,7 @@
         370,
         566
       ],
-      "icon": "52088.0fd228ec75ff.png",
-      "zfbName": "奶油贝贝"
+      "icon": "52088.0fd228ec75ff.png"
     },
     "52089": {
       "name": "闪闪绒球",
@@ -3721,6 +3737,36 @@
         566
       ],
       "icon": "52123.6fb0a3930b07.png"
+    },
+    "52127": {
+      "name": "露果仙筵",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "茶茶星旅记",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52127.cd66e58e6dce.png"
+    },
+    "52128": {
+      "name": "虹心蜜饮",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "茶茶星旅记",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52128.6a060d335a7b.png"
     },
     "52136": {
       "name": "红绡玉露",
@@ -4487,6 +4533,21 @@
       ],
       "icon": "53075.2333a6ae6684.png"
     },
+    "53090": {
+      "name": "蝶卷寻芳",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "山海·芳蝶叙",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53090.94eafd595b24.png"
+    },
     "53091": {
       "name": "莓飞色舞",
       "quality": 4,
@@ -4546,6 +4607,36 @@
         1088
       ],
       "icon": "53094.0f05aa547f58.png"
+    },
+    "53100": {
+      "name": "幸运浣浣",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "缤纷冒险",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53100.29a8a419f972.png"
+    },
+    "53101": {
+      "name": "幻术奇游",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "缤纷冒险",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53101.69dbdd8a2808.png"
     },
     "53105": {
       "name": "花溪鹿眠",
@@ -4651,6 +4742,21 @@
         1088
       ],
       "icon": "53123.b9f48c66f4b3.png"
+    },
+    "53990": {
+      "name": "寻梦风标",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "果灵商店",
+      "marketPrice": [
+        806,
+        974,
+        1142
+      ],
+      "icon": "53990.a1267252702e.png"
     },
     "53997": {
       "name": "蜜舟穿行",
@@ -4832,6 +4938,21 @@
       ],
       "icon": "54015.c23b0ccc4cab.png"
     },
+    "54018": {
+      "name": "茶茶星旅记",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "茶茶星旅记",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54018.d9db6af36ae9.png"
+    },
     "54020": {
       "name": "山海·灵狐引",
       "quality": 5,
@@ -4922,6 +5043,21 @@
       ],
       "icon": "54029.8f9869fc2377.png"
     },
+    "54036": {
+      "name": "山海·芳蝶叙",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "山海·芳蝶叙",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54036.fede7559c664.png"
+    },
     "54037": {
       "name": "在逃公主",
       "quality": 5,
@@ -4936,6 +5072,21 @@
         1987
       ],
       "icon": "54037.8d8748b35527.png"
+    },
+    "54039": {
+      "name": "金翼巡旅",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "缤纷冒险",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54039.2f139b1b4232.png"
     },
     "54041": {
       "name": "仲夏幻梦",
