@@ -763,6 +763,35 @@ export function normalizeGameConfigSelects(config: GameConfig, platform?: unknow
     enabledCuttingFruit: actCardCollect?.enabledCuttingFruit === true,
     enabledFruitCake: actCardCollect?.enabledFruitCake === true,
   }
+  const actMonopoly = asRecord(config.activity.actMonopoly)
+  const rawMonopolyRainbow = actMonopoly?.rainbowTargetTypes === undefined ? [6, 9, 7, 5, 4, 8, 3] : actMonopoly.rainbowTargetTypes
+  const rawSilverReserve = actMonopoly?.silverBoxJadeReserve
+  const silverReserve = (typeof rawSilverReserve === 'number' || typeof rawSilverReserve === 'string' && rawSilverReserve.trim())
+    ? Number(rawSilverReserve) : NaN
+  const rawMonopolyClearMin = actMonopoly?.shopClearBeforeEndMinutes
+  const monopolyClearMin = (typeof rawMonopolyClearMin === 'number' || typeof rawMonopolyClearMin === 'string' && rawMonopolyClearMin.trim())
+    ? Number(rawMonopolyClearMin) : NaN
+  config.activity.actMonopoly = {
+    signEnabled: actMonopoly?.signEnabled === true,
+    taskRewardEnabled: actMonopoly?.taskRewardEnabled === true,
+    friendHelpEnabled: actMonopoly?.friendHelpEnabled === true,
+    diceEnabled: actMonopoly?.diceEnabled === true,
+    rainbowDiceEnabled: actMonopoly?.rainbowDiceEnabled === true,
+    rainbowTargetTypes: Array.isArray(rawMonopolyRainbow) ? [...new Set(rawMonopolyRainbow
+      .filter((value: unknown) => typeof value === 'number' || typeof value === 'string' && value.trim())
+      .map(Number).filter((type: number) => [1, 2, 3, 4, 5, 6, 7, 8, 9].includes(type)))] : [],
+    donateEnabled: actMonopoly?.donateEnabled === true,
+    roundRewardEnabled: actMonopoly?.roundRewardEnabled === true,
+    fundRewardEnabled: actMonopoly?.fundRewardEnabled === true,
+    openGoldBoxEnabled: actMonopoly?.openGoldBoxEnabled === true,
+    openSilverBoxEnabled: actMonopoly?.openSilverBoxEnabled === true,
+    silverBoxJadeReserve: Number.isFinite(silverReserve) ? Math.min(9999999, Math.max(0, Math.floor(silverReserve))) : 0,
+    shopEnabled: actMonopoly?.shopEnabled === true,
+    shopItemIds: Array.isArray(actMonopoly?.shopItemIds) ? [...new Set(actMonopoly.shopItemIds
+      .filter((value: unknown) => typeof value === 'number' || typeof value === 'string' && value.trim())
+      .map(Number).filter((id: number) => [5438, 1, 1101, 5, 1010, 1017, 1004, 2].includes(id)))] : [],
+    shopClearBeforeEndMinutes: Number.isFinite(monopolyClearMin) ? Math.min(1440, Math.max(0, Math.floor(monopolyClearMin))) : 30,
+  }
   const centenary = asRecord(config.activity.centenary)
   config.activity.centenary = {
     signEnabled: centenary?.signEnabled === true,

@@ -458,6 +458,23 @@ export interface GameConfig {
       enabledFruitCake: boolean
       enabledSmoke: boolean
     }
+    actMonopoly: {
+      signEnabled: boolean
+      taskRewardEnabled: boolean
+      friendHelpEnabled: boolean
+      diceEnabled: boolean
+      rainbowDiceEnabled: boolean
+      rainbowTargetTypes: number[]
+      donateEnabled: boolean
+      roundRewardEnabled: boolean
+      fundRewardEnabled: boolean
+      openGoldBoxEnabled: boolean
+      openSilverBoxEnabled: boolean
+      silverBoxJadeReserve: number
+      shopEnabled: boolean
+      shopItemIds: number[]
+      shopClearBeforeEndMinutes: number
+    }
     centenary: {
       signEnabled: boolean
       taskRewardEnabled: boolean

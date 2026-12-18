@@ -2816,6 +2816,97 @@
               tooltip="默认关闭。使用收获水果获得的已有果酱逐次制作蛋糕，补领普通进度回馈及已解锁的豪华奖励；消耗和次数上限以当期活动为准，不购买豪华特权。">
               <Switch v-model:checked="config.activity.actCardCollect.enabledFruitCake" />
             </CustomFormItem>
+            <Divider orientation="left">缤纷冒险</Divider>
+            <CustomFormItem label="冒险七日福利签到" name="activity.actMonopoly.signEnabled"
+              tooltip="默认关闭。按累计登录天数顺序领取缤纷冒险七日福利，可补领已解锁的免费奖励。">
+              <Switch v-model:checked="config.activity.actMonopoly.signEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="冒险每日任务领奖" name="activity.actMonopoly.taskRewardEnabled"
+              tooltip="默认关闭。领取已达标的每日任务与今日全部任务完成奖励；视频广告任务仅在免广告权益有效或广告会话已完成时领取。">
+              <Switch v-model:checked="config.activity.actMonopoly.taskRewardEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="好友互助赠礼与收礼" name="activity.actMonopoly.friendHelpEnabled"
+              tooltip="默认关闭。自动一键领取好友赠送礼物（每日上限4次）、领取每日收礼成就奖励，并向好友赠送礼物（优先回赠给我送礼的好友，每日上限4次）。">
+              <Switch v-model:checked="config.activity.actMonopoly.friendHelpEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="自动摇幸运骰子" name="activity.actMonopoly.diceEnabled"
+              tooltip="默认关闭。优先使用免费骰子事件（活力满满），再使用已有幸运骰子；遇到问答格自动查题库答对，遇到祝福格优先选有祝福吊坠的好友（无则随机选好友）；其余普通、转盘、宝箱、吊坠、事件与委托格均由服务端自动结算。">
+              <Switch v-model:checked="config.activity.actMonopoly.diceEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="自动使用彩虹骰子" name="activity.actMonopoly.rainbowDiceEnabled"
+              tooltip="默认关闭。当前方1～6步存在下方选择的优先落点格子时，使用彩虹骰子精准跳转（若触发开箱妙招且包含宝箱格，优先踩宝箱）；无目标落点时保留彩虹骰子，交由幸运骰子前进或等待。">
+              <Switch v-model:checked="config.activity.actMonopoly.rainbowDiceEnabled" />
+            </CustomFormItem>
+            <CustomFormItem v-if="config.activity.actMonopoly.rainbowDiceEnabled"
+              label="彩虹骰子优先落点" name="activity.actMonopoly.rainbowTargetTypes"
+              tooltip="按选择顺序优先踩中前方1～6步内的目标格子，同优先级取更远步数；留空则不自动使用彩虹骰子。">
+              <Select v-model:value="config.activity.actMonopoly.rainbowTargetTypes" mode="multiple"
+                placeholder="按优先顺序选择目标格子" style="width: 100%; max-width: 440px" option-filter-prop="label"
+                :options="[
+                  { value: 6, label: '宝箱格（银/金宝箱）' },
+                  { value: 9, label: '祝福格（好友祝福）' },
+                  { value: 7, label: '委托格（水果委托）' },
+                  { value: 5, label: '转盘格（转盘抽奖）' },
+                  { value: 4, label: '事件格（翻倍/免钥匙/免费骰）' },
+                  { value: 8, label: '问答格（答题领奖）' },
+                  { value: 3, label: '吊坠格（祝福吊坠）' },
+                  { value: 1, label: '起点格（完成圈数）' },
+                  { value: 2, label: '普通格（金果核与勋章）' },
+                ]" />
+            </CustomFormItem>
+            <CustomFormItem label="水果委托自动提交" name="activity.actMonopoly.donateEnabled"
+              tooltip="默认关闭。有待办水果委托时自动触发并按要求品质挑选背包库存最多的水果提交；不消耗广告刷新，水果不足时等待下次检查。">
+              <Switch v-model:checked="config.activity.actMonopoly.donateEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="完成圈数奖励领取" name="activity.actMonopoly.roundRewardEnabled"
+              tooltip="默认关闭。自动领取已达标的完成圈数奖励，活动期与展示期均可领取。">
+              <Switch v-model:checked="config.activity.actMonopoly.roundRewardEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="冒险基金奖励领取" name="activity.actMonopoly.fundRewardEnabled"
+              tooltip="默认关闭。按紫葡信物进度领取免费基金及已解锁的中/高级基金奖励；不会自动购买或充值基金。活动期与展示期均可领取。">
+              <Switch v-model:checked="config.activity.actMonopoly.fundRewardEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="自动开金宝箱" name="activity.actMonopoly.openGoldBoxEnabled"
+              tooltip="默认关闭。有金宝箱且拥有活动金钥匙时自动开启，不消耗勾玉。">
+              <Switch v-model:checked="config.activity.actMonopoly.openGoldBoxEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="勾玉开银宝箱" name="activity.actMonopoly.openSilverBoxEnabled"
+              tooltip="默认关闭。有银宝箱时消耗勾玉自动开启（本期每个50勾玉，以游戏为准）；每次开启后勾玉余额须不少于下方保留勾玉。">
+              <Switch :checked="config.activity.actMonopoly.openSilverBoxEnabled"
+                @change="(checked) => handleDiamondCostSwitchChange('activity.actMonopoly.openSilverBoxEnabled', checked === true)" />
+            </CustomFormItem>
+            <CustomFormItem v-if="config.activity.actMonopoly.openSilverBoxEnabled"
+              label="开银宝箱保留勾玉" name="activity.actMonopoly.silverBoxJadeReserve"
+              tooltip="每次消耗勾玉开银宝箱后至少保留此数量的勾玉，不足则暂停开启；0表示不额外保留。">
+              <CustomInputNumber v-model:value="config.activity.actMonopoly.silverBoxJadeReserve"
+                :min="0" :max="9999999" :precision="0" class="w-42! sm:w-48!" style="max-width: 100%" />
+            </CustomFormItem>
+            <CustomFormItem label="冒险商店兑换" name="activity.actMonopoly.shopEnabled"
+              tooltip="默认关闭。活动期与展示期使用金果核按下方顺序兑换商品；已拥有或达限购自动跳至下一件。">
+              <Switch v-model:checked="config.activity.actMonopoly.shopEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="冒险商店兑换顺序" name="activity.actMonopoly.shopItemIds"
+              tooltip="按选择顺序优先兑换；平时首件不足时存币等待，进入下方临期清仓窗口后顺延兑换后续可买商品。留空不兑换，价格与限购以当期游戏为准。">
+              <Select v-model:value="config.activity.actMonopoly.shopItemIds" mode="multiple"
+                :disabled="!config.activity.actMonopoly.shopEnabled" placeholder="按优先顺序选择商品"
+                style="width: 100%; max-width: 440px" option-filter-prop="label"
+                :options="[
+                  { value: 5438, label: '冒险启航（花瓶） · 10000金果核 · 限购1' },
+                  { value: 1, label: '勾玉×100 · 2000金果核 · 限购5' },
+                  { value: 1101, label: '百果券×20 · 200金果核' },
+                  { value: 5, label: '水滴×20 · 200金果核' },
+                  { value: 1010, label: '加速卡×20 · 200金果核' },
+                  { value: 1017, label: '珍果炼露×20 · 200金果核' },
+                  { value: 1004, label: '随机培育材料×2 · 200金果核' },
+                  { value: 2, label: '金币×1000 · 40金果核' },
+                ]" />
+            </CustomFormItem>
+            <CustomFormItem v-if="config.activity.actMonopoly.shopEnabled"
+              label="商店临期清仓（分钟）" name="activity.actMonopoly.shopClearBeforeEndMinutes"
+              tooltip="在最终展示截止前N分钟内，若高优先级商品仍买不起则顺延兑换后续可买商品避免金果核过期；设为0则始终严格存币不跳过。">
+              <CustomInputNumber v-model:value="config.activity.actMonopoly.shopClearBeforeEndMinutes"
+                :min="0" :max="1440" :precision="0" class="w-42! sm:w-48!" style="max-width: 100%" />
+            </CustomFormItem>
             <Divider orientation="left">梦入仙洲</Divider>
             <CustomFormItem label="仙洲活动任务领奖" name="activity.hdReward.hd104TaskRewardEnabled"
               tooltip="默认关闭。按当前任务进度连续领取已达标的奖励档位；观看视频任务按游戏中已完成的次数领取。">
@@ -3597,6 +3688,7 @@ type DiamondCostSwitchPath =
   | 'activity.hdReward.hd1002GiftEnabled'
   | 'activity.hdReward.hd3013GiftEnabled'
   | 'activity.actCardCollect.enabledJadeGift'
+  | 'activity.actMonopoly.openSilverBoxEnabled'
 
 const applyDiamondCostSwitchValue = (path: DiamondCostSwitchPath, enabled: boolean) => {
   if (path === 'order.palace.diamondRefresh') {

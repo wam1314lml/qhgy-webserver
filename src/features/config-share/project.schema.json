@@ -1558,6 +1558,62 @@
               }
             }
           },
+          "actMonopoly": {
+            "type": "object",
+            "properties": {
+              "signEnabled": {
+                "type": "boolean"
+              },
+              "taskRewardEnabled": {
+                "type": "boolean"
+              },
+              "friendHelpEnabled": {
+                "type": "boolean"
+              },
+              "diceEnabled": {
+                "type": "boolean"
+              },
+              "rainbowDiceEnabled": {
+                "type": "boolean"
+              },
+              "rainbowTargetTypes": {
+                "type": "array",
+                "item": {
+                  "type": "number"
+                }
+              },
+              "donateEnabled": {
+                "type": "boolean"
+              },
+              "roundRewardEnabled": {
+                "type": "boolean"
+              },
+              "fundRewardEnabled": {
+                "type": "boolean"
+              },
+              "openGoldBoxEnabled": {
+                "type": "boolean"
+              },
+              "openSilverBoxEnabled": {
+                "type": "boolean"
+              },
+              "silverBoxJadeReserve": {
+                "type": "number"
+              },
+              "shopEnabled": {
+                "type": "boolean"
+              },
+              "shopItemIds": {
+                "type": "array",
+                "item": {
+                  "type": "number"
+                }
+              },
+              "shopClearBeforeEndMinutes": {
+                "type": "number"
+              }
+            }
+          },
           "centenary": {
             "type": "object",
             "properties": {
