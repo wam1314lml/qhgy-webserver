@@ -244,6 +244,9 @@ export interface GameConfig {
       enabled: boolean
       floralCoinEnabled: boolean
       floralCoinCount: 1 | 2 | 3
+      floralCoinTimedEnabled: boolean
+      floralCoinStartTime: string
+      floralCoinEndTime: string
       rejectEnabled: boolean
       rejectPlantable: boolean
       customerMaxNum: number

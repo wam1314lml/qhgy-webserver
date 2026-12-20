@@ -1,3 +1,7 @@
+## 2026-12-20 顾客订单限时果园币
+
+`order.customer.floralCoinTimedEnabled` 默认 `false`、严格布尔，依赖 `order.customer.floralCoinEnabled`；`floralCoinStartTime` / `floralCoinEndTime` 默认 `'00:00'` / `'09:00'`，走 `normalizeTimeHM` 归一化与分享白名单。关闭「果园币数量」或「限时只做3果园币」仅隐藏子控件、保留原值；旧分享码缺字段保留接收方设置。验证入口 `scripts/check-customer-coin-time-ui.mjs`。
+
 ## 2026-12-05 百日庆典
 
 activity.centenary五项开关默认false，shopItemIds默认空且按选择顺序保留，仅允许33107/32186/31134/5321；关闭商店不清空选择，旧分享码缺字段保留接收方设置。免费签到只领当天，补签需勾玉不自动处理；放飞按10/5/1，不沿用其他活动50次/520上限。价格提示来自本次当期，实际成本及限购由脚本读取各账号配置；任务广告分支继续走真实广告完成/免广告权益门禁。两渠道选项各从对应脚本导出生成，果灵名称title/真实ID保持。

@@ -762,6 +762,15 @@
               "floralCoinCount": {
                 "type": "number"
               },
+              "floralCoinTimedEnabled": {
+                "type": "boolean"
+              },
+              "floralCoinStartTime": {
+                "type": "string"
+              },
+              "floralCoinEndTime": {
+                "type": "string"
+              },
               "rejectEnabled": {
                 "type": "boolean"
               },

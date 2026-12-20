@@ -1,3 +1,10 @@
+## 2026-12-20 顾客订单新增限时只做3果园币与限时时段（Git 交付，未部署）
+
+- 参照花园在「订单 → 顾客订单」同步新增限时果园币设置（Web 后端通用存储无需改动）：
+  - `src/pages/GameConfigPage.vue`：在「果园币」下方新增「限时只做3果园币」（`order.customer.floralCoinTimedEnabled`，依赖 `enabled && floralCoinEnabled`）及「限时时段」（`order.customer.floralCoinStartTime` / `floralCoinEndTime`，开始/结束时分下拉，北京时间，支持跨午夜，隐藏保留玩家设置）。
+  - `src/pages/game-config/types.ts`、`defaultConfig.ts`、`normalizeConfigSelects.ts` 与 `src/features/config-share/project.schema.json`：补齐字段类型、默认值（`false` / `'00:00'` / `'09:00'`）、严格布尔与 `normalizeTimeHM` 归一化及分享白名单。
+- 验证：在基于最新 `origin/main` 的独立交付工作区验证 `scripts/check-customer-coin-time-ui.mjs`、`scripts/test-customer-reject-plantable.mjs`、`sync-config-share.mjs --check --server-root`、`npm run test:config-share`（20/20）及 `npx vue-tsc --noEmit` 全通过；原工作区保持不变，未操作真实账号或部署。
+
 ## 2026-12-18 果市水果元数据补齐至 341 种（Git 交付，未部署）
 
 - 排查果市搜索 `53990`（寻梦风标）显示「水果 #53990 / 品质待补充 / 竞赛分待补充」：原 `src/data/fruit-market-metadata.json` 仍停留在 12-15 前的 330 种水果（支付宝异名 14 种），遗漏 12-15 与 12-17 新增的 11 种水果。

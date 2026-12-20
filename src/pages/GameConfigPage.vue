@@ -1973,6 +1973,56 @@
               </Radio.Group>
             </CustomFormItem>
             <CustomFormItem
+              label="限时只做3果园币"
+              name="order.customer.floralCoinTimedEnabled"
+              tooltip="开启后，自定义时段内只做奖励至少3果园币的顾客订单，其他订单自动拒绝；时段外恢复上方设置的最低果园币数量"
+              v-if="config.order.customer.enabled && config.order.customer.floralCoinEnabled"
+            >
+              <Switch v-model:checked="config.order.customer.floralCoinTimedEnabled" />
+            </CustomFormItem>
+            <CustomFormItem
+              label="限时时段"
+              name="order.customer.floralCoinStartTime"
+              tooltip="每天按北京时间执行，可自定义开始和结束时间；支持跨午夜，开始与结束相同视为全天。到结束时间立即恢复原果园币数量设置"
+              v-if="
+                config.order.customer.enabled &&
+                config.order.customer.floralCoinEnabled &&
+                config.order.customer.floralCoinTimedEnabled
+              "
+            >
+              <Space align="center" wrap>
+                <Select v-model:value="customerCoinStartHour" class="w-24!" aria-label="限时开始小时">
+                  <Select.Option v-for="h in residentOrderHourOptions" :key="h" :value="h">
+                    {{ h }}时
+                  </Select.Option>
+                </Select>
+                <Select
+                  v-model:value="customerCoinStartMinute"
+                  class="w-24!"
+                  aria-label="限时开始分钟"
+                >
+                  <Select.Option v-for="m in residentOrderMinuteOptions" :key="m" :value="m">
+                    {{ String(m).padStart(2, '0') }}分
+                  </Select.Option>
+                </Select>
+                <span class="text-gray-400">至</span>
+                <Select v-model:value="customerCoinEndHour" class="w-24!" aria-label="限时结束小时">
+                  <Select.Option v-for="h in residentOrderHourOptions" :key="h" :value="h">
+                    {{ h }}时
+                  </Select.Option>
+                </Select>
+                <Select
+                  v-model:value="customerCoinEndMinute"
+                  class="w-24!"
+                  aria-label="限时结束分钟"
+                >
+                  <Select.Option v-for="m in residentOrderMinuteOptions" :key="m" :value="m">
+                    {{ String(m).padStart(2, '0') }}分
+                  </Select.Option>
+                </Select>
+              </Space>
+            </CustomFormItem>
+            <CustomFormItem
               label="自动拒绝"
               name="order.customer.rejectEnabled"
               tooltip="自动拒绝无法培育且库存不足的订单"
@@ -3990,6 +4040,23 @@ const residentOrderEndMinute = computed({
     config.value.order.resident.endTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
   },
 })
+
+const customerCoinTimePart = (
+  field: 'floralCoinStartTime' | 'floralCoinEndTime',
+  part: 'hour' | 'minute',
+) =>
+  computed({
+    get: () => parseResidentOrderTime(config.value.order.customer[field])[part],
+    set: (value: number) => {
+      const time = parseResidentOrderTime(config.value.order.customer[field])
+      time[part] = value
+      config.value.order.customer[field] = `${String(time.hour).padStart(2, '0')}:${String(time.minute).padStart(2, '0')}`
+    },
+  })
+const customerCoinStartHour = customerCoinTimePart('floralCoinStartTime', 'hour')
+const customerCoinStartMinute = customerCoinTimePart('floralCoinStartTime', 'minute')
+const customerCoinEndHour = customerCoinTimePart('floralCoinEndTime', 'hour')
+const customerCoinEndMinute = customerCoinTimePart('floralCoinEndTime', 'minute')
 
 const elvesPlantStartTimePart = (part: 'hour' | 'minute') =>
   computed({
