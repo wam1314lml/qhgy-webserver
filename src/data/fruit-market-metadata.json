@@ -1,7 +1,7 @@
 {
   "source": "qhgy-database.json & qhgy-database-zfb.json (flower_foster + item + fruit-artwork.json)",
-  "count": 341,
-  "zfbOverrideCount": 0,
+  "count": 364,
+  "zfbOverrideCount": 14,
   "fruits": {
     "50001": {
       "name": "蛇果",
@@ -91,7 +91,8 @@
         72,
         115
       ],
-      "icon": "50006.64dafdc35f88.png"
+      "icon": "50006.64dafdc35f88.png",
+      "zfbName": "南果梨"
     },
     "50007": {
       "name": "桂花",
@@ -121,7 +122,8 @@
         72,
         115
       ],
-      "icon": "50008.7e1b2f881aec.png"
+      "icon": "50008.7e1b2f881aec.png",
+      "zfbName": "红啤梨"
     },
     "50009": {
       "name": "芭劳奈",
@@ -1216,7 +1218,8 @@
         169,
         265
       ],
-      "icon": "51021.194401d208b6.png"
+      "icon": "51021.194401d208b6.png",
+      "zfbName": "博洋72号"
     },
     "51022": {
       "name": "黄叶芋",
@@ -1261,7 +1264,8 @@
         201,
         315
       ],
-      "icon": "51024.61d94273b0f2.png"
+      "icon": "51024.61d94273b0f2.png",
+      "zfbName": "博洋9号"
     },
     "51025": {
       "name": "粉掌",
@@ -1276,7 +1280,8 @@
         201,
         315
       ],
-      "icon": "51025.c1abf721f3df.png"
+      "icon": "51025.c1abf721f3df.png",
+      "zfbName": "博洋6号"
     },
     "51026": {
       "name": "油菜花",
@@ -1441,7 +1446,8 @@
         214,
         335
       ],
-      "icon": "51039.1fcbc5fc404f.png"
+      "icon": "51039.1fcbc5fc404f.png",
+      "zfbName": "软枣猕猴桃"
     },
     "51040": {
       "name": "奎尔特夫人",
@@ -1456,7 +1462,8 @@
         214,
         335
       ],
-      "icon": "51040.5387e33f24b2.png"
+      "icon": "51040.5387e33f24b2.png",
+      "zfbName": "红心猕猴桃"
     },
     "51041": {
       "name": "粉叶奎尔特夫人",
@@ -1471,7 +1478,8 @@
         214,
         335
       ],
-      "icon": "51041.221e56bf9fc0.png"
+      "icon": "51041.221e56bf9fc0.png",
+      "zfbName": "黄心猕猴桃"
     },
     "51042": {
       "name": "金枕",
@@ -1758,6 +1766,51 @@
       ],
       "icon": "51063.5cca7f9197df.png"
     },
+    "51064": {
+      "name": "神秘果",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "水果密令",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51064.639d7a3044b8.png"
+    },
+    "51065": {
+      "name": "木奶果",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "花韵调香",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51065.dc5479b473eb.png"
+    },
+    "51066": {
+      "name": "黄皮果",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "shop"
+      ],
+      "sourceText": "VIP商店",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51066.71ce713a95a6.png"
+    },
     "51067": {
       "name": "青皮橄榄",
       "quality": 2,
@@ -1893,6 +1946,21 @@
       ],
       "icon": "51081.d2dc98ad61b8.png"
     },
+    "51082": {
+      "name": "奶油坎布西",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "冬夜传说",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51082.12e17964280b.png"
+    },
     "51083": {
       "name": "太婆梨",
       "quality": 2,
@@ -1937,6 +2005,21 @@
         335
       ],
       "icon": "51090.ed8232e5002b.png"
+    },
+    "51095": {
+      "name": "雾汐满天星",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "好韵相伴",
+      "marketPrice": [
+        154,
+        224,
+        350
+      ],
+      "icon": "51095.eaea706b817c.png"
     },
     "51096": {
       "name": "恶魔之吻",
@@ -2072,6 +2155,36 @@
         335
       ],
       "icon": "51136.62eae2d576bd.png"
+    },
+    "51992": {
+      "name": "蜜甜坎布西",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "冬夜传说",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51992.81f7cd1e5131.png"
+    },
+    "51993": {
+      "name": "青脆坎布西",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "冬夜传说",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51993.34b103324f80.png"
     },
     "51996": {
       "name": "虎尾兰",
@@ -2731,7 +2844,8 @@
         333,
         509
       ],
-      "icon": "52045.552109822247.png"
+      "icon": "52045.552109822247.png",
+      "zfbName": "蓝宝石莓"
     },
     "52046": {
       "name": "柔粉紫荆花",
@@ -2746,7 +2860,8 @@
         333,
         509
       ],
-      "icon": "52046.18d4e61979e5.png"
+      "icon": "52046.18d4e61979e5.png",
+      "zfbName": "蛋白石莓"
     },
     "52047": {
       "name": "冰雪紫荆花",
@@ -2761,7 +2876,8 @@
         333,
         509
       ],
-      "icon": "52047.f5801eb2e070.png"
+      "icon": "52047.f5801eb2e070.png",
+      "zfbName": "珍珠石莓"
     },
     "52048": {
       "name": "玫瑰血橙",
@@ -3121,7 +3237,8 @@
         370,
         566
       ],
-      "icon": "52071.76ae485ecafb.png"
+      "icon": "52071.76ae485ecafb.png",
+      "zfbName": "橘贝贝"
     },
     "52072": {
       "name": "水果萝卜",
@@ -3361,7 +3478,8 @@
         370,
         566
       ],
-      "icon": "52087.619097b4dadb.png"
+      "icon": "52087.619097b4dadb.png",
+      "zfbName": "贝贝南瓜"
     },
     "52088": {
       "name": "桃绒倒挂金钟",
@@ -3376,7 +3494,8 @@
         370,
         566
       ],
-      "icon": "52088.0fd228ec75ff.png"
+      "icon": "52088.0fd228ec75ff.png",
+      "zfbName": "奶油贝贝"
     },
     "52089": {
       "name": "闪闪绒球",
@@ -3663,6 +3782,51 @@
       ],
       "icon": "52115.8e2bcc2229a6.png"
     },
+    "52116": {
+      "name": "柠檬云舍",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52116.5e0c9cfda8b7.png"
+    },
+    "52117": {
+      "name": "芭菲甜颂",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52117.a7e9ab4364c4.png"
+    },
+    "52118": {
+      "name": "百香星愿",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52118.5fd8446cd64c.png"
+    },
     "52119": {
       "name": "星海寄愿",
       "quality": 3,
@@ -3783,6 +3947,36 @@
       ],
       "icon": "52136.f5c61154de2a.png"
     },
+    "52142": {
+      "name": "晴羽雏菊",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "好韵相伴",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52142.ecea16db1d82.png"
+    },
+    "52143": {
+      "name": "星璃瓷浆果",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "好韵相伴",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52143.59ca74df1494.png"
+    },
     "52144": {
       "name": "风狸杖果",
       "quality": 3,
@@ -3872,6 +4066,36 @@
         598
       ],
       "icon": "52187.b6fbb08ea12f.png"
+    },
+    "52988": {
+      "name": "热红酒",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "围炉煮茶",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52988.a7d0b83bdba7.png"
+    },
+    "52989": {
+      "name": "冰糖炖梨",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "围炉煮茶",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52989.aa117f5241d9.png"
     },
     "52996": {
       "name": "黄金榴莲",
@@ -4323,6 +4547,51 @@
       ],
       "icon": "53039.7130992b586f.png"
     },
+    "53040": {
+      "name": "闲晴舞步",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53040.18c411a70dcb.png"
+    },
+    "53041": {
+      "name": "蓝莓星使",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53041.2f0a269ea08c.png"
+    },
+    "53042": {
+      "name": "柠光茶会",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "珍果礼包",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53042.ecffefd39885.png"
+    },
     "53043": {
       "name": "椰居闲趣",
       "quality": 4,
@@ -4382,6 +4651,36 @@
         1088
       ],
       "icon": "53054.c68ca57ac0ab.png"
+    },
+    "53055": {
+      "name": "冬夜星愿树",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "冬夜传说",
+      "marketPrice": [
+        772,
+        936,
+        1120
+      ],
+      "icon": "53055.80133521ec3a.png"
+    },
+    "53056": {
+      "name": "欢冬载梦",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "冬夜传说",
+      "marketPrice": [
+        772,
+        936,
+        1120
+      ],
+      "icon": "53056.23aaccc8c712.png"
     },
     "53057": {
       "name": "桂树升月",
@@ -4758,6 +5057,51 @@
       ],
       "icon": "53990.a1267252702e.png"
     },
+    "53991": {
+      "name": "琼花茶叙",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "围炉煮茶",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53991.ccab2ab4e3a9.png"
+    },
+    "53992": {
+      "name": "甜冬守候",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "冬夜传说",
+      "marketPrice": [
+        772,
+        936,
+        1120
+      ],
+      "icon": "53992.34a0563cd720.png"
+    },
+    "53996": {
+      "name": "松雪衔韵",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "好韵相伴",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53996.b69c9dc5e376.png"
+    },
     "53997": {
       "name": "蜜舟穿行",
       "quality": 4,
@@ -4967,6 +5311,21 @@
         1900
       ],
       "icon": "54020.4fee164167e6.png"
+    },
+    "54021": {
+      "name": "雪夜逐星",
+      "quality": 5,
+      "raceScore": 30,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "冬夜传说",
+      "marketPrice": [
+        1560,
+        1860,
+        2160
+      ],
+      "icon": "54021.e4cbffcab11d.png"
     },
     "54022": {
       "name": "祈月共舞",
