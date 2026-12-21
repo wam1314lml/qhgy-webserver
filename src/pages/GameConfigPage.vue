@@ -3172,13 +3172,13 @@
                 <Switch v-model:checked="config.activity.imperialTribute.goldTributeEnabled" />
               </CustomFormItem>
               <CustomFormItem label="免费广告刷新" name="activity.imperialTribute.adRefreshEnabled"
-                tooltip="开启后，有足够已培育水果可再次进贡时，使用每日三次免费广告刷新所选品质的冷却。次数以服务器剩余机会为准；默认开启并只选红色。">
+                tooltip="开启后，每日仅前3次提交的水果可看免费广告；今日3次广告机会未用完前，会优先提交并刷新下方所选品质（有当期双倍特选水果优先，同组按红到绿优先；隔天冷却未结束时先等待冷却），用完后再提交其他品质。默认开启并只选红色。">
                 <Switch v-model:checked="config.activity.imperialTribute.adRefreshEnabled"
                   :disabled="!config.activity.imperialTribute.tributeEnabled" />
               </CustomFormItem>
               <CustomFormItem v-if="config.activity.imperialTribute.adRefreshEnabled"
                 label="广告刷新品质" name="activity.imperialTribute.adRefreshQualities"
-                tooltip="可多选，默认只选红色。所选品质从红到绿优先刷新，共用三次免费机会；库存不足时检查下一个已选品质。全部取消则不使用广告，不影响自然冷却后进贡或勾玉刷新设置。">
+                tooltip="可多选，默认只选红色。今日3次免费广告未用完前，优先所选品质中有双倍特选水果的品质，其次按红到绿顺序，隔天冷却未结束时先等待再占前3次提交并刷新；全部取消则不使用广告，也不延迟其他品质提交。">
                 <Checkbox.Group v-model:value="config.activity.imperialTribute.adRefreshQualities"
                   class="imperial-refresh-qualities" :disabled="!config.activity.imperialTribute.tributeEnabled">
                   <Checkbox :value="1">绿</Checkbox>
@@ -3213,7 +3213,7 @@
                   :min="0" :max="9999999" :precision="0" class="w-42! sm:w-48!" style="max-width: 100%"
                   :disabled="!config.activity.imperialTribute.tributeEnabled" />
               </CustomFormItem>
-              <p class="activity-task-help">同品质优先库存足够的当期特选水果，其次选择库存最多的。免费广告与勾玉刷新分别开关、分别选择品质；空选不执行对应刷新。广告按所选品质从高到低使用，共享每日三次机会；勾玉刷新后不少于保留数量。其余等待自然冷却，当前为6小时。</p>
+              <p class="activity-task-help">同品质优先库存足够的当期特选水果，其次选择库存最多的。每日仅前3次水果提交可看免费广告：开启免费广告并勾选品质后，今日3次广告机会用完前优先已选品质（有当期双倍特选优先，同组从红到绿），隔天冷却未结束先等待再提交其他品质；空选不执行对应刷新。勾玉刷新后不少于保留数量，其余等待自然冷却，当前为6小时。</p>
             </div>
 
             <div class="bfgq-settings">
