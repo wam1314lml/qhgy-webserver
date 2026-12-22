@@ -1,3 +1,4 @@
+import './loginAnnouncements.css'
 import { defineComponent, h, ref } from 'vue'
 import { Checkbox, message, notification } from 'ant-design-vue'
 import axios from './axios'
@@ -41,7 +42,7 @@ export async function showLoginAnnouncements() {
         const key = `login-announcement-${version}-${index}`
         const Content = defineComponent({
           setup: () => () => h('div', [
-            h('div', { innerHTML: sanitizeHtml(announcement.content), style: { maxHeight: '200px', overflow: 'auto', overflowWrap: 'anywhere' } }),
+            h('div', { innerHTML: sanitizeHtml(announcement.content), class: 'login-announcement-body' }),
             h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '12px' } }, [
               h(Checkbox, { checked: muted.value, onChange: (event: { target: { checked: boolean } }) => {
                 if (!active()) { clearAnnouncements(); return }
@@ -52,7 +53,7 @@ export async function showLoginAnnouncements() {
           ]),
         })
         notices.add(key)
-        notification.open({ key, message: `📢 ${announcement.title}`, description: h(Content),
+        notification.open({ key, class: 'login-announcement', message: `📢 ${announcement.title}`, description: h(Content),
           duration: announcement.display_duration, placement: 'top', top: '40px',
           style: { width: '400px', maxWidth: 'calc(100vw - 32px)', marginLeft: 'auto', marginRight: 'auto' },
           onClose: () => { notices.delete(key) },
