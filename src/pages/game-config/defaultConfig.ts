@@ -477,6 +477,22 @@ export const createDefaultGameConfig = (): GameConfig =>
         enabledFruitCake: false,
         enabledSmoke: false,
       },
+      sweetOrchard: {
+        pickEnabled: false,
+        rewardEnabled: false,
+      },
+      redPacketRain: {
+        enabled: false,
+        shareEnabled: false,
+      },
+      goodLuckCall: {
+        playEnabled: false,
+        signEnabled: false,
+        boxRewardEnabled: false,
+        shopEnabled: false,
+        shopItemIds: [],
+        shopClearBeforeEndMinutes: 30,
+      },
       actMonopoly: {
         signEnabled: false,
         taskRewardEnabled: false,

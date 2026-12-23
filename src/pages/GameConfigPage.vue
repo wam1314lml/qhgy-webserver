@@ -2866,6 +2866,77 @@
               tooltip="默认关闭。使用收获水果获得的已有果酱逐次制作蛋糕，补领普通进度回馈及已解锁的豪华奖励；消耗和次数上限以当期活动为准，不购买豪华特权。">
               <Switch v-model:checked="config.activity.actCardCollect.enabledFruitCake" />
             </CustomFormItem>
+            <Divider orientation="left">甜韵果园</Divider>
+            <CustomFormItem label="自动采摘" name="activity.sweetOrchard.pickEnabled"
+              tooltip="默认关闭。活动期间自动执行一键采摘（每日上限20次，以游戏当期配置为准），获得水果与采摘积分。">
+              <Switch v-model:checked="config.activity.sweetOrchard.pickEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="领取积分达标奖励" name="activity.sweetOrchard.rewardEnabled"
+              tooltip="默认关闭。累计采摘积分达标后自动领取进度宝箱（头像框、专属称号等），活动期与展示期均可领取。">
+              <Switch v-model:checked="config.activity.sweetOrchard.rewardEnabled" />
+            </CustomFormItem>
+            <Divider orientation="left">红包雨</Divider>
+            <CustomFormItem label="自动领红包雨" name="activity.redPacketRain.enabled"
+              tooltip="默认关闭。在每日红包雨指定时段内（按服务端配置时段自动判断，如08:00-08:30、12:00-12:30、21:00-21:30）自动抢取当日剩余红包。">
+              <Switch v-model:checked="config.activity.redPacketRain.enabled" />
+            </CustomFormItem>
+            <CustomFormItem label="自动分享增加次数" name="activity.redPacketRain.shareEnabled"
+              tooltip="默认关闭。每日自动触发活动分享增加1次抢红包次数（基础5次+分享1次共6次），不消耗勾玉与广告；不含外部社媒发帖。">
+              <Switch v-model:checked="config.activity.redPacketRain.shareEnabled" />
+            </CustomFormItem>
+            <Divider orientation="left">好韵相伴</Divider>
+            <CustomFormItem label="自动使用星光棒" name="activity.goodLuckCall.playEnabled"
+              tooltip="默认关闭。每日自动进入活动领取赠送星光棒，并按10/5/1次自动消耗已有星光棒获取松果币。">
+              <Switch v-model:checked="config.activity.goodLuckCall.playEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="自动签到" name="activity.goodLuckCall.signEnabled"
+              tooltip="默认关闭。仅领取当天免费签到奖励，不消耗勾玉进行历史补签。">
+              <Switch v-model:checked="config.activity.goodLuckCall.signEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="领取全服次数达标奖励" name="activity.goodLuckCall.boxRewardEnabled"
+              tooltip="默认关闭。全服好韵相伴次数达标后自动领取各档进度奖励，活动期与展示期均可领取。">
+              <Switch v-model:checked="config.activity.goodLuckCall.boxRewardEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="松果小铺兑换" name="activity.goodLuckCall.shopEnabled"
+              tooltip="默认关闭。活动期与展示期使用松果币按下方顺序兑换商品；已拥有或达限购自动跳至下一件。">
+              <Switch v-model:checked="config.activity.goodLuckCall.shopEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="松果小铺兑换顺序" name="activity.goodLuckCall.shopItemIds"
+              tooltip="按选择顺序优先兑换；平时首件松果币不足时存币等待，进入下方临期清仓窗口后顺延兑换后续可买商品。留空不兑换，价格与限购以当期游戏为准。">
+              <Select v-model:value="config.activity.goodLuckCall.shopItemIds" mode="multiple"
+                :disabled="!config.activity.goodLuckCall.shopEnabled" placeholder="按优先顺序选择商品"
+                style="width: 100%; max-width: 440px" option-filter-prop="label"
+                :options="[
+                  { value: 33996, label: '松雪衔韵（种子） · 20000松果币 · 限购1' },
+                  { value: 32143, label: '星璃瓷浆果（种子） · 5000松果币 · 限购1' },
+                  { value: 31095, label: '雾汐满天星（种子） · 4000松果币 · 限购1' },
+                  { value: 5316, label: '雪韵琼篮（花瓶） · 3000松果币 · 限购1' },
+                  { value: 13050, label: '好韵相伴（头像框） · 4000松果币 · 限购1' },
+                  { value: 12028, label: '好韵相伴（称号） · 2500松果币 · 限购1' },
+                  { value: 15015, label: '好韵相伴（聊天框） · 2500松果币 · 限购1' },
+                  { value: 4001210, label: '垂云发髻（装扮） · 3000松果币 · 限购1' },
+                  { value: 4001211, label: '春意盈盈（装扮） · 限购1' },
+                  { value: 4001212, label: '花间春色（装扮） · 限购1' },
+                  { value: 4001213, label: '拈花寄韵（装扮） · 限购1' },
+                  { value: 4001214, label: '花簪凝露（装扮） · 限购1' },
+                  { value: 4001215, label: '垂珠听春（装扮） · 限购1' },
+                  { value: 4001217, label: '踏春绣鞋（装扮） · 限购1' },
+                  { value: 32142, label: '晴羽雏菊（种子） · 限购1' },
+                  { value: 1, label: '勾玉' },
+                  { value: 1101, label: '百果券' },
+                  { value: 1010, label: '加速卡' },
+                  { value: 5, label: '水滴' },
+                  { value: 1017, label: '珍果炼露' },
+                  { value: 1004, label: '随机培育材料' },
+                  { value: 2, label: '金币' },
+                ]" />
+            </CustomFormItem>
+            <CustomFormItem v-if="config.activity.goodLuckCall.shopEnabled"
+              label="小铺临期清仓（分钟）" name="activity.goodLuckCall.shopClearBeforeEndMinutes"
+              tooltip="在最终展示截止前N分钟内，若高优先级商品仍买不起则顺延兑换后续可买商品避免松果币过期；设为0则始终严格存币不跳过。">
+              <CustomInputNumber v-model:value="config.activity.goodLuckCall.shopClearBeforeEndMinutes"
+                :min="0" :max="1440" :precision="0" class="w-42! sm:w-48!" style="max-width: 100%" />
+            </CustomFormItem>
             <Divider orientation="left">缤纷冒险</Divider>
             <CustomFormItem label="冒险七日福利签到" name="activity.actMonopoly.signEnabled"
               tooltip="默认关闭。按累计登录天数顺序领取缤纷冒险七日福利，可补领已解锁的免费奖励。">

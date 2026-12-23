@@ -774,6 +774,35 @@ export function normalizeGameConfigSelects(config: GameConfig, platform?: unknow
     enabledCuttingFruit: actCardCollect?.enabledCuttingFruit === true,
     enabledFruitCake: actCardCollect?.enabledFruitCake === true,
   }
+  const sweetOrchard = asRecord(config.activity.sweetOrchard)
+  config.activity.sweetOrchard = {
+    pickEnabled: sweetOrchard?.pickEnabled === true,
+    rewardEnabled: sweetOrchard?.rewardEnabled === true,
+  }
+  const redPacketRain = asRecord(config.activity.redPacketRain)
+  config.activity.redPacketRain = {
+    enabled: redPacketRain?.enabled === true,
+    shareEnabled: redPacketRain?.shareEnabled === true,
+  }
+  const goodLuckCall = asRecord(config.activity.goodLuckCall)
+  const rawGoodLuckClearMin = goodLuckCall?.shopClearBeforeEndMinutes
+  const goodLuckClearMin = (typeof rawGoodLuckClearMin === 'number' || typeof rawGoodLuckClearMin === 'string' && rawGoodLuckClearMin.trim())
+    ? Number(rawGoodLuckClearMin) : NaN
+  const GOOD_LUCK_CALL_SHOP_WHITELIST = [
+    33996, 32143, 32142, 31095, 5316, 13050, 12028, 15015,
+    4001210, 4001211, 4001212, 4001213, 4001214, 4001215, 4001217,
+    1, 1101, 1010, 5, 1017, 1004, 2,
+  ]
+  config.activity.goodLuckCall = {
+    playEnabled: goodLuckCall?.playEnabled === true,
+    signEnabled: goodLuckCall?.signEnabled === true,
+    boxRewardEnabled: goodLuckCall?.boxRewardEnabled === true,
+    shopEnabled: goodLuckCall?.shopEnabled === true,
+    shopItemIds: Array.isArray(goodLuckCall?.shopItemIds) ? [...new Set(goodLuckCall.shopItemIds
+      .filter((value: unknown) => typeof value === 'number' || typeof value === 'string' && value.trim())
+      .map(Number).filter((id: number) => GOOD_LUCK_CALL_SHOP_WHITELIST.includes(id)))] : [],
+    shopClearBeforeEndMinutes: Number.isFinite(goodLuckClearMin) ? Math.min(1440, Math.max(0, Math.floor(goodLuckClearMin))) : 30,
+  }
   const actMonopoly = asRecord(config.activity.actMonopoly)
   const rawMonopolyRainbow = actMonopoly?.rainbowTargetTypes === undefined ? [6, 9, 7, 5, 4, 8, 3] : actMonopoly.rainbowTargetTypes
   const rawSilverReserve = actMonopoly?.silverBoxJadeReserve

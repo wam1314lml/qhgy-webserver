@@ -461,6 +461,22 @@ export interface GameConfig {
       enabledFruitCake: boolean
       enabledSmoke: boolean
     }
+    sweetOrchard: {
+      pickEnabled: boolean
+      rewardEnabled: boolean
+    }
+    redPacketRain: {
+      enabled: boolean
+      shareEnabled: boolean
+    }
+    goodLuckCall: {
+      playEnabled: boolean
+      signEnabled: boolean
+      boxRewardEnabled: boolean
+      shopEnabled: boolean
+      shopItemIds: number[]
+      shopClearBeforeEndMinutes: number
+    }
     actMonopoly: {
       signEnabled: boolean
       taskRewardEnabled: boolean

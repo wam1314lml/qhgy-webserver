@@ -1567,6 +1567,54 @@
               }
             }
           },
+          "sweetOrchard": {
+            "type": "object",
+            "properties": {
+              "pickEnabled": {
+                "type": "boolean"
+              },
+              "rewardEnabled": {
+                "type": "boolean"
+              }
+            }
+          },
+          "redPacketRain": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "shareEnabled": {
+                "type": "boolean"
+              }
+            }
+          },
+          "goodLuckCall": {
+            "type": "object",
+            "properties": {
+              "playEnabled": {
+                "type": "boolean"
+              },
+              "signEnabled": {
+                "type": "boolean"
+              },
+              "boxRewardEnabled": {
+                "type": "boolean"
+              },
+              "shopEnabled": {
+                "type": "boolean"
+              },
+              "shopItemIds": {
+                "type": "array",
+                "item": {
+                  "type": "number"
+                }
+              },
+              "shopClearBeforeEndMinutes": {
+                "type": "number"
+              }
+            }
+          },
           "actMonopoly": {
             "type": "object",
             "properties": {
