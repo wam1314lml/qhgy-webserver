@@ -45,6 +45,95 @@ const axiosInstance = axios.create({
 })
 
 // 请求拦截器 - 自动添加token
+// Challenge 预取与安全复用（后端单码 60s+ 有效、最多 7~20 次；前端保守复用到 5 次并提前 15s 换新）
+type CachedChallenge = { value: string; expiresAt: number; remaining: number }
+const CHALLENGE_MAX_REUSE = 5
+const CHALLENGE_SAFETY_MS = 15000
+const CHALLENGE_FALLBACK_TTL_MS = 45000
+let activeChallenge: CachedChallenge | null = null
+let standbyChallenge: CachedChallenge | null = null
+let challengeFetchInFlight: Promise<CachedChallenge | null> | null = null
+let standbyFetchInFlight: Promise<void> | null = null
+
+const isChallengeUsable = (item: CachedChallenge | null, now = Date.now()): item is CachedChallenge =>
+  !!item && item.remaining > 0 && now < item.expiresAt
+
+const requestFreshChallenge = async (): Promise<CachedChallenge | null> => {
+  let challengeRes = await axios.get('/api/challenge')
+  if (!challengeRes.data?.data?.challenge) {
+    await new Promise(resolve => setTimeout(resolve, 200))
+    challengeRes = await axios.get('/api/challenge')
+  }
+  const value = challengeRes.data?.data?.challenge
+  if (!value || typeof value !== 'string') return null
+  const now = Date.now()
+  const rawExpiresAt = Number(challengeRes.data?.data?.expiresAt)
+  const safeExpiresAt = Number.isFinite(rawExpiresAt) && rawExpiresAt > now + CHALLENGE_SAFETY_MS
+    ? Math.min(rawExpiresAt - CHALLENGE_SAFETY_MS, now + CHALLENGE_FALLBACK_TTL_MS)
+    : now + CHALLENGE_FALLBACK_TTL_MS
+  return { value, expiresAt: safeExpiresAt, remaining: CHALLENGE_MAX_REUSE }
+}
+
+const prefetchStandbyChallenge = () => {
+  if (standbyFetchInFlight || isChallengeUsable(standbyChallenge)) return
+  standbyFetchInFlight = requestFreshChallenge()
+    .then(item => {
+      if (item) {
+        if (!isChallengeUsable(activeChallenge)) {
+          activeChallenge = item
+        } else {
+          standbyChallenge = item
+        }
+      }
+    })
+    .catch(() => { /* 预取失败静默忽略，真实请求时按需获取 */ })
+    .finally(() => {
+      standbyFetchInFlight = null
+    })
+}
+
+const acquireChallenge = async (): Promise<string> => {
+  const now = Date.now()
+  if (!isChallengeUsable(activeChallenge, now) && isChallengeUsable(standbyChallenge, now)) {
+    activeChallenge = standbyChallenge
+    standbyChallenge = null
+  }
+  if (isChallengeUsable(activeChallenge, now)) {
+    activeChallenge.remaining -= 1
+    const token = activeChallenge.value
+    if (activeChallenge.remaining <= 1 || activeChallenge.expiresAt - now < 10000) {
+      prefetchStandbyChallenge()
+    }
+    return token
+  }
+
+  if (!challengeFetchInFlight) {
+    challengeFetchInFlight = requestFreshChallenge()
+      .then(item => {
+        if (item) activeChallenge = item
+        return item
+      })
+      .finally(() => {
+        challengeFetchInFlight = null
+      })
+  }
+  const fetched = await challengeFetchInFlight
+  if (isChallengeUsable(activeChallenge)) {
+    activeChallenge.remaining -= 1
+    if (activeChallenge.remaining <= 1) prefetchStandbyChallenge()
+    return activeChallenge.value
+  }
+  if (fetched && fetched.value) {
+    return fetched.value
+  }
+  throw new Error('获取挑战码失败')
+}
+
+// 页面启动时静默预热 1 个 challenge，点击登录时 0ms 即可签名发出
+if (typeof window !== 'undefined') {
+  window.setTimeout(() => { prefetchStandbyChallenge() }, 100)
+}
+
 axiosInstance.interceptors.request.use(
   async (config) => {
     // 优先使用用户token，如果没有则使用管理员token
@@ -81,13 +170,8 @@ axiosInstance.interceptors.request.use(
         })
       }
 
-      // 每次请求都获取新的挑战码（不缓存）
-      let challengeRes = await axios.get('/api/challenge')
-      if (!challengeRes.data?.data?.challenge) {
-        await new Promise(resolve => setTimeout(resolve, 200))
-        challengeRes = await axios.get('/api/challenge')
-      }
-      const { challenge } = challengeRes.data.data
+      // 优先命中预取/复用池中的挑战码，耗尽或临过期时后台静默补货
+      const challenge = await acquireChallenge()
 
       // 生成时间戳
       const timestamp = Date.now()
