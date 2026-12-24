@@ -777,6 +777,12 @@
               "rejectPlantable": {
                 "type": "boolean"
               },
+              "keepGoldTicketOrder": {
+                "type": "boolean"
+              },
+              "rejectUnmakeableGoldTicketOrder": {
+                "type": "boolean"
+              },
               "customerMaxNum": {
                 "type": "number"
               }

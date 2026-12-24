@@ -4,7 +4,7 @@
     <DynamicScroller ref="scroller" v-if="shownEvents.length" class="evt-history-scroller" :items="shownEvents" :min-item-size="28" :prerender="8" key-field="id" @scroll="onScroll">
       <template #default="{ item, active }">
         <DynamicScrollerItem :item="item" :active="active" :size-dependencies="[item.desc, item.kv, item.gains]">
-          <article class="evt-history-row evt-tl-item" :class="`evt-tl-item--${item.status}`">
+          <article class="evt-history-row evt-tl-item" :class="[`evt-tl-item--${item.status}`, { 'evt-tl-item--gold': isGoldTicketEvent(item) }]">
             <div class="evt-tl-dot" aria-hidden="true"></div>
             <div class="evt-tl-body">
               <time class="evt-tl-time" :datetime="new Date(item.ts).toISOString()" :title="fullTime(item.ts)">{{ formatTime(item.ts) }}</time>
@@ -61,6 +61,7 @@ const formatTime = (timestamp: number) => {
 }
 const fullTime = (timestamp: number) => new Date(timestamp).toLocaleString('zh-CN', { hour12: false })
 const displayValue = (value: unknown) => value != null && typeof value === 'object' ? JSON.stringify(value) : String(value ?? '—')
+const isGoldTicketEvent = (item: EvtEvent) => String(item.title || '').includes('金券顾客订单') || String(item.desc || '').includes('金券顾客订单')
 </script>
 
 <style scoped>
@@ -72,6 +73,11 @@ const displayValue = (value: unknown) => value != null && typeof value === 'obje
 .evt-tl-item--failed .evt-tl-dot { background:#ef4444; }
 .evt-tl-item--warning .evt-tl-dot { background:#f59e0b; }
 .evt-tl-item--info .evt-tl-dot { background:#3b82f6; }
+.evt-tl-item--gold { background:#fffbeb; border:1px solid #fcd34d; border-radius:6px; padding:5px 8px; margin:2px 0; }
+.evt-tl-item--gold .evt-tl-dot { background:#d97706; box-shadow:0 0 0 2px #fde68a; }
+.evt-tl-item--gold .evt-tl-title { color:#9a3412; font-weight:700; }
+.evt-tl-item--gold .evt-tl-desc { color:#92400e; }
+.evt-tl-item--gold .evt-tl-gain { background:#fef3c7; color:#9a3412; border:1px solid #fcd34d; font-weight:600; }
 .evt-tl-body { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; }
 .evt-tl-time { font-size:10px; color:#9ca3af; flex-shrink:0; }
 .evt-tl-title { font-size:12px; font-weight:600; color:#374151; }

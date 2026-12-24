@@ -982,6 +982,8 @@ const formatTime = (ts: number) => {
 .evt-table td { padding:4px 8px; border-bottom:1px solid #f3f4f6; color:#374151; }
 .evt-table tr:last-child td { border-bottom:none; }
 .evt-table tr:hover td { background:#f9fafb; }
+.evt-table tr.evt-table-row--gold td { background:#fffbeb; font-weight:600; border-bottom-color:#fde68a; }
+.evt-table tr.evt-table-row--gold:hover td { background:#fef3c7; }
 
 /* ── 公会竞赛任务接取/提交汇总表 ── */
 .evt-race-summary { padding:8px 0 10px; background:#fff; }

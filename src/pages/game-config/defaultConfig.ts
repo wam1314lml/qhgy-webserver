@@ -268,6 +268,8 @@ export const createDefaultGameConfig = (): GameConfig =>
         floralCoinEndTime: '09:00',
         rejectEnabled: false,
         rejectPlantable: false,
+        keepGoldTicketOrder: false,
+        rejectUnmakeableGoldTicketOrder: false,
         customerMaxNum: 999,
       },
       palace: {

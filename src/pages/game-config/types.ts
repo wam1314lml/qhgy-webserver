@@ -249,6 +249,8 @@ export interface GameConfig {
       floralCoinEndTime: string
       rejectEnabled: boolean
       rejectPlantable: boolean
+      keepGoldTicketOrder: boolean
+      rejectUnmakeableGoldTicketOrder: boolean
       customerMaxNum: number
     }
     palace: {

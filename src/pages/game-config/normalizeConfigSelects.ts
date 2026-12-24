@@ -611,6 +611,8 @@ export function normalizeGameConfigSelects(config: GameConfig, platform?: unknow
     0,
   )
   config.order.customer.rejectPlantable = config.order.customer.rejectPlantable === true
+  config.order.customer.keepGoldTicketOrder = config.order.customer.keepGoldTicketOrder === true
+  config.order.customer.rejectUnmakeableGoldTicketOrder = config.order.customer.rejectUnmakeableGoldTicketOrder === true
   const floralCoinCount = Number(config.order.customer.floralCoinCount)
   config.order.customer.floralCoinCount = ([1, 2, 3].includes(floralCoinCount)
     ? floralCoinCount

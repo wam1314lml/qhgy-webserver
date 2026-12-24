@@ -2039,6 +2039,25 @@
               <Switch v-model:checked="config.order.customer.rejectPlantable" />
             </CustomFormItem>
             <CustomFormItem
+              label="金券顾客订单不拒绝"
+              name="order.customer.keepGoldTicketOrder"
+              tooltip="开启后，黄金榴莲活动进行期间带榴莲金券的顾客单将：1. 绕过果园币门槛和限时只做3果园币，正常制作与交付；2. 绕过自动拒绝及可种也拒绝；3. 仅缺可种植原料时正常参与土地补种（缺花瓶或未培育原料仍不误种）；4. 在低奖拒单、缺料拒单、制作与交付发包前均实时复核最新金券状态与活动时间（展示期或结束后恢复普通规则）。注意：遇到不能做的金券订单会导致卡订单，可配合下方子选项处理。"
+              v-if="config.order.customer.enabled"
+            >
+              <Switch
+                :checked="config.order.customer.keepGoldTicketOrder"
+                @change="handleCustomerKeepGoldTicketChange"
+              />
+            </CustomFormItem>
+            <CustomFormItem
+              label="不能做的金券订单也拒绝"
+              name="order.customer.rejectUnmakeableGoldTicketOrder"
+              tooltip="仅在开启「金券顾客订单不拒绝」时生效。开启后，遇到缺少花瓶或所需水果尚未培育且库存不足等永久无法完成的金券顾客订单会自动拒绝，避免卡订单；仅缺可种植原料的金券订单仍保留并正常补种完成。"
+              v-if="config.order.customer.enabled && config.order.customer.keepGoldTicketOrder"
+            >
+              <Switch v-model:checked="config.order.customer.rejectUnmakeableGoldTicketOrder" />
+            </CustomFormItem>
+            <CustomFormItem
               label="顾客订单上限"
               name="order.customer.customerMaxNum"
               tooltip="今日累计完成顾客订单达到此数量后停止完成，且不再为顾客订单种植花卉（1-9999）"
@@ -4001,6 +4020,24 @@ const handleCustomerFloralCoinEnabledChange = (enabled: boolean) => {
     centered: true,
     onOk() {
       config.value.order.customer.floralCoinEnabled = true
+    },
+  })
+}
+
+const handleCustomerKeepGoldTicketChange = (enabled: boolean | string | number) => {
+  if (!enabled) {
+    config.value.order.customer.keepGoldTicketOrder = false
+    return
+  }
+
+  Modal.confirm({
+    title: '注意！',
+    content: '开启后，遇到不能做的金券顾客订单（如缺少花瓶或水果未培育且库存不足）会导致卡订单；如需避免卡单，可在开启后勾选下方「不能做的金券订单也拒绝」。是否确认开启？',
+    okText: '确认开启',
+    cancelText: '取消',
+    centered: true,
+    onOk() {
+      config.value.order.customer.keepGoldTicketOrder = true
     },
   })
 }
