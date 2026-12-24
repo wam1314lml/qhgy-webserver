@@ -2192,7 +2192,7 @@
               <CustomFormItem
                 label="种植策略"
                 name="union.land.plantMode"
-                tooltip="三种模式均为低等级优先"
+                tooltip="指定品质（等级模式）和指定水果按培育等级优先选择最低等级水果，升级后自动重新选择；库存模式默认按库存不足轮流分配地块，开启种一地或指定水果后集中补足一种再换下一种"
               >
                 <Radio.Group v-model:value="config.union.land.plantMode">
                   <Space direction="vertical">
@@ -2216,6 +2216,32 @@
                 />
               </CustomFormItem>
               <CustomFormItem
+                label="种植策略"
+                name="union.land.qualityStrategy"
+                v-if="config.union.land.plantMode === 'quality'"
+              >
+                <Radio.Group v-model:value="config.union.land.qualityStrategy">
+                  <Space direction="vertical">
+                    <Radio value="lowStock">库存模式</Radio>
+                    <Radio value="level">等级模式</Radio>
+                  </Space>
+                </Radio.Group>
+              </CustomFormItem>
+              <CustomFormItem
+                label="最低库存"
+                name="union.land.qualityLowStockThreshold"
+                tooltip="比如设置了500，那么就种植库存不足500的指定品质的水果，无视限制水果等级，指定品质的水果库存都有500了就不会种植了，请注意设置"
+                v-if="config.union.land.plantMode === 'quality' && config.union.land.qualityStrategy === 'lowStock'"
+              >
+                <CustomInputNumber
+                  v-model:value="config.union.land.qualityLowStockThreshold"
+                  :min="1"
+                  :max="99999"
+                  :precision="0"
+                  class="w-42! sm:w-48!"
+                />
+              </CustomFormItem>
+              <CustomFormItem
                 label="指定水果"
                 name="union.land.specificFlowerIds"
                 tooltip="会种植指定的水果"
@@ -2232,7 +2258,7 @@
               <CustomFormItem
                 label="最低库存"
                 name="union.land.lowStockThreshold"
-                tooltip="比如设置了500，那么就种植库存不足500的花，无视限制水果等级，所有花库存都有500了就不会种植了，请注意设置"
+                tooltip="比如设置了500，那么就种植库存不足500的水果，无视限制水果等级，所有水果库存都有500了就不会种植了，请注意设置"
                 v-if="config.union.land.plantMode === 'lowStock'"
               >
                 <CustomInputNumber
@@ -2243,15 +2269,107 @@
                 />
               </CustomFormItem>
               <CustomFormItem
+                label="种一地"
+                name="union.land.lowStockPlantAllSame"
+                tooltip="开启后，补库存时就会直接种一地一样的，在种的水果库存量达到了则会全部换种下一个没达到库存量的水果，此功能与临近收获不换果互斥"
+                v-if="config.union.land.plantMode === 'lowStock'"
+              >
+                <Switch
+                  v-model:checked="config.union.land.lowStockPlantAllSame"
+                  @change="(checked) => { if (checked) config.union.land.lowStockWaitHarvest = false }"
+                />
+              </CustomFormItem>
+              <CustomFormItem
+                label="临近收获不换果"
+                name="union.land.lowStockWaitHarvest"
+                class="form-item--stack-mobile"
+                tooltip="库存模式会随库存数量变化重新选果，容易频繁换种。开启后，距离下一次可收获的剩余时间小于设定分钟数时，保留当前水果，等收获成功后再按库存选择水果。仅库存模式生效，建议同时开启自动收获。"
+                v-if="config.union.land.plantMode === 'lowStock'"
+              >
+                <Switch
+                  v-model:checked="config.union.land.lowStockWaitHarvest"
+                  @change="(checked) => { if (checked) config.union.land.lowStockPlantAllSame = false }"
+                />
+              </CustomFormItem>
+              <CustomFormItem
+                label="等待收获阈值（分钟）"
+                name="union.land.lowStockWaitMinutes"
+                class="form-item--stack-mobile"
+                tooltip="例如设为5，剩余不足5分钟可收获的地块不换果，收获成功后再换种；剩余时间大于或等于5分钟时仍可按库存换种。空地正常种植。"
+                v-if="config.union.land.plantMode === 'lowStock' && config.union.land.lowStockWaitHarvest"
+              >
+                <CustomInputNumber
+                  v-model:value="config.union.land.lowStockWaitMinutes"
+                  :min="1"
+                  :max="999"
+                  :precision="0"
+                  class="w-42! sm:w-48!"
+                />
+              </CustomFormItem>
+              <CustomFormItem
                 label="最高等级限制"
                 name="union.land.maxFlowerLevel"
-                tooltip="水果等级高于该值的不种，0表示不限制，比如设置了13，就会种植低于13级且为你所有花里最低等级的花"
-                v-if="config.union.land.plantMode === 'quality'"
+                tooltip="水果等级高于该值的不种，0表示不限制，比如设置了13，就会种植低于13级且为你所有水果里最低等级的水果"
+                v-if="config.union.land.plantMode === 'quality' && config.union.land.qualityStrategy !== 'lowStock'"
               >
                 <CustomInputNumber
                   v-model:value="config.union.land.maxFlowerLevel"
                   :min="0"
                   class="w-42! sm:w-48!"
+                />
+              </CustomFormItem>
+              <CustomFormItem
+                label="排除水果"
+                name="union.land.excludeEnabled"
+                tooltip="设置了排除的水果就算库存0也不会种"
+                v-if="['quality', 'lowStock'].includes(config.union.land.plantMode)"
+              >
+                <Switch
+                  v-model:checked="config.union.land.excludeEnabled"
+                  @change="(checked) => { if (checked) config.union.land.lowStockSpecificEnabled = false }"
+                />
+              </CustomFormItem>
+              <CustomFormItem
+                label="排除水果"
+                name="union.land.excludeFlowerIds"
+                v-if="['quality', 'lowStock'].includes(config.union.land.plantMode) && config.union.land.excludeEnabled"
+              >
+                <CustomSelect
+                  v-model:value="config.union.land.excludeFlowerIds"
+                  mode="multiple"
+                  allow-empty
+                  placeholder="请选择排除水果"
+                  :options="getFlowerPickerOptions(config.union.land.excludeFlowerIds)"
+                  show-search
+                  option-filter-prop="label"
+                  style="width: 100%"
+                />
+              </CustomFormItem>
+              <CustomFormItem
+                label="指定水果"
+                name="union.land.lowStockSpecificEnabled"
+                tooltip="若设置了多种水果，只会种植这几种水果里库存最少的那种，种植达到指定库存了就会换一个水果继续种。与排除水果互斥；未选择水果时不种植。"
+                v-if="config.union.land.plantMode === 'lowStock'"
+              >
+                <Switch
+                  v-model:checked="config.union.land.lowStockSpecificEnabled"
+                  @change="(checked) => { if (checked) config.union.land.excludeEnabled = false }"
+                />
+              </CustomFormItem>
+              <CustomFormItem
+                label="指定水果"
+                name="union.land.lowStockSpecificFlowerIds"
+                v-if="config.union.land.plantMode === 'lowStock' && config.union.land.lowStockSpecificEnabled"
+              >
+                <CustomSelect
+                  v-model:value="config.union.land.lowStockSpecificFlowerIds"
+                  mode="multiple"
+                  allow-empty
+                  placeholder="请选择水果"
+                  :options="getFlowerPickerOptions(config.union.land.lowStockSpecificFlowerIds)"
+                  show-search
+                  option-filter-prop="label"
+                  style="width: 100%"
                 />
               </CustomFormItem>
             </template>

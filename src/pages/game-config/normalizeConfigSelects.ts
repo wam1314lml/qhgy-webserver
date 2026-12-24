@@ -194,6 +194,18 @@ function normalizeUnionLandLowStockThreshold(value: unknown): number {
   return Math.min(9999999, Math.max(1, Math.floor(numberValue)))
 }
 
+function normalizeUnionLandQualityLowStockThreshold(value: unknown): number {
+  const numberValue = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '')
+    ? Number(value) : NaN
+  return Number.isFinite(numberValue) ? Math.min(99999, Math.max(1, Math.floor(numberValue))) : 500
+}
+
+function normalizeUnionLandWaitMinutes(value: unknown): number {
+  const numberValue = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '')
+    ? Number(value) : NaN
+  return Number.isFinite(numberValue) ? Math.min(999, Math.max(1, Math.floor(numberValue))) : 5
+}
+
 function normalizePlayerNames(value: unknown): string[] {
   if (!Array.isArray(value)) return []
   return Array.from(
@@ -622,7 +634,16 @@ export function normalizeGameConfigSelects(config: GameConfig, platform?: unknow
   config.union.redBag = { enabled: redBag?.enabled === true }
   const land = config.union.land
   land.plantMode = ensureSingleSelectValue(land.plantMode, unionLandPlantModeOptions)
+  land.qualityStrategy = land.qualityStrategy === 'lowStock' ? 'lowStock' : 'level'
+  land.qualityLowStockThreshold = normalizeUnionLandQualityLowStockThreshold(land.qualityLowStockThreshold)
   land.lowStockThreshold = normalizeUnionLandLowStockThreshold(land.lowStockThreshold)
+  land.lowStockPlantAllSame = land.lowStockPlantAllSame === true
+  land.lowStockWaitHarvest = land.lowStockWaitHarvest === true && !land.lowStockPlantAllSame
+  land.lowStockWaitMinutes = normalizeUnionLandWaitMinutes(land.lowStockWaitMinutes)
+  land.lowStockSpecificEnabled = land.lowStockSpecificEnabled === true
+  land.lowStockSpecificFlowerIds = normalizeAllowedStringIds(land.lowStockSpecificFlowerIds, QHGY_FLOWER_ID_SET)
+  land.excludeEnabled = land.excludeEnabled === true && !land.lowStockSpecificEnabled
+  land.excludeFlowerIds = normalizeAllowedStringIds(land.excludeFlowerIds, QHGY_FLOWER_ID_SET)
   land.flowers = normalizeFlowerQualities(land.flowers)
   land.specificFlowerIds = normalizeAllowedMultiSelect(
     land.specificFlowerIds,
@@ -773,6 +794,14 @@ export function normalizeGameConfigSelects(config: GameConfig, platform?: unknow
     enabledJadeGift: actCardCollect?.enabledJadeGift === true,
     enabledCuttingFruit: actCardCollect?.enabledCuttingFruit === true,
     enabledFruitCake: actCardCollect?.enabledFruitCake === true,
+  }
+  const winterLegend = asRecord(config.activity.winterLegend)
+  config.activity.winterLegend = {
+    signEnabled: winterLegend?.signEnabled === true,
+    taskRewardEnabled: winterLegend?.taskRewardEnabled === true,
+    openSockEnabled: winterLegend?.openSockEnabled === true,
+    buyGiftEnabled: winterLegend?.buyGiftEnabled === true,
+    starDrawEnabled: winterLegend?.starDrawEnabled === true,
   }
   const sweetOrchard = asRecord(config.activity.sweetOrchard)
   config.activity.sweetOrchard = {

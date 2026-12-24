@@ -908,6 +908,12 @@
                   "type": "number"
                 }
               },
+              "qualityStrategy": {
+                "type": "string"
+              },
+              "qualityLowStockThreshold": {
+                "type": "number"
+              },
               "specificFlowerIds": {
                 "type": "array",
                 "item": {
@@ -919,6 +925,33 @@
               },
               "lowStockThreshold": {
                 "type": "number"
+              },
+              "lowStockPlantAllSame": {
+                "type": "boolean"
+              },
+              "lowStockWaitHarvest": {
+                "type": "boolean"
+              },
+              "lowStockWaitMinutes": {
+                "type": "number"
+              },
+              "lowStockSpecificEnabled": {
+                "type": "boolean"
+              },
+              "lowStockSpecificFlowerIds": {
+                "type": "array",
+                "item": {
+                  "type": "scalar"
+                }
+              },
+              "excludeEnabled": {
+                "type": "boolean"
+              },
+              "excludeFlowerIds": {
+                "type": "array",
+                "item": {
+                  "type": "scalar"
+                }
               }
             }
           },
@@ -1563,6 +1596,26 @@
                 "type": "boolean"
               },
               "enabledSmoke": {
+                "type": "boolean"
+              }
+            }
+          },
+          "winterLegend": {
+            "type": "object",
+            "properties": {
+              "signEnabled": {
+                "type": "boolean"
+              },
+              "taskRewardEnabled": {
+                "type": "boolean"
+              },
+              "openSockEnabled": {
+                "type": "boolean"
+              },
+              "buyGiftEnabled": {
+                "type": "boolean"
+              },
+              "starDrawEnabled": {
                 "type": "boolean"
               }
             }

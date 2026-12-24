@@ -276,9 +276,18 @@ export interface GameConfig {
       autoPlant: boolean
       plantMode: 'quality' | 'specific' | 'lowStock' | string
       flowers: number[]
+      qualityStrategy: 'level' | 'lowStock'
+      qualityLowStockThreshold: number
       specificFlowerIds: Array<number | string>
       maxFlowerLevel: number
       lowStockThreshold: number
+      lowStockPlantAllSame: boolean
+      lowStockWaitHarvest: boolean
+      lowStockWaitMinutes: number
+      lowStockSpecificEnabled: boolean
+      lowStockSpecificFlowerIds: Array<number | string>
+      excludeEnabled: boolean
+      excludeFlowerIds: Array<number | string>
     }
     build: {
       free: boolean
@@ -460,6 +469,13 @@ export interface GameConfig {
       enabledCuttingFruit: boolean
       enabledFruitCake: boolean
       enabledSmoke: boolean
+    }
+    winterLegend: {
+      signEnabled: boolean
+      taskRewardEnabled: boolean
+      openSockEnabled: boolean
+      buyGiftEnabled: boolean
+      starDrawEnabled: boolean
     }
     sweetOrchard: {
       pickEnabled: boolean
