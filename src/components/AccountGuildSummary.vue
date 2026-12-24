@@ -83,7 +83,7 @@ watch(() => [guild.value.id, guild.value.titleId], () => { titleFailed.value = f
 </script>
 
 <style scoped>
-.account-guild{container-type:inline-size;display:flex;align-items:center;gap:8px;min-width:0;margin:0 0 7px;padding:7px 9px;border:1px solid rgba(188,170,138,.28);border-radius:12px;background:linear-gradient(120deg,#f3f9f6 0%,#fbf9f4 100%);color:#243e36}
+.account-guild{container-type:inline-size;display:flex;align-items:center;gap:8px;min-width:0;min-height:52px;box-sizing:border-box;margin:0 0 7px;padding:7px 9px;border:1px solid rgba(188,170,138,.28);border-radius:12px;background:linear-gradient(120deg,#f3f9f6 0%,#fbf9f4 100%);color:#243e36}
 .guild-avatar{position:relative;flex:none;width:30px;height:30px;display:grid;place-items:center}
 .guild-avatar img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:contain}
 .guild-avatar-bg{mask-size:contain;mask-position:center;mask-repeat:no-repeat;mask-mode:alpha}
@@ -109,7 +109,7 @@ watch(() => [guild.value.id, guild.value.titleId], () => { titleFailed.value = f
 .guild-race b{font-weight:700;color:#1b6346}
 .guild-empty-text{font-size:12px;line-height:18px;color:#6e857d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @container (max-width: 292px) {
-  .account-guild{gap:6px;padding:6px 8px}
+  .account-guild{gap:6px;min-height:48px;padding:6px 8px}
   .guild-avatar{width:26px;height:26px}
   .guild-avatar-fallback{width:24px;height:24px;font-size:11.5px}
   .guild-name{font-size:12px;line-height:16px}

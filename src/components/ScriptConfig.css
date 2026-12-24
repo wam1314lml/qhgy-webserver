@@ -45,7 +45,7 @@
    ============================ */
 .accounts-grid {
   display: grid;
-  align-items: start;
+  align-items: stretch;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 312px), 1fr));
   gap: 12px;
 }
@@ -341,6 +341,9 @@
   container-type: inline-size;
   position: relative;
   z-index: 2;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   margin-bottom: 8px;
   min-width: 0;
 }
@@ -475,25 +478,38 @@
   font-weight: 600;
 }
 
-/* 第三层：今日订单与团单进度条带 */
+/* 第三层：今日订单与团单进度条带（严格单行不换行，避免撑高卡片） */
 .today-progress-strip {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 3px 4px;
-  padding: 6px 8px;
+  gap: 3px;
+  padding: 6px 7px;
   border-radius: 11px;
   background: rgba(var(--theme-primary-rgb, 4, 120, 87), 0.045);
   border: 1px solid rgba(var(--theme-primary-rgb, 4, 120, 87), 0.12);
   margin-bottom: 7px;
-  font-size: 11.5px;
+  font-size: 11px;
   line-height: 1.35;
   color: #667770;
   font-variant-numeric: tabular-nums;
+  overflow: hidden;
 }
 
-@container (max-width: 300px) {
+@container (max-width: 348px) {
+  .today-progress-strip {
+    font-size: 10.5px;
+    padding: 5.5px 6px;
+    gap: 2px;
+  }
+
+  .today-progress-item {
+    gap: 1.5px;
+  }
+}
+
+@container (max-width: 320px) {
   .bag-mini-label {
     gap: 2px;
     font-size: 10.5px;
@@ -505,9 +521,9 @@
   }
 
   .today-progress-strip {
-    font-size: 9.5px;
+    font-size: 9.8px;
     padding: 5px 5px;
-    gap: 2px 2px;
+    gap: 2px;
   }
 
   .today-progress-item {
@@ -519,11 +535,20 @@
   }
 }
 
+@container (max-width: 286px) {
+  .today-progress-strip {
+    font-size: 9px;
+    padding: 5px 4px;
+    gap: 1px;
+  }
+}
+
 .today-progress-item {
   display: inline-flex;
   align-items: baseline;
   gap: 2px;
   white-space: nowrap;
+  flex: none;
   cursor: default;
 }
 
@@ -540,6 +565,7 @@
 }
 
 .account-meta-foot {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
