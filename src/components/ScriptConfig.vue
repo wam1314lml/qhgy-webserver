@@ -9,81 +9,74 @@
         <div class="add-text">添加游戏账号</div>
       </div>
       <template v-else>
-        <div v-for="account in orderedAccounts" :key="account.id" class="account-card">
+        <div
+          v-for="account in orderedAccounts"
+          :key="account.id"
+          class="account-card"
+          :class="{
+            'is-offline': hasAccountRecord(account) && !getAccountOnlineStatus(account),
+            'is-expired': isAccountExpired(account),
+          }"
+        >
+          <div class="account-card-bg-layer" aria-hidden="true">
+            <img
+              class="account-card-watermark"
+              :src="getAccountCardWatermark(account.id)"
+              alt=""
+              loading="lazy"
+            />
+          </div>
+
           <div class="account-header">
-            <div class="account-name">
-              {{ formatAccountCardTitle(account) }}
-              <span v-if="!hasAccountRecord(account)" class="account-state-pending">状态待同步</span>
-              <!-- 支付宝授权状态（platform===1） -->
-              <template v-if="account.platform === 1">
-                <span
-                  v-if="getAlipayTokenStatus(account)?.state === 'expired'"
-                  class="alipay-token-tag alipay-token-expired"
-                  >支付宝授权已过期</span
-                >
-                <span
-                  v-else-if="getAlipayTokenStatus(account)?.state === 'ok'"
-                  class="alipay-token-tag alipay-token-ok"
-                  >支付宝码有效期剩余 {{ getAlipayTokenStatus(account)?.timeLeft }}</span
-                >
-              </template>
+            <div class="account-avatar" :class="{ 'is-fallback': !getAccountAvatarUrl(account) }">
+              <img
+                v-if="getAccountAvatarUrl(account)"
+                :src="getAccountAvatarUrl(account)"
+                :alt="`${formatAccountCardTitle(account)}的头像`"
+                loading="lazy"
+                @error="markAvatarBroken(getAccountAvatarUrl(account))"
+              />
+              <span v-else class="account-avatar-fallback" aria-hidden="true">
+                {{ getAccountFallbackInitial(formatAccountCardTitle(account)) }}
+              </span>
             </div>
-            <div class="account-header-right">
-              <div class="server-line">
-                <img
-                  v-if="account.platform === 1"
-                  src="/icons/alipay.svg"
-                  width="18"
-                  class="v-sub"
-                />
-                <img
-                  v-if="account.platform === 2"
-                  src="/icons/douyin.svg"
-                  width="18"
-                  class="v-sub"
-                />
-                <img
-                  v-if="account.platform === 3"
-                  src="/icons/wechat.svg"
-                  width="18"
-                  class="v-sub"
-                />
-                <span
-                  v-if="account.platform === 4"
-                  class="mobile-sms-platform-tag"
-                >手机</span>
-                {{ account.server_name || account.server_id }}
-              </div>
-              <div class="account-menu">
-                <a-dropdown trigger="click">
-                  <a-tooltip
-                    v-if="account.id === expiredTooltipAccountId"
-                    :open="expiredTooltipOpen"
-                    placement="bottomRight"
-                    :overlayStyle="expiredTooltipOuterStyle"
-                    :overlayInnerStyle="expiredTooltipInnerStyle"
-                    :getPopupContainer="getTooltipContainer"
-                    arrow-point-at-center
-                    destroy-tooltip-on-hide
-                    :auto-adjust-overflow="false"
-                  >
-                    <template #title>
-                      {{ expiredTooltipText }}
-                      <button type="button" class="dismiss-expired-tooltip" @click.stop="dismissExpiredTooltip">
-                        不再提醒
-                      </button>
-                    </template>
-                    <a-button
-                      class="menu-button"
-                      shape="circle"
-                      type="text"
-                      :data-account-id="account.id"
-                      :icon="h(MoreOutlined)"
-                    >
-                    </a-button>
-                  </a-tooltip>
+
+            <div class="account-name-row">
+              <a-tooltip :title="formatAccountCardTitle(account)" :trigger="['hover', 'click']">
+                <span class="account-name-text">{{ formatAccountCardTitle(account) }}</span>
+              </a-tooltip>
+              <span
+                class="account-status-pill"
+                :class="`is-${getAccountStatusBadge(account).tone}`"
+                role="status"
+                :aria-label="getAccountStatusLabel(account)"
+                :title="getAccountStatusLabel(account)"
+              >
+                <i class="account-status-dot" aria-hidden="true"></i>
+                <span>{{ getAccountStatusBadge(account).text }}</span>
+              </span>
+            </div>
+
+            <div class="account-menu">
+              <a-dropdown trigger="click">
+                <a-tooltip
+                  v-if="account.id === expiredTooltipAccountId"
+                  :open="expiredTooltipOpen"
+                  placement="bottomRight"
+                  :overlayStyle="expiredTooltipOuterStyle"
+                  :overlayInnerStyle="expiredTooltipInnerStyle"
+                  :getPopupContainer="getTooltipContainer"
+                  arrow-point-at-center
+                  destroy-tooltip-on-hide
+                  :auto-adjust-overflow="false"
+                >
+                  <template #title>
+                    {{ expiredTooltipText }}
+                    <button type="button" class="dismiss-expired-tooltip" @click.stop="dismissExpiredTooltip">
+                      不再提醒
+                    </button>
+                  </template>
                   <a-button
-                    v-else
                     class="menu-button"
                     shape="circle"
                     type="text"
@@ -91,184 +84,232 @@
                     :icon="h(MoreOutlined)"
                   >
                   </a-button>
-                  <template #overlay>
-                    <a-menu @click="(e: any) => handleMenuClick(e, account)">
-                      <a-menu-item key="extend">
-                        <template #icon>
-                          <PlusOutlined />
-                        </template>
-                        增加配额
-                      </a-menu-item>
-                      <a-menu-item
-                        v-if="canActivateTrial(account)"
-                        key="activateTrial"
-                        class="trial-item"
-                      >
-                        <template #icon>
-                          <GiftOutlined />
-                        </template>
-                        开通试用
-                      </a-menu-item>
-                      <a-menu-item v-if="account.platform === 1" key="alipayRescan">
-                        <template #icon>
-                          <SyncOutlined />
-                        </template>
-                        三十天扫码保持（防掉线）
-                      </a-menu-item>
-                      <a-menu-item v-if="account.platform === 2" key="douyinReauth">
-                        <template #icon>
-                          <SyncOutlined />
-                        </template>
-                        抖音小程序重新扫码
-                      </a-menu-item>
-                      <a-menu-item v-if="account.platform === 4" key="mobileSmsReauth">
-                        <template #icon>
-                          <SyncOutlined />
-                        </template>
-                        手机验证码更新Token
-                      </a-menu-item>
-                      <a-menu-item
-                        v-if="account.platform !== 1 && account.platform !== 2 && account.platform !== 4"
-                        key="updatePassword"
-                      >
-                        <template #icon>
-                          <LockOutlined />
-                        </template>
-                        更新游戏密码
-                      </a-menu-item>
-                      <!-- :disabled="
-                      !(
-                        batchBusy || operatingAccounts.has(account.id) ||
-                        getAccountStartedStatus(account) ||
-                        !hasAccountRecord(account) ||
-                        !account.expire_time ||
-                        new Date(account.expire_time) < new Date()
-                      )
-                    " -->
-                      <a-menu-item
-                        :disabled="batchBusy || operatingAccounts.has(account.id)"
-                        key="delete"
-                        class="delete-item"
-                      >
-                        <template #icon>
-                          <DeleteOutlined />
-                        </template>
-                        删除角色
-                      </a-menu-item>
-                    </a-menu>
-                  </template>
-                </a-dropdown>
-              </div>
+                </a-tooltip>
+                <a-button
+                  v-else
+                  class="menu-button"
+                  shape="circle"
+                  type="text"
+                  :data-account-id="account.id"
+                  :icon="h(MoreOutlined)"
+                >
+                </a-button>
+                <template #overlay>
+                  <a-menu @click="(e: any) => handleMenuClick(e, account)">
+                    <a-menu-item key="extend">
+                      <template #icon>
+                        <PlusOutlined />
+                      </template>
+                      增加配额
+                    </a-menu-item>
+                    <a-menu-item
+                      v-if="canActivateTrial(account)"
+                      key="activateTrial"
+                      class="trial-item"
+                    >
+                      <template #icon>
+                        <GiftOutlined />
+                      </template>
+                      开通试用
+                    </a-menu-item>
+                    <a-menu-item v-if="account.platform === 1" key="alipayRescan">
+                      <template #icon>
+                        <SyncOutlined />
+                      </template>
+                      三十天扫码保持（防掉线）
+                    </a-menu-item>
+                    <a-menu-item v-if="account.platform === 2" key="douyinReauth">
+                      <template #icon>
+                        <SyncOutlined />
+                      </template>
+                      抖音小程序重新扫码
+                    </a-menu-item>
+                    <a-menu-item v-if="account.platform === 4" key="mobileSmsReauth">
+                      <template #icon>
+                        <SyncOutlined />
+                      </template>
+                      手机验证码更新Token
+                    </a-menu-item>
+                    <a-menu-item
+                      v-if="account.platform !== 1 && account.platform !== 2 && account.platform !== 4"
+                      key="updatePassword"
+                    >
+                      <template #icon>
+                        <LockOutlined />
+                      </template>
+                      更新游戏密码
+                    </a-menu-item>
+                    <a-menu-item
+                      :disabled="batchBusy || operatingAccounts.has(account.id)"
+                      key="delete"
+                      class="delete-item"
+                    >
+                      <template #icon>
+                        <DeleteOutlined />
+                      </template>
+                      删除角色
+                    </a-menu-item>
+                  </a-menu>
+                </template>
+              </a-dropdown>
+            </div>
+
+            <div class="account-sub-row">
+              <a-tooltip
+                :title="`${account.server_name || account.server_id} · 游戏账号：${formatGameAccountName(account)}`"
+                :trigger="['hover', 'click']"
+              >
+                <div class="account-sub-meta">
+                  <img
+                    v-if="account.platform === 1"
+                    src="/icons/alipay.svg"
+                    width="15"
+                    height="15"
+                    class="platform-ico"
+                    alt="支付宝"
+                  />
+                  <img
+                    v-if="account.platform === 2"
+                    src="/icons/douyin.svg"
+                    width="15"
+                    height="15"
+                    class="platform-ico"
+                    alt="抖音"
+                  />
+                  <img
+                    v-if="account.platform === 3"
+                    src="/icons/wechat.svg"
+                    width="15"
+                    height="15"
+                    class="platform-ico"
+                    alt="微信"
+                  />
+                  <span
+                    v-if="account.platform === 4"
+                    class="mobile-sms-platform-tag"
+                  >手机</span>
+                  <span class="account-server-text">{{ account.server_name || account.server_id }}</span>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <span class="account-uid-text">{{ formatGameAccountName(account) }}</span>
+                </div>
+              </a-tooltip>
+              <a-tooltip
+                v-if="account.platform === 1"
+                :title="
+                  getAlipayTokenStatus(account)?.state === 'expired'
+                    ? '支付宝授权已过期，请重扫'
+                    : getAlipayTokenStatus(account)?.state === 'no_record'
+                      ? '未读取到最新支付宝授权，请重扫'
+                      : `支付宝码有效期剩余 ${getAlipayTokenStatus(account)?.timeLeft}`
+                "
+                :trigger="['hover', 'click']"
+              >
+                <span
+                  class="alipay-token-tag"
+                  :class="
+                    getAlipayTokenStatus(account)?.state === 'expired'
+                      ? 'alipay-token-expired'
+                      : getAlipayTokenStatus(account)?.state === 'no_record'
+                        ? 'alipay-token-warn'
+                        : 'alipay-token-ok'
+                  "
+                  tabindex="0"
+                >
+                  <template v-if="getAlipayTokenStatus(account)?.state === 'expired'">授权已过期</template>
+                  <template v-else-if="getAlipayTokenStatus(account)?.state === 'no_record'">授权待重扫</template>
+                  <template v-else>有效期:{{ getAlipayTokenStatus(account)?.timeLeft }}</template>
+                </span>
+              </a-tooltip>
             </div>
           </div>
 
-          <div class="game-account-line">游戏账号：{{ formatGameAccountName(account) }}</div>
-
           <div class="account-info">
-            <div class="stats-grid resource-stats">
-              <div class="stat-item compact">
-                <span class="stat-label">等级</span>
-                <span class="stat-value">{{ getAccountGameData(account).level }}</span>
-              </div>
-              <div class="stat-item compact">
-                <span class="stat-label">水滴</span>
-                <span class="stat-value">{{ getAccountGameData(account).water }}</span>
-              </div>
-              <div class="stat-item compact">
-                <span class="stat-label">勾玉</span>
-                <span class="stat-value">{{ getAccountGameData(account).diamond }}</span>
-              </div>
-              <div class="stat-item compact">
-                <span class="stat-label">金币</span>
-                <span class="stat-value">{{
-                  formatGoldAmount(getAccountGameData(account).gold)
-                }}</span>
-              </div>
-            </div>
-            <div class="stats-grid task-stats">
-              <div class="stat-item compact">
-                <span class="stat-label">加速卡</span>
-                <span class="stat-value">{{ getAccountGameData(account).speedCard }}</span>
-              </div>
-              <div class="stat-item compact">
-                <span class="stat-label">雇佣书</span>
-                <span class="stat-value">{{ getAccountGameData(account).hireBook }}</span>
-              </div>
-              <div class="stat-item compact">
-                <span class="stat-label">珍珠</span>
-                <span class="stat-value">{{ getAccountGameData(account).pearl }}</span>
-              </div>
-            </div>
-            <div class="stats-grid task-stats">
-              <div class="stat-item compact">
-                <span class="stat-label">果园币</span>
-                <span class="stat-value">{{ getAccountGameData(account).floralCoin }}</span>
-              </div>
-              <div class="stat-item compact">
-                <span class="stat-label">喵币</span>
-                <span class="stat-value">{{ getAccountGameData(account).meowCoin }}</span>
-              </div>
+            <AccountLevelBar :attrs="account.record?.record?.playerAttrs" :now="alipayTokenNow" />
 
+            <!-- 核心资产三格微卡：水滴 / 勾玉 / 金币 -->
+            <div class="core-assets-grid" aria-label="核心资产">
+              <a-tooltip
+                v-for="item in getAccountCardSections(account).coreAssets"
+                :key="item.label"
+                :title="`${item.label}：${item.raw}`"
+                :trigger="['hover', 'click']"
+              >
+                <div class="core-asset-tile" :class="`is-${item.tone}`" tabindex="0">
+                  <span class="core-asset-label">
+                    <img
+                      v-if="item.icon && !brokenItemIcons.has(item.icon)"
+                      class="core-asset-icon"
+                      :src="item.icon"
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      @error="markItemIconBroken(item.icon)"
+                    />
+                    <i v-else class="core-asset-dot" aria-hidden="true"></i>
+                    <span>{{ item.label }}</span>
+                  </span>
+                  <strong class="core-asset-value">{{ item.value }}</strong>
+                </div>
+              </a-tooltip>
             </div>
-            <div class="stats-grid task-stats">
-              <div class="stat-item compact">
-                <span class="stat-label">居民订单</span>
-                <span class="stat-value">{{ getAccountGameData(account).flowerFinish }}</span>
-              </div>
-              <div class="stat-item compact">
-                <span class="stat-label">绸缎订单</span>
-                <span class="stat-value">{{ getAccountGameData(account).satinFinish }}</span>
-              </div>
-              <div class="stat-item compact">
-                <span class="stat-label">建材订单</span>
-                <span class="stat-value">{{ getAccountGameData(account).decorateFinish }}</span>
-              </div>
+
+            <!-- 背包道具与果灵 3x2 对齐微矩阵 -->
+            <div class="bag-mini-grid" aria-label="道具与果灵">
+              <a-tooltip
+                v-for="item in getAccountCardSections(account).bagItems"
+                :key="item.label"
+                :title="item.tooltip"
+                :trigger="['hover', 'click']"
+              >
+                <div class="bag-mini-cell" tabindex="0">
+                  <span class="bag-mini-label">
+                    <img
+                      v-if="item.icon && !brokenItemIcons.has(item.icon)"
+                      class="bag-mini-icon"
+                      :src="item.icon"
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      @error="markItemIconBroken(item.icon)"
+                    />
+                    <span>{{ item.shortLabel }}</span>
+                  </span>
+                  <strong class="bag-mini-value" :class="{ 'is-pending': item.pending }">{{ item.value }}</strong>
+                </div>
+              </a-tooltip>
             </div>
-            <div class="stats-grid task-stats">
-              <div class="stat-item compact">
-                <span class="stat-label">顾客订单</span>
-                <span class="stat-value">{{ getAccountGameData(account).customerFinish }}</span>
-              </div>
-              <div class="stat-item compact">
-                <span class="stat-label">团单数量</span>
-                <span class="stat-value">{{ getAccountGameData(account).teamOrderSubmit }}</span>
-              </div>
-              <div class="stat-item compact">
-                <span class="stat-label">团单今日经验</span>
-                <span class="stat-value">{{
-                  formatTeamOrderExp(getAccountGameData(account).teamOrderExp)
-                }}</span>
-              </div>
+
+            <!-- 今日订单与团单进度带 -->
+            <div class="today-progress-strip" aria-label="今日订单与团单进度">
+              <a-tooltip
+                v-for="item in getAccountCardSections(account).todayItems"
+                :key="item.label"
+                :title="item.tooltip"
+                :trigger="['hover', 'click']"
+              >
+                <span class="today-progress-item" tabindex="0">
+                  <span class="today-progress-label">{{ item.shortLabel }}</span>
+                  <strong class="today-progress-value">{{ item.value }}</strong>
+                  <em v-if="item.extra" class="today-progress-extra">{{ item.extra }}</em>
+                </span>
+              </a-tooltip>
             </div>
-            <AccountGuildSummary :record="account.record?.record?.guild" :online="getAccountGameData(account).isOnline" :race="getAccountGameData(account)" />
-            <div class="flex justify-end items-baseline info-line expire-line">
-              <div>
-                到期时间：<span
-                  :style="{
-                    color: isAccountExpired(account) ? '#ff4d4f' : 'inherit',
-                  }"
-                >
+
+            <AccountGuildSummary :record="account.record?.record?.guild" :online="getAccountOnlineStatus(account)" :race="getAccountGameData(account)" />
+            <div class="account-meta-foot">
+              <span v-if="getAccountGuildId(account)" class="guild-id-foot">ID {{ getAccountGuildId(account) }}</span>
+              <span class="expire-foot">
+                到期：<span :class="{ 'is-expired-text': isAccountExpired(account) }">
                   {{ formatExpireTime(account.expire_time) }}
                 </span>
-              </div>
+              </span>
             </div>
           </div>
 
           <div class="account-actions">
-            <div
-              :class="`status-indicator ${!hasAccountRecord(account) ? 'unknown' : getAccountStartedStatus(account) ? 'online' : 'offline'}`"
-              role="status"
-              :aria-label="getAccountStatusLabel(account)"
-              :title="getAccountStatusLabel(account)"
-              :style="{
-                backgroundColor: hasAccountRecord(account)
-                  ? getStatusColor(account.status, getAccountStartedStatus(account))
-                  : '#d48806',
-              }"
-            ></div>
             <!-- 启动按钮 -->
             <a-button
-              :class="`action-button secondary ${
+              :class="`action-button action-start ${
                 !account.expire_time || new Date(account.expire_time) < new Date() ? 'disabled' : ''
               }`"
               @click="handleToggleAccount(account.id, 'inactive')"
@@ -281,20 +322,20 @@
               "
               type="primary"
             >
-              启动
+              <span>启动</span>
             </a-button>
             <!-- 停止按钮 -->
             <a-button
-              class="action-button secondary"
+              class="action-button action-stop"
               @click="handleToggleAccount(account.id, 'active')"
               :disabled="batchBusy || operatingAccounts.has(account.id) || !getAccountStartedStatus(account)"
               type="primary"
               danger
             >
-              停止
+              <span>停止</span>
             </a-button>
             <a-button
-              :class="`action-button secondary ${
+              :class="`action-button action-log ${
                 !account.expire_time || new Date(account.expire_time) < new Date() ? 'disabled' : ''
               }`"
               @click="handleViewLogs(account.id)"
@@ -304,7 +345,7 @@
               查看日志
             </a-button>
             <a-button
-              class="action-button secondary"
+              class="action-button action-config"
               @click="handleConfigAccount(account.id)"
               type="primary"
             >
@@ -784,6 +825,7 @@ import AccountCardOrderModal, { type AccountCardOrderItem } from './AccountCardO
 import { useAccountCardOrder } from '../utils/useAccountCardOrder'
 import AccountCardPositionButton from './AccountCardPositionButton.vue'
 import AccountGuildSummary from './AccountGuildSummary.vue'
+import AccountLevelBar from './AccountLevelBar.vue'
 import BatchAccountActions from './BatchAccountActions.vue'
 import RedeemUploadDialog from '../features/redeem-upload/RedeemUploadDialog.vue'
 import { ref, onMounted, onUnmounted, watch, onBeforeUnmount, h, computed, nextTick } from 'vue'
@@ -826,7 +868,14 @@ import {
 import { isMobileSmsReauthRequired } from '../utils/mobileSmsLogin'
 import { updateUserBalance } from '../utils/userUtils'
 import { fetchPlayerRecordsWithRetry, hasPlayerRecordState, isAccountAlreadyRunning } from '../utils/playerRecordRetry'
-import { getTeamOrderDay, getNextTeamOrderDayDelay, getTodayTeamOrderStats } from '../utils/teamOrderStats'
+import { getTeamOrderDay, getNextTeamOrderDayDelay, getTodayTeamOrderStats, getTodayElvesStats } from '../utils/teamOrderStats'
+import { accountGuild } from '../utils/accountGuild'
+import {
+  extractAccountAvatarId,
+  resolveAccountAvatarUrl,
+  getAccountFallbackInitial,
+  getAccountCardWatermark,
+} from '../utils/accountAvatar'
 
 // 基础账户信息接口
 interface GameAccount {
@@ -981,6 +1030,11 @@ const getAccountGameData = (account: GameAccount) => {
     customerFinish: 0,
     teamOrderSubmit: 0,
     teamOrderExp: 0,
+    hasElvesStats: false,
+    elvesHarvest: 0,
+    elvesHarvestMax: 0,
+    elvesSteal: 0,
+    elvesStealMax: 0,
     isStarted: false,
     isOnline: false,
   }
@@ -988,7 +1042,7 @@ const getAccountGameData = (account: GameAccount) => {
   if (!account.record) return empty
 
   const isStarted = account.record.isStarted || false
-  const isOnline = account.record.isOnline || false
+  const isOnline = getAccountOnlineStatus(account)
 
   const gameRecordDetails = account.record.record as any
 
@@ -998,6 +1052,7 @@ const getAccountGameData = (account: GameAccount) => {
   const orders = gameRecordDetails.orderStats || {}
   const fmlRace = gameRecordDetails.fmlRace || {}
   const teamOrder = gameRecordDetails.teamOrder || {}
+  const elvesStats = gameRecordDetails.elvesStats || null
 
   return {
     level: attrs.level ?? 0,
@@ -1016,8 +1071,9 @@ const getAccountGameData = (account: GameAccount) => {
     satinFinish: orders.satinFinish ?? 0,
     customerFinish: orders.customerFinish ?? 0,
     ...getTodayTeamOrderStats(teamOrder, teamOrderDay.value),
+    ...getTodayElvesStats(elvesStats, teamOrderDay.value),
     isStarted,
-    isOnline: gameRecordDetails.isOnline || isOnline,
+    isOnline,
   }
 }
 
@@ -1031,9 +1087,111 @@ const getAccountStartedStatus = (account: GameAccount): boolean => {
   return account.record?.isStarted || false
 }
 
+const getAccountOnlineStatus = (account: GameAccount): boolean => {
+  return (
+    getAccountStartedStatus(account) &&
+    account.record?.isReconnect !== true &&
+    (account.record?.record?.isOnline === true || account.record?.isOnline === true)
+  )
+}
+
 const getAccountStatusLabel = (account: GameAccount): string => {
   if (!hasAccountRecord(account)) return '状态待同步'
-  return getAccountStartedStatus(account) ? '已启用' : '未启用'
+  if (!getAccountStartedStatus(account)) return '已停止'
+  if (account.record?.isReconnect) return '等待重连'
+  return getAccountOnlineStatus(account) ? '在线' : '已启动，等待连接或状态同步'
+}
+
+const getAccountStatusBadge = (account: GameAccount): { text: string; tone: 'online' | 'offline' | 'warn' } => {
+  if (!hasAccountRecord(account)) return { text: '待同步', tone: 'warn' }
+  if (!getAccountStartedStatus(account)) return { text: '已停止', tone: 'offline' }
+  if (account.record?.isReconnect) return { text: '待重连', tone: 'warn' }
+  return getAccountOnlineStatus(account) ? { text: '运行中', tone: 'online' } : { text: '同步中', tone: 'warn' }
+}
+
+const getAccountGuildId = (account: GameAccount): string => {
+  return accountGuild(account.record?.record?.guild).id || ''
+}
+
+const brokenAvatars = ref<Set<string>>(new Set())
+
+const getAccountAvatarUrl = (account: GameAccount): string => {
+  const avatarId = extractAccountAvatarId(account.record?.record)
+  const url = resolveAccountAvatarUrl(avatarId)
+  if (!url || brokenAvatars.value.has(url)) return ''
+  return url
+}
+
+const markAvatarBroken = (url: string) => {
+  if (!url || brokenAvatars.value.has(url)) return
+  brokenAvatars.value = new Set([...brokenAvatars.value, url])
+}
+
+const CARD_ITEM_ICONS = {
+  water: '/game-items/qhgy/5.png',
+  diamond: '/game-items/qhgy/1.png',
+  gold: '/game-items/qhgy/2.png',
+  speedCard: '/game-items/qhgy/1010.png',
+  hireBook: '/game-items/qhgy/1014.png',
+  pearl: '/game-items/qhgy/17.png',
+  floralCoin: '/game-items/qhgy/1101.png',
+  elvesHarvest: '/game-items/qhgy/1011.png',
+  elvesSteal: '/game-items/qhgy/1107.png',
+} as const
+
+const brokenItemIcons = ref<Set<string>>(new Set())
+
+const markItemIconBroken = (url: string) => {
+  if (!url || brokenItemIcons.value.has(url)) return
+  brokenItemIcons.value = new Set([...brokenItemIcons.value, url])
+}
+
+const formatCompactCount = (value: number | string | null | undefined): string => {
+  const num = Number(value ?? 0)
+  if (!Number.isFinite(num)) return String(value ?? '0')
+  if (num >= 100000000) return `${parseFloat((num / 100000000).toFixed(2))}亿`
+  if (num >= 10000) return `${parseFloat((num / 10000).toFixed(1))}万`
+  return num.toLocaleString('zh-CN')
+}
+
+const formatRawNumber = (value: number | string | null | undefined): string => {
+  const num = Number(value ?? 0)
+  return Number.isFinite(num) ? num.toLocaleString('zh-CN') : String(value ?? '0')
+}
+
+const getAccountCardSections = (account: GameAccount) => {
+  const data = getAccountGameData(account)
+  const teamExpText = formatTeamOrderExp(data.teamOrderExp)
+  const elvesHarvestValue = data.hasElvesStats ? `${data.elvesHarvest}/${data.elvesHarvestMax}` : '—'
+  const elvesStealValue = data.hasElvesStats ? `${data.elvesSteal}/${data.elvesStealMax}` : '—'
+  return {
+    coreAssets: [
+      { label: '水滴', raw: formatRawNumber(data.water), value: formatCompactCount(data.water), tone: 'water', icon: CARD_ITEM_ICONS.water },
+      { label: '勾玉', raw: formatRawNumber(data.diamond), value: formatCompactCount(data.diamond), tone: 'diamond', icon: CARD_ITEM_ICONS.diamond },
+      { label: '金币', raw: formatRawNumber(data.gold), value: formatGoldAmount(data.gold), tone: 'gold', icon: CARD_ITEM_ICONS.gold },
+    ],
+    bagItems: [
+      { label: '加速卡', shortLabel: '加速卡', value: formatCompactCount(data.speedCard), tooltip: `加速卡：${formatRawNumber(data.speedCard)}`, icon: CARD_ITEM_ICONS.speedCard, pending: false },
+      { label: '雇佣书', shortLabel: '雇佣书', value: formatCompactCount(data.hireBook), tooltip: `雇佣书：${formatRawNumber(data.hireBook)}`, icon: CARD_ITEM_ICONS.hireBook, pending: false },
+      { label: '珍珠', shortLabel: '珍珠', value: formatCompactCount(data.pearl), tooltip: `珍珠：${formatRawNumber(data.pearl)}`, icon: CARD_ITEM_ICONS.pearl, pending: false },
+      { label: '果园币', shortLabel: '果园币', value: formatCompactCount(data.floralCoin), tooltip: `果园币（百果券）：${formatRawNumber(data.floralCoin)}`, icon: CARD_ITEM_ICONS.floralCoin, pending: false },
+      { label: '果灵', shortLabel: '果灵', value: elvesHarvestValue, tooltip: data.hasElvesStats ? `今日收获果灵：${elvesHarvestValue}` : '今日果灵进度待脚本同步', icon: CARD_ITEM_ICONS.elvesHarvest, pending: !data.hasElvesStats },
+      { label: '偷取果灵', shortLabel: '偷果灵', value: elvesStealValue, tooltip: data.hasElvesStats ? `今日偷取果灵：${elvesStealValue}` : '今日偷取果灵进度待脚本同步', icon: CARD_ITEM_ICONS.elvesSteal, pending: !data.hasElvesStats },
+    ],
+    todayItems: [
+      { label: '居民订单', shortLabel: '居民', value: String(data.flowerFinish), extra: '', tooltip: `居民订单：${data.flowerFinish}` },
+      { label: '绸缎订单', shortLabel: '绸缎', value: String(data.satinFinish), extra: '', tooltip: `绸缎订单：${data.satinFinish}` },
+      { label: '建材订单', shortLabel: '建材', value: String(data.decorateFinish), extra: '', tooltip: `建材订单：${data.decorateFinish}` },
+      { label: '顾客订单', shortLabel: '顾客', value: String(data.customerFinish), extra: '', tooltip: `顾客订单：${data.customerFinish}` },
+      {
+        label: '团单统计',
+        shortLabel: '团单',
+        value: String(data.teamOrderSubmit),
+        extra: data.teamOrderExp > 0 ? `+${teamExpText}` : '',
+        tooltip: `团单数量：${data.teamOrderSubmit}｜团单今日经验：${data.teamOrderExp.toLocaleString('zh-CN')}`,
+      },
+    ],
+  }
 }
 
 const getExpiryDaysLeft = (account: GameAccount): number | null => {
@@ -1055,6 +1213,9 @@ const getExpiryDaysLeft = (account: GameAccount): number | null => {
  *   { state: 'no_record' }        - 没有 record 或没有 7dayTokenRescanTime
  *   { state: 'ok', daysLeft: N }  - 正常，N = 距到期剩余天数（30天有效期）
  */
+const alipayTokenNow = ref(Date.now())
+let alipayTokenTimer: number | null = null
+
 const getAlipayTokenStatus = (account: GameAccount) => {
   if (account.platform !== 1) return null
   if (!account.record) return { state: 'no_record' as const }
@@ -1068,13 +1229,17 @@ const getAlipayTokenStatus = (account: GameAccount) => {
   const rawTime = gameRecord['7dayTokenRescanTime']
   if (!rawTime) return { state: 'no_record' as const }
 
-  const ts = typeof rawTime === 'number' ? rawTime : new Date(rawTime).getTime()
-  if (!ts || Number.isNaN(ts)) return { state: 'no_record' as const }
+  const numericTime = typeof rawTime === 'number' ? rawTime
+    : typeof rawTime === 'string' && /^\d+$/.test(rawTime) ? Number(rawTime) : NaN
+  const ts = Number.isFinite(numericTime)
+    ? (numericTime < 1e12 ? numericTime * 1000 : numericTime)
+    : typeof rawTime === 'string' ? Date.parse(rawTime) : NaN
+  if (!Number.isFinite(ts) || ts <= 0) return { state: 'no_record' as const }
 
   const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
   const expireTs = ts + THIRTY_DAYS_MS
-  const diffMs = expireTs - Date.now()
-  if (diffMs <= 0) return { state: 'ok' as const, timeLeft: '0m' }
+  const diffMs = expireTs - alipayTokenNow.value
+  if (diffMs <= 0) return { state: 'expired' as const }
   const totalMinutes = Math.floor(diffMs / (1000 * 60))
   const days = Math.floor(totalMinutes / (60 * 24))
   const hours = Math.floor((totalMinutes % (60 * 24)) / 60)
@@ -3375,6 +3540,10 @@ onMounted(async () => {
   window.addEventListener('pageshow', refreshVisibleAccountStates)
   window.addEventListener('activityAccountsUpdated', refreshVisibleAccountStates)
   refreshTeamOrderDay()
+  alipayTokenNow.value = Date.now()
+  alipayTokenTimer = window.setInterval(() => {
+    alipayTokenNow.value = Date.now()
+  }, 60_000)
   document.addEventListener('visibilitychange', refreshTeamOrderDay)
   window.addEventListener('pageshow', refreshTeamOrderDay)
   // 检测上一页是否为登录页，如果是则打开悬浮按钮组
@@ -3405,6 +3574,8 @@ onUnmounted(() => {
   window.removeEventListener('activityAccountsUpdated', refreshVisibleAccountStates)
   if (teamOrderDayTimer !== null) window.clearTimeout(teamOrderDayTimer)
   teamOrderDayTimer = null
+  if (alipayTokenTimer !== null) window.clearInterval(alipayTokenTimer)
+  alipayTokenTimer = null
   document.removeEventListener('visibilitychange', refreshTeamOrderDay)
   window.removeEventListener('pageshow', refreshTeamOrderDay)
   // 清除所有定时器
@@ -3582,35 +3753,6 @@ const saveCardPosition = (payload: { order: number[]; resetToDefault: boolean })
 .account-fab :deep(> .ant-float-btn .ant-float-btn-content) { padding: 4px; gap: 2px; }
 .account-fab :deep(> .ant-float-btn .ant-float-btn-icon) { margin: 0; height: 18px; font-size: 18px; line-height: 18px; }
 .account-fab :deep(> .ant-float-btn .ant-float-btn-description) { margin: 0; font-size: 12px; line-height: 16px; white-space: nowrap; }
-
-/* 支付宝授权状态 tag */
-.alipay-token-tag {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: normal;
-  padding: 1px 6px;
-  border-radius: 4px;
-  margin-left: 6px;
-  vertical-align: middle;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  max-width: 100%;
-}
-.alipay-token-expired {
-  background: #fff1f0;
-  color: #ff4d4f;
-  border: 1px solid #ffccc7;
-}
-.alipay-token-warn {
-  background: #fffbe6;
-  color: #faad14;
-  border: 1px solid #ffe58f;
-}
-.alipay-token-ok {
-  background: #f6ffed;
-  color: #52c41a;
-  border: 1px solid #b7eb8f;
-}
 </style>
 
 <style>
@@ -3818,16 +3960,17 @@ li.ant-dropdown-menu-item.trial-item .anticon,
   .account-changelog-new { animation: none; }
 }
 .mobile-sms-platform-tag {
-  display: inline-block;
-  margin-right: 4px;
-  padding: 0 5px;
-  font-size: 11px;
-  line-height: 17px;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
   color: #08979c;
   background: #e6fffb;
   border: 1px solid #87e8de;
   border-radius: 4px;
-  vertical-align: middle;
 }
 
 .account-quick-tools-fab {

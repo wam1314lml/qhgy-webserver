@@ -24,3 +24,36 @@ export function getTodayTeamOrderStats(record: TeamOrderRecord | null | undefine
     teamOrderExp: isToday ? (record?.totalExp ?? 0) : 0,
   }
 }
+
+export interface ElvesStatsRecord {
+  date?: string
+  harvest?: number
+  harvestMax?: number
+  steal?: number
+  stealMax?: number
+}
+
+const toNonNegativeInt = (value: unknown): number => {
+  const num = Number(value)
+  return Number.isSafeInteger(num) && num >= 0 ? num : 0
+}
+
+export function getTodayElvesStats(record: ElvesStatsRecord | null | undefined, today: string) {
+  if (!record || typeof record !== 'object') {
+    return {
+      hasElvesStats: false,
+      elvesHarvest: 0,
+      elvesHarvestMax: 0,
+      elvesSteal: 0,
+      elvesStealMax: 0,
+    }
+  }
+  const isToday = record.date === today
+  return {
+    hasElvesStats: true,
+    elvesHarvest: isToday ? toNonNegativeInt(record.harvest) : 0,
+    elvesHarvestMax: toNonNegativeInt(record.harvestMax),
+    elvesSteal: isToday ? toNonNegativeInt(record.steal) : 0,
+    elvesStealMax: toNonNegativeInt(record.stealMax),
+  }
+}

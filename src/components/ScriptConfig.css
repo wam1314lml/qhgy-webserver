@@ -4,7 +4,7 @@
    ============================ */
 
 .script-config-container {
-  padding: 16px 12px;
+  padding: 0 12px 16px;
   width: 100%;
   min-width: 0;
   margin: 0 auto;
@@ -45,227 +45,533 @@
    ============================ */
 .accounts-grid {
   display: grid;
+  align-items: start;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 312px), 1fr));
   gap: 12px;
 }
 
 /* ============================
-   账号卡片
+   账号卡片（分层清晰琉璃卡，保持原列宽与每行卡片数量不变）
    ============================ */
 .account-card {
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  border-radius: 16px;
-  padding: 16px;
-  transition: all 0.3s ease;
-  animation: cardIn 0.4s ease-out;
+  border: 1px solid rgba(var(--theme-primary-rgb, 4, 120, 87), 0.16);
+  border-radius: 18px;
+  padding: 13px 13px 12px;
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
+  animation: cardIn 0.32s cubic-bezier(0.23, 1, 0.32, 1);
   position: relative;
-  /* overflow: hidden; */
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-}
-
-.account-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg,
-      transparent,
-      rgba(var(--theme-primary-rgb, 34, 197, 94), 0.8),
-      transparent);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.account-card:hover {
-  transform: translate(-4px, -4px);
-  background: rgba(255, 255, 255, 0.98);
-  border-color: rgba(var(--theme-primary-rgb, 34, 197, 94), 0.5);
   box-shadow:
-    6px 6px 0px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.45),
-    0 8px 24px rgba(0, 0, 0, 0.1);
+    0 10px 28px rgba(32, 68, 56, 0.07),
+    0 2px 6px rgba(15, 23, 42, 0.03);
 }
 
-.account-card:hover::before {
-  opacity: 1;
+.account-card.is-offline {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: rgba(132, 146, 140, 0.22);
 }
 
-.account-card.expired {
-  opacity: 0.6;
-  border-color: rgba(0, 0, 0, 0.06);
+.account-card-bg-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
 }
 
-.account-card.expired .account-name {
-  color: rgba(0, 0, 0, 0.35);
+.account-card-watermark {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  opacity: 0.09;
+  transform: rotate(10deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .account-card:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.98);
+    border-color: rgba(var(--theme-primary-rgb, 4, 120, 87), 0.38);
+    box-shadow:
+      0 16px 36px rgba(var(--theme-primary-rgb, 4, 120, 87), 0.14),
+      0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+}
+
+.account-card.expired,
+.account-card.is-expired {
+  border-color: rgba(207, 52, 70, 0.24);
 }
 
 /* ============================
-   账号头部
+   账号头部（头像 + 昵称状态 + 区服账号与有效期 + 菜单）
    ============================ */
 .account-header {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  row-gap: 3px;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 4px;
-}
-
-.account-name {
-  overflow-wrap: anywhere;
-  font-size: 15px;
-  font-weight: 600;
-  color: #1a1a1a;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  margin-bottom: 8px;
   min-width: 0;
-  flex: 1;
 }
 
-.account-header-right {
+.account-avatar {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  border: 1.5px solid rgba(var(--theme-primary-rgb, 4, 120, 87), 0.28);
+  background: linear-gradient(135deg, rgba(var(--theme-primary-rgb, 4, 120, 87), 0.12), rgba(248, 253, 250, 0.96));
+  box-shadow: 0 3px 10px rgba(var(--theme-primary-rgb, 4, 120, 87), 0.12);
+  display: grid;
+  place-items: center;
+}
+
+.account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.account-avatar-fallback {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--theme-primary-dark, #065f46);
+  line-height: 1;
+  user-select: none;
+}
+
+.account-name-row {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 6px;
-  flex-shrink: 0;
+  min-width: 0;
 }
 
-.game-account-line {
-  margin-bottom: 10px;
-  color: rgba(0, 0, 0, 0.55);
+.account-name-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f2e28;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  cursor: default;
+}
+
+.account-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7.5px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  flex: none;
+  cursor: default;
+}
+
+.account-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.account-status-pill.is-online {
+  background: #eaf8f0;
+  color: #198055;
+  border: 1px solid #bce8cf;
+}
+
+.account-status-pill.is-online .account-status-dot {
+  animation: pulse 2.2s ease-in-out infinite;
+}
+
+.account-status-pill.is-offline {
+  background: #f2f4f3;
+  color: #7c8983;
+  border: 1px solid #dfe5e2;
+}
+
+.account-status-pill.is-warn {
+  background: #fff8e6;
+  color: #b46d0c;
+  border: 1px solid #f5d896;
+}
+
+.account-sub-row {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  min-height: 19px;
+  gap: 6px;
+  min-width: 0;
+}
+
+.account-sub-meta {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 4.5px;
+  min-width: 0;
   font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
+  line-height: 1.35;
+  color: #6b7b74;
+  cursor: default;
+}
+
+.account-sub-meta .platform-ico {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: block;
+}
+
+.account-server-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: #4a5b54;
+}
+
+.account-sub-meta .meta-sep {
+  flex: none;
+  opacity: 0.55;
+}
+
+.account-uid-text {
+  flex: 1 3 0;
+  min-width: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #7a8a83;
+}
+
+.account-menu {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
 }
 
 .alipay-token-tag {
-  font-size: 11px;
-  font-weight: 500;
-  padding: 2px 8px;
-  border-radius: 10px;
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 17px;
+  padding: 0 6.5px;
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: default;
+  font-variant-numeric: tabular-nums;
 }
 
 .alipay-token-expired {
-  background: rgba(255, 77, 79, 0.15);
-  color: #ff7875;
-  border: 1px solid rgba(255, 77, 79, 0.3);
+  background: #fff1f2;
+  color: #cf3446;
+  border: 1px solid #fecdd3;
 }
 
 .alipay-token-warn {
-  background: rgba(250, 173, 20, 0.15);
-  color: #ffc53d;
-  border: 1px solid rgba(250, 173, 20, 0.3);
+  background: #fff8e6;
+  color: #b46d0c;
+  border: 1px solid #f5d896;
 }
 
 .alipay-token-ok {
-  background: rgba(var(--theme-primary-rgb, 34, 197, 94), 0.15);
-  color: var(--theme-primary, #22c55e);
-  border: 1px solid rgba(var(--theme-primary-rgb, 34, 197, 94), 0.3);
+  background: #eaf8f0;
+  color: #197b50;
+  border: 1px solid #bce8cf;
 }
 
 .menu-button {
-  color: rgba(0, 0, 0, 0.4) !important;
+  color: rgba(60, 82, 72, 0.5) !important;
+  width: 24px !important;
+  height: 24px !important;
+  margin-right: -4px;
 }
 
 .menu-button:hover {
-  color: #1a1a1a !important;
-  background: rgba(0, 0, 0, 0.06) !important;
+  color: #1f2e28 !important;
+  background: rgba(var(--theme-primary-rgb, 4, 120, 87), 0.08) !important;
 }
 
 /* ============================
-   账号信息
+   账号信息（核心资产 / 道具矩阵 / 今日进度 / 公会）
    ============================ */
 .account-info {
-  margin-bottom: 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  container-type: inline-size;
+  position: relative;
+  z-index: 2;
+  margin-bottom: 8px;
+  min-width: 0;
 }
 
-.info-line {
-  padding: 3px 0;
-  font-size: 13px;
-  line-height: 1.5;
+/* 第一层：核心资产 3 格轻色微卡 */
+.core-assets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 7px;
 }
 
-.server-line {
-  font-size: 12px;
-  font-weight: 600;
-  color: #1a1a1a;
+.core-asset-tile {
+  border-radius: 12px;
+  padding: 6.5px 9px;
+  min-width: 0;
+  cursor: default;
+  border: 1px solid rgba(var(--theme-primary-rgb, 4, 120, 87), 0.14);
+  background: linear-gradient(180deg, rgba(var(--theme-primary-rgb, 4, 120, 87), 0.045) 0%, rgba(var(--theme-primary-rgb, 4, 120, 87), 0.09) 100%);
+}
+
+.core-asset-tile.is-water {
+  background: linear-gradient(180deg, #f3faff 0%, #e8f5fe 100%);
+  border-color: rgba(56, 152, 224, 0.16);
+}
+
+.core-asset-tile.is-gold {
+  background: linear-gradient(180deg, #fffbf2 0%, #fdf4e1 100%);
+  border-color: rgba(217, 152, 46, 0.17);
+}
+
+.core-asset-label {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 4px;
-  white-space: nowrap;
-}
-
-.stats-line,
-.stat-label {
-  color: rgba(0, 0, 0, 0.55);
-  font-size: 12px;
-}
-
-.stats-line {
-  margin-bottom: 4px;
-}
-
-.stats-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px 12px;
-}
-
-.resource-stats {
-  margin-bottom: 8px;
-}
-
-.task-stats {
-  margin-bottom: 6px;
-}
-
-.stat-item {
-  display: flex;
-  align-items: baseline;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.25;
-}
-
-.stat-item.compact .stat-value {
+  color: #667770;
+  margin-bottom: 3px;
   white-space: nowrap;
 }
 
-.stat-label::after {
-  content: ':';
-  margin: 0 2px;
-  font-size: 14px;
-  font-weight: 700;
-  color: rgba(0, 0, 0, 0.72);
+.core-asset-icon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  flex: none;
+  display: block;
 }
 
-.stat-value {
-  color: rgba(0, 0, 0, 0.72);
+.core-asset-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--theme-primary, #047857);
+}
+
+.core-asset-tile.is-water .core-asset-dot {
+  background: #38bdf8;
+}
+
+.core-asset-tile.is-gold .core-asset-dot {
+  background: #e59e24;
+}
+
+.core-asset-value {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #1f2e28;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 第二层：背包道具与果灵 3x2 对齐微矩阵 */
+.bag-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px 6px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: rgba(244, 248, 246, 0.85);
+  border: 1px solid rgba(var(--theme-primary-rgb, 4, 120, 87), 0.09);
+  margin-bottom: 7px;
+}
+
+.bag-mini-cell {
+  text-align: center;
+  min-width: 0;
+  cursor: default;
+}
+
+.bag-mini-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  max-width: 100%;
+  font-size: 11px;
+  line-height: 1.25;
+  color: #6d7d76;
+  white-space: nowrap;
+}
+
+.bag-mini-icon {
+  width: 13.5px;
+  height: 13.5px;
+  object-fit: contain;
+  flex: none;
+  display: block;
+}
+
+.bag-mini-value {
+  display: block;
+  margin-top: 2.5px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #24352e;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bag-mini-value.is-pending {
+  color: #94a3b8;
   font-weight: 600;
 }
 
-.stat-item.compact {
-  letter-spacing: 0;
+/* 第三层：今日订单与团单进度条带 */
+.today-progress-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 4px;
+  padding: 6px 8px;
+  border-radius: 11px;
+  background: rgba(var(--theme-primary-rgb, 4, 120, 87), 0.045);
+  border: 1px solid rgba(var(--theme-primary-rgb, 4, 120, 87), 0.12);
+  margin-bottom: 7px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #667770;
+  font-variant-numeric: tabular-nums;
 }
 
-.order-total .stat-label::after {
-  font-size: 16px;
+@container (max-width: 300px) {
+  .bag-mini-label {
+    gap: 2px;
+    font-size: 10.5px;
+  }
+
+  .bag-mini-icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .today-progress-strip {
+    font-size: 9.5px;
+    padding: 5px 5px;
+    gap: 2px 2px;
+  }
+
+  .today-progress-item {
+    gap: 1px;
+  }
+
+  .today-progress-extra {
+    margin-left: 1px;
+  }
 }
 
-.expire-stat {
+.today-progress-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.today-progress-value {
+  font-weight: 700;
+  color: #24352e;
+}
+
+.today-progress-extra {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--theme-primary-dark, #065f46);
+  margin-left: 1.5px;
+}
+
+.account-meta-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 2px 0;
+  font-size: 11.5px;
+  line-height: 18px;
+  color: #7c8c85;
+  font-variant-numeric: tabular-nums;
+}
+
+.guild-id-foot {
+  color: #82928b;
+  white-space: nowrap;
+}
+
+.expire-foot {
   margin-left: auto;
+  white-space: nowrap;
+}
+
+.expire-foot .is-expired-text {
+  color: #cf3446;
+  font-weight: 600;
+}
+
+.core-asset-tile:focus-visible,
+.bag-mini-cell:focus-visible,
+.today-progress-item:focus-visible {
+  outline: 2px solid rgba(var(--theme-primary-rgb, 4, 120, 87), 0.55);
+  outline-offset: 1px;
+  border-radius: 6px;
 }
 
 .info-row {
@@ -292,94 +598,127 @@
 }
 
 /* ============================
-   操作按钮区
+   操作按钮区（主次分明 + 160ms 压感反馈）
    ============================ */
 .account-actions {
+  position: relative;
+  z-index: 2;
   margin-top: auto;
-  display: flex;
-  flex-wrap: nowrap;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 6px;
   align-items: center;
 }
 
-/* 所有操作按钮基础：浅灰实色 */
 .account-actions .ant-btn,
 .account-actions .action-button {
-  background: #f0f0f0 !important;
-  border: 1px solid #d0d0d0 !important;
-  color: #444 !important;
-  border-radius: 8px !important;
-  transition: all 0.2s ease !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
-  padding: 4px 6px;
-  flex: 1 1 auto;
-  min-width: 0;
+  height: 34px !important;
+  padding: 0 9px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  min-width: 0 !important;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    filter 160ms ease !important;
 }
 
-.account-actions .ant-btn:hover:not(:disabled),
-.account-actions .action-button:hover:not(:disabled) {
-  background: #e6e6e6 !important;
-  border-color: var(--theme-primary, #22c55e) !important;
-  color: var(--theme-primary, #22c55e) !important;
-  transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15) !important;
+.account-actions .action-start,
+.account-actions .action-stop {
+  padding: 0 8px !important;
+}
+
+.account-actions .ant-btn:active:not(:disabled),
+.account-actions .action-button:active:not(:disabled) {
+  transform: scale(0.97) !important;
 }
 
 .account-actions .ant-btn:disabled,
 .account-actions .action-button:disabled {
-  opacity: 0.4 !important;
+  opacity: 0.42 !important;
   transform: none !important;
   cursor: not-allowed !important;
 }
 
-.status-indicator {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
+/* 启动：柔嫩绿语义按钮 */
+.account-actions .action-start {
+  background: #eaf8f0 !important;
+  border: 1px solid #bce8cf !important;
+  color: #197b50 !important;
 }
 
-.status-indicator.active,
-.status-indicator.online {
-  background: var(--theme-primary, #22c55e);
-  box-shadow: 0 0 6px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.8);
-  animation: pulse 2s ease-in-out infinite;
+@media (hover: hover) and (pointer: fine) {
+  .account-actions .action-start:hover:not(:disabled) {
+    background: #dcf4e7 !important;
+    border-color: #8fd9b2 !important;
+    color: #146944 !important;
+  }
 }
 
-.status-indicator.inactive,
-.status-indicator.offline {
-  background: rgba(0, 0, 0, 0.2);
-}
-
-.status-indicator.error {
-  background: #ff6b6b;
-  box-shadow: 0 0 6px rgba(255, 107, 107, 0.7);
-}
-
-/* 修改配置按钮：主题色实色填充 */
-.account-actions .ant-btn-primary:not(.ant-btn-dangerous) {
-  background: var(--theme-primary, #22c55e) !important;
-  border-color: var(--theme-primary, #22c55e) !important;
-  color: #fff !important;
-  box-shadow: 0 2px 8px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.4) !important;
-}
-
-.account-actions .ant-btn-primary:not(.ant-btn-dangerous):hover:not(:disabled) {
-  filter: brightness(1.1) !important;
-  box-shadow: 0 4px 14px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.5) !important;
-}
-
-/* 停止按钮：红色浅底实色边框 */
+/* 停止：柔粉红危险按钮 */
+.account-actions .action-stop,
 .account-actions .ant-btn-primary.ant-btn-dangerous {
-  background: #fff0f0 !important;
-  border-color: #ffb3b3 !important;
-  color: #e53935 !important;
+  background: #fff2f3 !important;
+  border: 1px solid #fbc9ce !important;
+  color: #c93b4b !important;
 }
 
-.account-actions .ant-btn-primary.ant-btn-dangerous:hover:not(:disabled) {
-  background: #ffe0e0 !important;
-  border-color: #e53935 !important;
-  color: #e53935 !important;
+@media (hover: hover) and (pointer: fine) {
+  .account-actions .action-stop:hover:not(:disabled),
+  .account-actions .ant-btn-primary.ant-btn-dangerous:hover:not(:disabled) {
+    background: #ffe4e7 !important;
+    border-color: #f39ca6 !important;
+    color: #b82d3d !important;
+  }
+}
+
+/* 查看日志：纯白描边次按钮 */
+.account-actions .action-log {
+  background: #ffffff !important;
+  border: 1px solid #dde5e1 !important;
+  color: #3a4c44 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .account-actions .action-log:hover:not(:disabled) {
+    background: #f8fcfa !important;
+    border-color: rgba(var(--theme-primary-rgb, 4, 120, 87), 0.45) !important;
+    color: var(--theme-primary-dark, #065f46) !important;
+  }
+}
+
+/* 修改配置：主题柔雅渐变主按钮 */
+.account-actions .action-config {
+  background: var(--theme-btn-gradient, linear-gradient(135deg, #10a77b 0%, #047857 100%)) !important;
+  border: 1px solid transparent !important;
+  color: #ffffff !important;
+  box-shadow: var(--theme-btn-shadow, 0 4px 12px rgba(4, 120, 87, 0.24)) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .account-actions .action-config:hover:not(:disabled) {
+    filter: brightness(1.04) !important;
+    box-shadow: 0 6px 16px rgba(var(--theme-primary-rgb, 4, 120, 87), 0.34) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-card,
+  .account-status-pill.is-online .account-status-dot {
+    animation: none;
+  }
+  .account-card,
+  .account-actions .action-button {
+    transition: none !important;
+  }
 }
 
 /* ============================
@@ -736,7 +1075,7 @@ li.ant-dropdown-menu-item.trial-item .anticon,
    ============================ */
 @media (max-width: 768px) {
   .script-config-container {
-    padding: 16px 12px;
+    padding: 12px;
   }
 
   .accounts-grid {
@@ -744,7 +1083,7 @@ li.ant-dropdown-menu-item.trial-item .anticon,
   }
 
   .account-card {
-    padding: 16px;
+    padding: 13px;
   }
 }
 
