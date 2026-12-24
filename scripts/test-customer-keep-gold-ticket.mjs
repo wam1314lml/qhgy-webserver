@@ -84,4 +84,6 @@ const childItem = source.match(/<CustomFormItem[\s\S]*?label="不能做的金券
 assert.ok(childItem?.includes('name="order.customer.rejectUnmakeableGoldTicketOrder"'))
 assert.ok(childItem?.includes('v-if="config.order.customer.enabled && config.order.customer.keepGoldTicketOrder"'))
 assert.ok(childItem?.includes('v-model:checked="config.order.customer.rejectUnmakeableGoldTicketOrder"'))
+assert.ok(childItem?.includes('仅对缺少花瓶的金券顾客订单自动拒绝'))
+assert.ok(childItem?.includes('水果库存不足或未培育/没种子的金券订单不会拒绝'))
 console.log('PASS 顾客金券订单不拒绝与子开关：默认/严格布尔、32种保存分享组合、开启卡单确认弹窗、隐藏保留及旧码兼容')

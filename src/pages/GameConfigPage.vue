@@ -2052,7 +2052,7 @@
             <CustomFormItem
               label="不能做的金券订单也拒绝"
               name="order.customer.rejectUnmakeableGoldTicketOrder"
-              tooltip="仅在开启「金券顾客订单不拒绝」时生效。开启后，遇到缺少花瓶或所需水果尚未培育且库存不足等永久无法完成的金券顾客订单会自动拒绝，避免卡订单；仅缺可种植原料的金券订单仍保留并正常补种完成。"
+              tooltip="仅在开启「金券顾客订单不拒绝」时生效。开启后，仅对缺少花瓶的金券顾客订单自动拒绝，避免卡订单；水果库存不足或未培育/没种子的金券订单不会拒绝（可种植的会正常补种，没种子的可自行去收）。"
               v-if="config.order.customer.enabled && config.order.customer.keepGoldTicketOrder"
             >
               <Switch v-model:checked="config.order.customer.rejectUnmakeableGoldTicketOrder" />
@@ -4032,7 +4032,7 @@ const handleCustomerKeepGoldTicketChange = (enabled: boolean | string | number) 
 
   Modal.confirm({
     title: '注意！',
-    content: '开启后，遇到不能做的金券顾客订单（如缺少花瓶或水果未培育且库存不足）会导致卡订单；如需避免卡单，可在开启后勾选下方「不能做的金券订单也拒绝」。是否确认开启？',
+    content: '开启后，遇到缺少花瓶等不能做的金券顾客订单会导致卡订单；如需避免卡单，可在开启后勾选下方「不能做的金券订单也拒绝」（仅拒绝缺花瓶的订单，库存不足或没种子的可自行去收，不会拒绝）。是否确认开启？',
     okText: '确认开启',
     cancelText: '取消',
     centered: true,
