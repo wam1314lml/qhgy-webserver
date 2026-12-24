@@ -2041,7 +2041,7 @@
             <CustomFormItem
               label="金券顾客订单不拒绝"
               name="order.customer.keepGoldTicketOrder"
-              tooltip="开启后，黄金榴莲活动进行期间带榴莲金券的顾客单将：1. 绕过果园币门槛和限时只做3果园币，正常制作与交付；2. 绕过自动拒绝及可种也拒绝；3. 仅缺可种植原料时正常参与土地补种（缺花瓶或未培育原料仍不误种）；4. 在低奖拒单、缺料拒单、制作与交付发包前均实时复核最新金券状态与活动时间（展示期或结束后恢复普通规则）。注意：遇到不能做的金券订单会导致卡订单，可配合下方子选项处理。"
+              tooltip="开启后，黄金榴莲活动进行期间带榴莲金券的顾客单将：1. 绕过果园币门槛和限时只做3果园币，正常制作与交付；2. 绕过自动拒绝及可种也拒绝；3. 缺可种植原料时正常参与土地补种（即使同单混有不可种/没种子原料，仍会提前补种其余可种原料；缺花瓶仍跳过）；4. 在低奖拒单、缺料拒单、制作与交付发包前均实时复核最新金券状态与活动时间（展示期或结束后恢复普通规则）。注意：遇到不能做的金券订单会导致卡订单，可配合下方子选项处理。"
               v-if="config.order.customer.enabled"
             >
               <Switch
@@ -2052,7 +2052,7 @@
             <CustomFormItem
               label="不能做的金券订单也拒绝"
               name="order.customer.rejectUnmakeableGoldTicketOrder"
-              tooltip="仅在开启「金券顾客订单不拒绝」时生效。开启后，仅对缺少花瓶的金券顾客订单自动拒绝，避免卡订单；水果库存不足或未培育/没种子的金券订单不会拒绝（可种植的会正常补种，没种子的可自行去收）。"
+              tooltip="仅在开启「金券顾客订单不拒绝」时生效。开启后，仅对缺少花瓶的金券顾客订单自动拒绝，避免卡订单；水果库存不足或未培育/没种子的金券订单不会拒绝（同单混有不可种原料时也会先提前补种其余可种原料，没种子的可自行去收）。"
               v-if="config.order.customer.enabled && config.order.customer.keepGoldTicketOrder"
             >
               <Switch v-model:checked="config.order.customer.rejectUnmakeableGoldTicketOrder" />
