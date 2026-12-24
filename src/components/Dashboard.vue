@@ -19,7 +19,33 @@
         :show-balance="true"
         :selected-keys="selectedKeys"
         @menu-select="handleMenuSelect"
-      />
+      >
+        <template v-if="currentView === 'script'" #right-prefix>
+          <div class="card-mode-switcher" role="group" aria-label="卡片显示模式">
+            <span class="card-mode-label">卡片显示：</span>
+            <div class="card-mode-track">
+              <button
+                type="button"
+                class="card-mode-btn"
+                :class="{ 'is-active': cardMode === 'normal' }"
+                :aria-pressed="cardMode === 'normal'"
+                @click="setCardMode('normal')"
+              >
+                普通
+              </button>
+              <button
+                type="button"
+                class="card-mode-btn"
+                :class="{ 'is-active': cardMode === 'compact' }"
+                :aria-pressed="cardMode === 'compact'"
+                @click="setCardMode('compact')"
+              >
+                简洁
+              </button>
+            </div>
+          </div>
+        </template>
+      </TopNavBar>
     </a-affix>
 
     <!-- 主内容区域 -->
@@ -150,6 +176,7 @@ import TopNavBar from './TopNavBar.vue'
 import axios from '../utils/axios'
 import { getCurrentUser, updateUserBalance } from '../utils/userUtils'
 import { useFlowerMarketEntries } from '../utils/useFlowerMarketEntries'
+import { useAccountCardMode } from '@/composables/useAccountCardMode'
 
 import FlowerMarket from './FlowerMarket.vue'
 import FlowerWallet from './FlowerWallet.vue'
@@ -189,6 +216,7 @@ type DashboardView =
   | 'flower-wallet'
 const currentView = ref<DashboardView>('script')
 const { marketEntryVisible, walletEntryVisible } = useFlowerMarketEntries()
+const { cardMode, setCardMode } = useAccountCardMode()
 const adminToken = ref<string | null>(localStorage.getItem('adminToken'))
 const adminInfo = ref<any>(null)
 const selectedKeys = ref<string[]>(['script'])
