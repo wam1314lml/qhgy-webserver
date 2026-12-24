@@ -2984,6 +2984,29 @@
               tooltip="默认关闭。使用收获水果获得的已有果酱逐次制作蛋糕，补领普通进度回馈及已解锁的豪华奖励；消耗和次数上限以当期活动为准，不购买豪华特权。">
               <Switch v-model:checked="config.activity.actCardCollect.enabledFruitCake" />
             </CustomFormItem>
+            <Divider orientation="left">冬夜传说</Divider>
+            <CustomFormItem label="自动领取每日登录奖励" name="activity.winterLegend.signEnabled"
+              tooltip="默认关闭。领取冬夜传说「登录有礼」中已达到登录天数、尚未领取的每日登录奖励，可补领已解锁天数。">
+              <Switch v-model:checked="config.activity.winterLegend.signEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="自动领取暖冬礼愿每日任务奖励" name="activity.winterLegend.taskRewardEnabled"
+              tooltip="默认关闭。领取暖冬礼愿已达标的每日任务、视频广告任务、完成今日所有任务奖励（赠送雪夜之星），以及已达标的心愿值进度宝箱（68/198/520）。">
+              <Switch v-model:checked="config.activity.winterLegend.taskRewardEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="自动打开心愿袜子" name="activity.winterLegend.openSockEnabled"
+              tooltip="默认关闭。有心愿礼袜时按50、10、1次自动打开，并领取已达标的心愿值进度宝箱；达到520后仍会使用已有心愿礼袜领取奖励。">
+              <Switch v-model:checked="config.activity.winterLegend.openSockEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="自动购买暖冬礼包" name="activity.winterLegend.buyGiftEnabled"
+              tooltip="需开启自动打开心愿袜子。先用已有心愿礼袜，用完且心愿值未达520时用勾玉逐包购买已解锁的暖冬勾玉礼包（60勾玉/12礼袜，限购与解锁时间以游戏当期配置为准；不购买现金礼包），心愿值达到520立即停止购买。">
+              <Switch :checked="config.activity.winterLegend.buyGiftEnabled"
+                :disabled="!config.activity.winterLegend.openSockEnabled"
+                @change="(checked) => handleDiamondCostSwitchChange('activity.winterLegend.buyGiftEnabled', checked === true)" />
+            </CustomFormItem>
+            <CustomFormItem label="自动雪夜逐星抽奖" name="activity.winterLegend.starDrawEnabled"
+              tooltip="默认关闭。自动消耗已有雪夜之星（含暖冬礼愿每日全任务赠送）按10、1次进行雪夜逐星抽奖，并领取已达标的累计逐星进度奖励（45/90/180/270/360次）；不购买逐星礼包。">
+              <Switch v-model:checked="config.activity.winterLegend.starDrawEnabled" />
+            </CustomFormItem>
             <Divider orientation="left">甜韵果园</Divider>
             <CustomFormItem label="自动采摘" name="activity.sweetOrchard.pickEnabled"
               tooltip="默认关闭。活动期间自动执行一键采摘（每日上限20次，以游戏当期配置为准），获得水果与采摘积分。">
@@ -3928,6 +3951,7 @@ type DiamondCostSwitchPath =
   | 'activity.hdReward.hd3013GiftEnabled'
   | 'activity.actCardCollect.enabledJadeGift'
   | 'activity.actMonopoly.openSilverBoxEnabled'
+  | 'activity.winterLegend.buyGiftEnabled'
 
 const applyDiamondCostSwitchValue = (path: DiamondCostSwitchPath, enabled: boolean) => {
   if (path === 'order.palace.diamondRefresh') {
