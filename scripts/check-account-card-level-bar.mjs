@@ -105,4 +105,28 @@ for (const url of Object.values(manifest)) {
   assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
 }
 
-console.log('PASS qhgy 角色卡片等级经验条 / 特权 / 头像 / 果灵单测全部通过')
+// 8. 校验勾玉/道具等紧凑数值格式化：10 万以下保留完整整数，10 万及以上四舍五入取万
+const scriptConfigSrc = await readFile(new URL('../src/components/ScriptConfig.vue', import.meta.url), 'utf8')
+const fnMatch = scriptConfigSrc.match(/const formatCompactCount = \([\s\S]*?\n\}/)
+assert.ok(fnMatch, 'ScriptConfig.vue 缺少 formatCompactCount')
+const fnBundle = await build({
+  stdin: {
+    loader: 'ts',
+    contents: `export ${fnMatch[0]}`,
+  },
+  bundle: false,
+  write: false,
+  format: 'esm',
+})
+const { formatCompactCount } = await import(`data:text/javascript;base64,${Buffer.from(fnBundle.outputFiles[0].text).toString('base64')}`)
+assert.equal(formatCompactCount(0), '0')
+assert.equal(formatCompactCount(4540), '4540')
+assert.equal(formatCompactCount(14405), '14405')
+assert.equal(formatCompactCount(92340), '92340')
+assert.equal(formatCompactCount(99999), '99999')
+assert.equal(formatCompactCount(100000), '10万')
+assert.equal(formatCompactCount(175320), '17.5万')
+assert.equal(formatCompactCount(175680), '17.6万')
+assert.equal(formatCompactCount(100000000), '1亿')
+
+console.log('PASS qhgy 角色卡片等级经验条 / 特权 / 头像 / 果灵 / 数值格式化单测全部通过')

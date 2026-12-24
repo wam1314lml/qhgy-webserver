@@ -1150,8 +1150,8 @@ const formatCompactCount = (value: number | string | null | undefined): string =
   const num = Number(value ?? 0)
   if (!Number.isFinite(num)) return String(value ?? '0')
   if (num >= 100000000) return `${parseFloat((num / 100000000).toFixed(2))}亿`
-  if (num >= 10000) return `${parseFloat((num / 10000).toFixed(1))}万`
-  return num.toLocaleString('zh-CN')
+  if (num >= 100000) return `${parseFloat((num / 10000).toFixed(1))}万`
+  return String(Math.trunc(num))
 }
 
 const formatRawNumber = (value: number | string | null | undefined): string => {
