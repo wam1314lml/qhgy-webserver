@@ -2773,7 +2773,7 @@
             <CustomFormItem
               label="删除低分任务"
               name="union.fmlRace.deleteTask"
-              tooltip="会长/副会长专属：自动删除低于指定分数的任务"
+              tooltip="会长/副会长专属：开启后可执行低分删除、超时无人认领删除和删除指定种植水果任务"
             >
               <Switch v-model:checked="config.union.fmlRace.deleteTask" />
             </CustomFormItem>
@@ -2793,7 +2793,7 @@
             <CustomFormItem
               label="不删有进度的任务"
               name="union.fmlRace.keepProgressTask"
-              tooltip="开启后，服务器记录已有进度的公共任务不会被自动删除；进度为0的任务仍按原删除规则判断。与“不接有进度的任务”独立设置。"
+              tooltip="开启后，服务器记录已有进度的公共任务不会被自动删除（适用于低分、超时无人认领和删除指定种植水果任务）；进度为0的任务仍按原删除规则判断。与“不接有进度的任务”独立设置。"
               v-if="config.union.fmlRace.deleteTask"
             >
               <Switch v-model:checked="config.union.fmlRace.keepProgressTask" />
@@ -2801,7 +2801,7 @@
             <CustomFormItem
               label="保留原金"
               name="union.fmlRace.keepSystemUpgrade"
-              tooltip="开启后会保留系统自动出的原金任务，不判断分数"
+              tooltip="开启后会保留系统自动出的原金任务，不判断分数（对删除指定种植水果任务不生效）"
               v-if="config.union.fmlRace.deleteTask"
             >
               <Switch v-model:checked="config.union.fmlRace.keepSystemUpgrade" />
@@ -2809,7 +2809,7 @@
             <CustomFormItem
               label="保留已升级"
               name="union.fmlRace.keepPlayerUpgrade"
-              tooltip="开启后会保留玩家用勾玉升级过的任务，不判断分数"
+              tooltip="开启后会保留玩家用勾玉升级过的任务，不判断分数（对删除指定种植水果任务不生效）"
               v-if="config.union.fmlRace.deleteTask"
             >
               <Switch v-model:checked="config.union.fmlRace.keepPlayerUpgrade" />
@@ -2832,6 +2832,31 @@
                 :min="1"
                 :max="999"
                 class="w-42! sm:w-48!"
+              />
+            </CustomFormItem>
+            <CustomFormItem
+              label="删除指定种植水果任务"
+              name="union.fmlRace.deleteSpecifiedFlowerTask"
+              tooltip="开启后，会删除名单内水果的无人接取种植收获任务，不判断分数，不受删除分数上限、保留原金和保留已升级影响（系统升级和玩家升级也会删除）；仍受“不删有进度的任务”保护。冷却中的任务不删，未选择水果时不执行此规则。"
+              v-if="config.union.fmlRace.deleteTask"
+            >
+              <Switch v-model:checked="config.union.fmlRace.deleteSpecifiedFlowerTask" />
+            </CustomFormItem>
+            <CustomFormItem
+              label="删除指定种植水果任务"
+              name="union.fmlRace.deleteSpecifiedFlowerIds"
+              tooltip="选择要删除其种植收获任务的水果，可多选；与种植、接取和升级水果列表独立。"
+              v-if="config.union.fmlRace.deleteTask && config.union.fmlRace.deleteSpecifiedFlowerTask"
+            >
+              <CustomSelect
+                v-model:value="config.union.fmlRace.deleteSpecifiedFlowerIds"
+                mode="multiple"
+                allow-empty
+                show-search
+                option-filter-prop="label"
+                placeholder="请选择水果"
+                :options="getFlowerPickerOptions(config.union.fmlRace.deleteSpecifiedFlowerIds)"
+                style="width: 100%"
               />
             </CustomFormItem>
             <CustomFormItem

@@ -1156,6 +1156,15 @@
               "deleteUnclaimedMinutes": {
                 "type": "number"
               },
+              "deleteSpecifiedFlowerTask": {
+                "type": "boolean"
+              },
+              "deleteSpecifiedFlowerIds": {
+                "type": "array",
+                "item": {
+                  "type": "scalar"
+                }
+              },
               "smallAccountExclusiveEnabled": {
                 "type": "boolean"
               },

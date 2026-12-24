@@ -329,6 +329,8 @@ export interface GameConfig {
       keepPlayerUpgrade: boolean
       deleteUnclaimedTask: boolean
       deleteUnclaimedMinutes: number
+      deleteSpecifiedFlowerTask: boolean
+      deleteSpecifiedFlowerIds: Array<number | string>
       smallAccountExclusiveEnabled: boolean
       onlyDiamondUpgradeTask: boolean
       diamondRefreshTask: boolean

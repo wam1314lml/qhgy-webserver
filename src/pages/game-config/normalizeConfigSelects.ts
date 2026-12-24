@@ -750,6 +750,11 @@ export function normalizeGameConfigSelects(config: GameConfig, platform?: unknow
   fmlRace.deleteUnclaimedMinutes = normalizeDeleteUnclaimedMinutes(
     fmlRace.deleteUnclaimedMinutes,
   )
+  fmlRace.deleteSpecifiedFlowerTask = fmlRace.deleteSpecifiedFlowerTask === true
+  fmlRace.deleteSpecifiedFlowerIds = normalizeAllowedStringIds(
+    fmlRace.deleteSpecifiedFlowerIds,
+    QHGY_FLOWER_ID_SET,
+  )
   fmlRace.smallAccountExclusiveEnabled =
     fmlRace.smallAccountExclusiveEnabled === undefined
       ? !!fmlRace.onlyDiamondUpgradeTask

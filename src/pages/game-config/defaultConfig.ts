@@ -347,6 +347,8 @@ export const createDefaultGameConfig = (): GameConfig =>
         keepPlayerUpgrade: false,
         deleteUnclaimedTask: false,
         deleteUnclaimedMinutes: 60,
+        deleteSpecifiedFlowerTask: false,
+        deleteSpecifiedFlowerIds: [],
         onlyDiamondUpgradeTask: false,
         diamondRefreshTask: false,
         diamondRefreshType: 1,
