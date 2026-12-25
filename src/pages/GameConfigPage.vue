@@ -3415,8 +3415,8 @@
 
             <div class="imperial-tribute-settings">
               <Divider orientation="left">御前献珍</Divider>
-              <CustomFormItem label="宫廷委托奖励自动领取" name="activity.imperialTribute.taskRewardEnabled"
-                tooltip="自动领取已达标的宫廷委托奖励，可独立开启。">
+              <CustomFormItem label="委托、进度与基金奖励自动领取" name="activity.imperialTribute.taskRewardEnabled"
+                tooltip="自动领取已达标的宫廷委托、顶部积分进度（含满档溢出宝箱）与底部进贡基金免费及已购买解锁档奖励（绝不自动充值），活动展示期也可继续领奖，可独立开启。">
                 <Switch v-model:checked="config.activity.imperialTribute.taskRewardEnabled" />
               </CustomFormItem>
               <CustomFormItem label="自动进贡珍果" name="activity.imperialTribute.tributeEnabled"
