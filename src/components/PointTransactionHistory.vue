@@ -36,7 +36,8 @@ const typeName = (type: string) => typeNames[type] || type
 const isDebit = (type: string, amount: unknown) => ['consume', 'transfer_out'].includes(type) || Number(amount) < 0
 const statuses: Record<string, string> = { completed: '已完成', pending: '处理中', failed: '失败', cancelled: '已取消' }
 const statusName = (status: string) => statuses[status] || status
-const payments: Record<string, string> = { alipay: '支付宝', wechat: '微信支付', shengpay: '盛付通', bank: '银行卡', admin: '管理员', lakalapay: '拉卡拉', wechatAppPay: '微信支付' }
+const payments: Record<string, string> = { alipay: '支付宝', wechat: '微信支付', shengpay: '盛付通', bank: '银行卡', admin: '管理员', lakalapay: '拉卡拉',
+    jvqianbaopay: '聚钱吧', wechatAppPay: '微信支付' }
 const paymentName = (method: string) => payments[method] || method || '-'
 const formatDate = (value: string) => new Date(value).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })
 async function load() {

@@ -297,6 +297,77 @@
           <a-input v-model:value="editingMerchant.config.notify_url" placeholder="小程序支付结果回调地址（可选）" />
         </a-form-item>
       </template>
+
+      <!-- 聚钱吧字段 -->
+      <template v-if="editingMerchant.payment_method === 'jvqianbaopay'">
+        <a-form-item label="商户ID(PID)" required>
+          <a-input v-model:value="editingMerchant.config.pid" placeholder="聚钱吧商户后台「API信息」中的商户ID，如 1000" />
+        </a-form-item>
+        <a-form-item label="签名方式">
+          <a-radio-group v-model:value="editingMerchant.config.sign_type" button-style="solid" size="small">
+            <a-radio-button value="RSA">RSA（V2接口，推荐）</a-radio-button>
+            <a-radio-button value="MD5">MD5（V1接口，兼容）</a-radio-button>
+          </a-radio-group>
+        </a-form-item>
+        <a-form-item label="支付方式">
+          <a-radio-group v-model:value="editingMerchant.config.pay_type" button-style="solid" size="small">
+            <a-radio-button value="both">微信+支付宝</a-radio-button>
+            <a-radio-button value="wxpay">仅微信支付</a-radio-button>
+            <a-radio-button value="alipay">仅支付宝</a-radio-button>
+          </a-radio-group>
+          <div style="color: #8c8c8c; font-size: 12px; margin-top: 4px">
+            选「微信+支付宝」时：网页/跳转模式在充值弹窗由用户选微信或支付宝；聚合收银台模式直接跳聚钱吧收银台选择
+          </div>
+        </a-form-item>
+        <a-form-item label="下单模式">
+          <a-radio-group v-model:value="editingMerchant.config.method" button-style="solid" size="small">
+            <a-radio-button value="web">通用网页支付</a-radio-button>
+            <a-radio-button value="jump">跳转支付</a-radio-button>
+            <a-radio-button value="cashier">聚合收银台</a-radio-button>
+          </a-radio-group>
+        </a-form-item>
+        <a-form-item v-if="editingMerchant.config.method === 'web'" label="设备类型">
+          <a-radio-group v-model:value="editingMerchant.config.device" button-style="solid" size="small">
+            <a-radio-button value="pc">统一扫码(PC)</a-radio-button>
+            <a-radio-button value="auto">按设备自动</a-radio-button>
+            <a-radio-button value="mobile">手机浏览器</a-radio-button>
+          </a-radio-group>
+        </a-form-item>
+        <template v-if="editingMerchant.config.sign_type !== 'MD5'">
+          <a-form-item label="商户私钥" required>
+            <a-textarea v-model:value="editingMerchant.config.private_key" :rows="4" placeholder="商户RSA私钥（PKCS8 PEM 或裸 Base64，在聚钱吧「API信息」生成密钥对后保存）" />
+          </a-form-item>
+          <a-form-item label="平台公钥" required>
+            <a-textarea v-model:value="editingMerchant.config.platform_public_key" :rows="3" placeholder="聚钱吧平台公钥（X.509 PEM 或裸 Base64，用于响应与回调验签）" />
+          </a-form-item>
+          <a-form-item label="自定义通道ID">
+            <a-input v-model:value="editingMerchant.config.channel_id" placeholder="自定义子通道ID（可选）" />
+          </a-form-item>
+          <a-form-item label="进件商户ID">
+            <a-input v-model:value="editingMerchant.config.merchant_id" placeholder="自定义进件商户ID（未进件请留空）" />
+          </a-form-item>
+        </template>
+        <template v-else>
+          <a-form-item label="MD5密钥" required>
+            <a-input-password v-model:value="editingMerchant.config.md5_key" placeholder="聚钱吧商户后台「API信息」中的MD5密钥" />
+          </a-form-item>
+        </template>
+        <a-form-item label="接口地址">
+          <a-input v-model:value="editingMerchant.config.api_url" placeholder="留空默认 https://pay.jvqianbao.com/" />
+        </a-form-item>
+        <a-form-item label="回调地址">
+          <a-input
+            v-model:value="editingMerchant.config.notify_url"
+            :placeholder="jvqianbaoDefaults.notify_url ? `留空自动使用 ${jvqianbaoDefaults.notify_url}` : '留空自动沿用盛付通/系统域名'"
+          />
+        </a-form-item>
+        <a-form-item label="跳转地址">
+          <a-input
+            v-model:value="editingMerchant.config.return_url"
+            :placeholder="jvqianbaoDefaults.return_url ? `留空自动使用 ${jvqianbaoDefaults.return_url}` : '留空自动沿用盛付通/系统域名'"
+          />
+        </a-form-item>
+      </template>
     </a-form>
   </a-modal>
 </template>
@@ -326,6 +397,7 @@ const AModal = Modal
 const AForm = Form
 const AFormItem = Form.Item
 const AInput = Input
+const AInputPassword = Input.Password
 const ATextarea = Input.TextArea
 const ATable = Table
 const ATag = Tag
@@ -362,6 +434,7 @@ interface Merchant {
 
 const paymentMethods = ref<PaymentMethod[]>([])
 const merchants = ref<Merchant[]>([])
+const jvqianbaoDefaults = ref<{ notify_url: string; return_url: string }>({ notify_url: '', return_url: '' })
 const loading = ref(false)
 const saving = ref(false)
 
@@ -407,6 +480,12 @@ const fetchPaymentSettings = async () => {
         config: typeof m.config === 'string' ? JSON.parse(m.config) : (m.config || {}),
         _toggling: false
       }))
+      if (response.data.data.jvqianbao_defaults) {
+        jvqianbaoDefaults.value = {
+          notify_url: String(response.data.data.jvqianbao_defaults.notify_url || ''),
+          return_url: String(response.data.data.jvqianbao_defaults.return_url || ''),
+        }
+      }
     } else {
       message.error('获取支付设置失败')
     }
@@ -471,6 +550,23 @@ const emptyConfig = (pm: string) => {
   if (pm === 'shengpay') return { mch_id: '', private_key: '', public_key: '', platform_public_key: '' }
   if (pm === 'lakalapay') return { app_id: '', mch_id: '', moss_public_key: '', private_key: '', notify_url: '', gateway: '' }
   if (pm === 'wechatAppPay') return { mch_id: '', app_id: '', app_secret: '', serial_no: '', private_key: '', public_key: '', api_v3_key: '', notify_url: '' }
+  if (pm === 'jvqianbaopay') {
+    return {
+      pid: '',
+      sign_type: 'RSA',
+      pay_type: 'both',
+      method: 'web',
+      device: 'pc',
+      private_key: '',
+      platform_public_key: '',
+      md5_key: '',
+      api_url: 'https://pay.jvqianbao.com/',
+      notify_url: '',
+      return_url: '',
+      channel_id: '',
+      merchant_id: '',
+    }
+  }
   return {}
 }
 
@@ -496,12 +592,23 @@ const openEditMerchant = async (record: Merchant) => {
 const saveMerchant = async () => {
   const m = editingMerchant.value
   if (!m.remark) { message.warning('备注不能为空'); return }
+  if (m.payment_method === 'jvqianbaopay') {
+    const pid = String(m.config?.pid || '').trim()
+    if (!pid) { message.warning('聚钱吧商户ID(PID)不能为空'); return }
+    const signType = String(m.config?.sign_type || 'RSA').toUpperCase()
+    if (signType === 'MD5') {
+      if (!String(m.config?.md5_key || '').trim()) { message.warning('MD5模式下必须填写MD5密钥'); return }
+    } else {
+      if (!String(m.config?.private_key || '').trim()) { message.warning('RSA模式下必须填写商户私钥'); return }
+      if (!String(m.config?.platform_public_key || '').trim()) { message.warning('RSA模式下必须填写平台公钥'); return }
+    }
+  }
   merchantSaving.value = true
   try {
     const payload = {
       payment_method: m.payment_method,
       remark: m.remark,
-      mch_id: m.mch_id || (m.config?.mch_id || m.config?.app_id || ''),
+      mch_id: m.mch_id || (m.config?.pid || m.config?.mch_id || m.config?.app_id || ''),
       config: m.config,
       enabled: m.enabled ? 1 : 0,
     }
@@ -565,6 +672,7 @@ const getMethodDesc = (method: PaymentMethod): string => {
   const base = method.payment_method === 'wechat' ? '微信扫码支付'
     : method.payment_method === 'alipay' ? '支付宝扫码支付'
     : method.payment_method === 'wechatAppPay' ? '微信小程序JSAPI支付'
+    : method.payment_method === 'jvqianbaopay' ? '聚钱吧支付(微信/支付宝)'
     : '微信/支付宝扫码支付'
   const modeStr = method.mode === 'round_robin' ? '轮询模式' : '单商户模式'
   if (method.active_time_start && method.active_time_end) {
@@ -588,6 +696,11 @@ const getPaymentIcon = (method: string) => {
       ])
     case 'wechatAppPay':
       return h(WechatOutlined, { style: { color: '#07C160', fontSize: '20px' } })
+    case 'jvqianbaopay':
+      return h('span', {}, [
+        h(WechatOutlined, { style: { color: '#13C2C2', fontSize: '20px' } }),
+        h(AlipayOutlined, { style: { color: '#FAAD14', fontSize: '20px', marginLeft: '2px' } })
+      ])
     default:
       return h(SettingOutlined, { style: { fontSize: '20px' } })
   }

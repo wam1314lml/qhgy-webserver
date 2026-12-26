@@ -240,7 +240,67 @@
                   <WechatOutlined style="color: #07c160" />
                   <AlipayOutlined style="color: #1677ff; margin-left: 2px" />
                 </template>
+                                <template v-if="method.payment_method === 'jvqianbaopay'">
+                  <!-- 聚钱吧：保持微信+支付宝双图标（单通道配置时按实际通道显示对应单图标） -->
+                  <template
+                    v-if="
+                      (Array.isArray(method.jvqianbao_pay_types) &&
+                        method.jvqianbao_pay_types.length === 1 &&
+                        method.jvqianbao_pay_types[0] === 'alipay') ||
+                      (!Array.isArray(method.jvqianbao_pay_types) &&
+                        method.display_name &&
+                        method.display_name.includes('支付宝') &&
+                        !method.display_name.includes('微信'))
+                    "
+                  >
+                    <AlipayOutlined style="color: #1677ff" />
+                  </template>
+                  <template
+                    v-else-if="
+                      (Array.isArray(method.jvqianbao_pay_types) &&
+                        method.jvqianbao_pay_types.length === 1 &&
+                        method.jvqianbao_pay_types[0] === 'wxpay') ||
+                      (!Array.isArray(method.jvqianbao_pay_types) &&
+                        method.display_name &&
+                        method.display_name.includes('微信') &&
+                        !method.display_name.includes('支付宝'))
+                    "
+                  >
+                    <WechatOutlined style="color: #07c160" />
+                  </template>
+                  <template v-else>
+                    <WechatOutlined style="color: #07c160" />
+                    <AlipayOutlined style="color: #1677ff; margin-left: 2px" />
+                  </template>
+                </template>
                 <span class="ml-1">{{ method.display_name }}</span>
+              </a-radio-button>
+            </a-radio-group>
+          </div>
+
+          <!-- 聚钱吧双通道子方式选择（同时支持微信+支付宝且非聚合收银台直跳时显示） -->
+          <div
+            v-if="showJvqianbaoSubPayType"
+            class="payment-method-section flex justify-between items-center"
+            style="margin-top: 10px"
+          >
+            <h4>付款渠道</h4>
+            <a-radio-group v-model:value="jvqianbaoSubPayType" class="payment-methods">
+              <a-radio-button
+                v-if="jvqianbaoSupportedPayTypes.includes('wxpay')"
+                value="wxpay"
+                class="payment-method-btn"
+              >
+                <WechatOutlined style="color: #07c160" />
+                <span class="ml-1">微信支付</span>
+              </a-radio-button>
+              <a-radio-button
+                v-if="jvqianbaoSupportedPayTypes.includes('alipay')"
+                value="alipay"
+                class="payment-method-btn"
+              >
+                <AlipayOutlined style="color: #1677ff" />
+                <span class="ml-1">支付宝</span>
               </a-radio-button>
             </a-radio-group>
           </div>
@@ -305,12 +365,7 @@
         <div v-if="currentStep === 1" class="payment-step">
           <div class="payment-info">
             <h3 class="text-lg!">
-              {{
-                `请使用${
-                  availablePaymentMethods.find((m) => m.payment_method === paymentMethod)
-                    ?.display_name || ''
-                }扫码支付`
-              }}
+              {{ paymentStepTitle }}
             </h3>
             <p style="font-weight: bold; color: red">
               购买既认可服务，不支持退款
@@ -331,6 +386,24 @@
                 class="mr-4"
               />等待支付中，请勿关闭页面...
             </p>
+          </div>
+
+          <div
+            v-if="
+              paymentMethod === 'jvqianbaopay' &&
+              (jvqianbaoPayType === 'jump' || jvqianbaoPayType === 'urlscheme') &&
+              paymentQRCode
+            "
+            class="alipay-payment-container"
+          >
+            <div class="alipay-payment-info">
+              <p class="text-sm!">如未自动跳转，可点击下方按钮打开支付页面或扫码付款</p>
+              <div style="display: flex; gap: 12px; margin-top: 12px; justify-content: center">
+                <a-button type="primary" size="large" @click="reopenPaymentWindow">
+                  前往支付页面
+                </a-button>
+              </div>
+            </div>
           </div>
 
           <div v-if="paymentMethod === 'alipay' && paymentQRCode" class="alipay-payment-container">
@@ -478,6 +551,9 @@ const availablePaymentMethods = ref<any[]>([])
 
 const currentStep = ref(0) // 0: 选择套餐, 1: 支付中, 2: 支付完成
 const paymentQRCode = ref<string>('')
+const jvqianbaoPayType = ref<string>('qrcode')
+const jvqianbaoSubPayType = ref<'wxpay' | 'alipay'>('wxpay')
+const jvqianbaoChannelPayType = ref<string>('')
 const orderId = ref<string>('')
 const paymentStatus = ref<'pending' | 'success' | 'failed'>('pending')
 const pollingTimer = ref<ReturnType<typeof setInterval> | null>(null)
@@ -670,13 +746,17 @@ const handleRecharge = async () => {
     }
 
     // 创建支付订单
+    const orderPayload: Record<string, any> = {
+      package_id: selectedPkg?.id || null,
+      quantity: quantity.value,
+      payment_method: paymentMethod.value,
+    }
+    if (paymentMethod.value === 'jvqianbaopay' && jvqianbaoMode.value !== 'cashier') {
+      orderPayload.pay_type = jvqianbaoSubPayType.value
+    }
     const response = await axios.post(
       '/api/payment/create-order',
-      {
-        package_id: selectedPkg?.id || null,
-        quantity: quantity.value,
-        payment_method: paymentMethod.value,
-      },
+      orderPayload,
       {
         headers: {
           'Content-Type': 'application/json',
@@ -705,6 +785,24 @@ const handleRecharge = async () => {
         // 使用 location.href 而非 window.open，避免 iOS Safari 弹窗拦截
         message.success('正在跳转到拉卡拉收银台...')
         window.location.href = response.data.qr_code
+      } else if (paymentMethod.value === 'jvqianbaopay' && (response.data.qr_code || response.data.pay_html)) {
+        const returnedPayType = String(response.data.pay_type || 'qrcode')
+        jvqianbaoPayType.value = returnedPayType
+        jvqianbaoChannelPayType.value = String(
+          response.data.jvqianbao_pay_type ||
+            (jvqianbaoMode.value === 'cashier' ? 'cashier' : jvqianbaoSubPayType.value)
+        )
+        if (returnedPayType === 'html' && response.data.pay_html) {
+          message.success('正在跳转到支付页面...')
+          const blob = new Blob([String(response.data.pay_html)], { type: 'text/html;charset=utf-8' })
+          const blobUrl = URL.createObjectURL(blob)
+          window.location.href = blobUrl
+        } else if (returnedPayType === 'jump' || returnedPayType === 'urlscheme') {
+          message.success('正在跳转到支付页面...')
+          window.location.href = response.data.qr_code
+        } else {
+          message.success('支付订单创建成功，请扫码支付')
+        }
       } else {
         message.success('支付订单创建成功，请扫码支付')
       }
@@ -826,6 +924,9 @@ const handleManualCheckAlipay = async () => {
 const resetModal = () => {
   currentStep.value = 0
   paymentQRCode.value = ''
+  jvqianbaoPayType.value = 'qrcode'
+  jvqianbaoSubPayType.value = 'wxpay'
+  jvqianbaoChannelPayType.value = ''
   orderId.value = ''
   paymentStatus.value = 'pending'
   quantity.value = config.value?.min_quantity || 1
@@ -991,6 +1092,51 @@ const reopenPaymentWindow = () => {
     }
   }
 }
+
+// 聚钱吧子支付方式与模式
+const selectedPaymentMethodObj = computed(() =>
+  availablePaymentMethods.value.find((m) => m.payment_method === paymentMethod.value)
+)
+
+const jvqianbaoSupportedPayTypes = computed<Array<'wxpay' | 'alipay'>>(() => {
+  const raw = selectedPaymentMethodObj.value?.jvqianbao_pay_types
+  if (Array.isArray(raw) && raw.length > 0) {
+    const filtered = raw.filter((t: any): t is 'wxpay' | 'alipay' => t === 'wxpay' || t === 'alipay')
+    if (filtered.length > 0) return filtered
+  }
+  return ['wxpay', 'alipay']
+})
+
+const jvqianbaoMode = computed<string>(() => {
+  return String(selectedPaymentMethodObj.value?.jvqianbao_mode || 'direct')
+})
+
+const showJvqianbaoSubPayType = computed(() => {
+  return (
+    paymentMethod.value === 'jvqianbaopay' &&
+    jvqianbaoMode.value !== 'cashier' &&
+    jvqianbaoSupportedPayTypes.value.length > 1
+  )
+})
+
+const paymentStepTitle = computed(() => {
+  if (paymentMethod.value === 'jvqianbaopay') {
+    if (jvqianbaoChannelPayType.value === 'wxpay') return '请使用微信支付扫码支付'
+    if (jvqianbaoChannelPayType.value === 'alipay') return '请使用支付宝扫码支付'
+    if (jvqianbaoChannelPayType.value === 'cashier') return '请在聚钱吧收银台完成支付'
+  }
+  return `请使用${selectedPaymentMethodObj.value?.display_name || ''}扫码支付`
+})
+
+watch(
+  [paymentMethod, jvqianbaoSupportedPayTypes],
+  ([method, supported]) => {
+    if (method === 'jvqianbaopay' && supported.length > 0 && !supported.includes(jvqianbaoSubPayType.value)) {
+      jvqianbaoSubPayType.value = supported[0]
+    }
+  },
+  { immediate: true }
+)
 
 // 计算显示的费用信息
 const selectedPkg = computed(() => packages.value.find((pkg) => pkg.id === selectedPackage.value))
