@@ -64,6 +64,8 @@ function compileSfc(relPath) {
   assert.ok(source.includes('jvqianbaoPayType'), 'RechargeModal 应按 pay_type 区分 qrcode / jump / urlscheme / html')
   assert.ok(source.includes('showJvqianbaoSubPayType'), 'RechargeModal 应支持聚钱吧微信/支付宝子方式选择')
   assert.ok(source.includes('orderPayload.pay_type = jvqianbaoSubPayType.value'), 'RechargeModal 下单应透传 pay_type')
+  assert.ok(source.includes('PENDING_ORDER_EXISTS'), 'RechargeModal 409 待支付拦截应提供一键取消旧订单')
+  assert.ok(source.includes('window.open(response.data.qr_code'), 'RechargeModal PC 端跳转支付应优先新标签页打开')
   assert.ok(source.includes('前往支付页面'), 'RechargeModal 跳转模式应提供重新打开支付页面按钮')
   console.log('PASS 2: RechargeModal.vue 聚钱吧支付交互与 SFC 编译校验通过')
 }

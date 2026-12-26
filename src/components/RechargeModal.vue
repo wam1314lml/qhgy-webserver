@@ -798,8 +798,16 @@ const handleRecharge = async () => {
           const blobUrl = URL.createObjectURL(blob)
           window.location.href = blobUrl
         } else if (returnedPayType === 'jump' || returnedPayType === 'urlscheme') {
-          message.success('正在跳转到支付页面...')
-          window.location.href = response.data.qr_code
+          if (!isMobileDevice.value) {
+            const popup = window.open(response.data.qr_code, '_blank')
+            if (!popup) {
+              window.location.href = response.data.qr_code
+            }
+            message.success('支付页已在新窗口打开，请完成支付')
+          } else {
+            message.success('正在跳转到支付页面...')
+            window.location.href = response.data.qr_code
+          }
         } else {
           message.success('支付订单创建成功，请扫码支付')
         }
@@ -817,7 +825,32 @@ const handleRecharge = async () => {
 
     // 处理购买限制错误
     const errorMessage = error.response?.data?.message || '创建支付订单失败，请稍后重试'
-    if (errorMessage.includes('限购') || errorMessage.includes('购买上限')) {
+    const pendingOrderId = error.response?.data?.data?.orderId
+    if (
+      error.response?.status === 409 &&
+      error.response?.data?.code === 'PENDING_ORDER_EXISTS' &&
+      pendingOrderId
+    ) {
+      Modal.confirm({
+        title: '存在未支付订单',
+        content: `${errorMessage}
+订单号：${pendingOrderId}
+如确认未付款，可点击下方按钮立即取消旧订单后重新发起支付。`,
+        okText: '取消旧订单',
+        cancelText: '暂不取消',
+        okType: 'danger',
+        centered: true,
+        zIndex: 2100,
+        onOk: async () => {
+          try {
+            await axios.post(`/api/payment/cancel-order/${pendingOrderId}`, {})
+            message.success('旧订单已取消，请重新点击支付')
+          } catch (cancelErr: any) {
+            message.error(cancelErr?.response?.data?.message || '取消旧订单失败，请稍后重试')
+          }
+        },
+      })
+    } else if (errorMessage.includes('限购') || errorMessage.includes('购买上限')) {
       message.error(errorMessage)
       // 刷新套餐列表以更新购买状态
       fetchRechargePackages()
