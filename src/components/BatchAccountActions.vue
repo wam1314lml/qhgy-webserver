@@ -36,23 +36,33 @@ import { quotaAccounts, quotaQuote, runQuotaBatch, quotaBatchSummary, type Quota
 const props = withDefaults(defineProps<{
   accounts: { id: number; nickname?: string; username?: string }[]
   showMenu?: boolean
+  menuOpen?: boolean
   disabled: boolean
   ownerKey: string
   getStarted: (id: number) => Promise<boolean | undefined>
-}>(), { showMenu: true })
+}>(), { showMenu: true, menuOpen: undefined })
 const emit = defineEmits<{
   busy: [busy: boolean]
   started: [id: number, started: boolean]
   balance: [points: number]
   finished: []
   menuOpen: []
+  'update:menuOpen': [value: boolean]
 }>()
 const progressOpen = ref(false), requestPending = ref(false), currentLabel = ref(''), planLabel = ref('')
 const toast = ref('')
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 function clearToast() { if (toastTimer) clearTimeout(toastTimer); toastTimer = undefined; toast.value = '' }
 function showToast() { clearToast(); toast.value = `${actionLabel.value}：${summary.value}`; toastTimer = setTimeout(clearToast, 3000) }
-const busy = ref(false), running = ref(false), cancelled = ref(false), menuOpen = ref(false)
+const busy = ref(false), running = ref(false), cancelled = ref(false)
+const menuOpenState = ref(false)
+const menuOpen = computed<boolean>({
+  get: () => props.menuOpen ?? menuOpenState.value,
+  set: value => {
+    if (props.menuOpen !== undefined) emit('update:menuOpen', value)
+    else menuOpenState.value = value
+  },
+})
 const completed = ref(0), total = ref(0), action = ref<BatchAction | 'quota'>('start')
 const results = ref<(BatchResult | QuotaBatchResult)[]>([]), dismissed = ref(false)
 const quotaOpen = ref(false), loading = ref(false), loadError = ref(''), confirming = ref(false)
@@ -170,8 +180,8 @@ onBeforeUnmount(() => { window.removeEventListener('beforeunload', beforeUnload)
 </script>
 
 <style scoped>
-.account-fab { width: 48px; bottom: calc(48px + env(safe-area-inset-bottom)); inset-block-end: calc(48px + env(safe-area-inset-bottom)); }
-.account-fab.account-batch-fab { bottom: calc(156px + env(safe-area-inset-bottom)) !important; inset-block-end: calc(156px + env(safe-area-inset-bottom)) !important; }
+.account-fab { width: 48px; bottom: calc(48px + env(safe-area-inset-bottom)); }
+.account-batch-fab { bottom: calc(156px + env(safe-area-inset-bottom)); }
 .account-fab :deep(> .ant-float-btn) { width: 48px; height: 48px; min-height: 48px; border-radius: 8px; }
 .account-fab :deep(> .ant-float-btn .ant-float-btn-body) { height: 100%; border-radius: 8px; }
 .account-fab :deep(> .ant-float-btn .ant-float-btn-content) { padding: 4px; gap: 2px; }

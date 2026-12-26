@@ -1,6 +1,6 @@
 <template>
   <div class="script-config-container">
-    <BatchAccountActions ref="batchActionsRef" :show-menu="quickToolsOpen" :accounts="accounts" :disabled="isLoading || operatingAccounts.size > 0 || showAddModal || showQuotaModal || addingQuota || showDeleteModal || showUpdatePasswordModal || showQuotaConfirmModal || douyinReauthVisible || wxReauthVisible || mobileSmsReauthVisible || tourOpen"
+    <BatchAccountActions ref="batchActionsRef" v-model:menu-open="batchFloatOpen" :show-menu="quickToolsOpen" :accounts="accounts" :disabled="isLoading || operatingAccounts.size > 0 || showAddModal || showQuotaModal || addingQuota || showDeleteModal || showUpdatePasswordModal || showQuotaConfirmModal || douyinReauthVisible || wxReauthVisible || mobileSmsReauthVisible || tourOpen"
       :owner-key="String(props.user?.id || '') + ':' + props.token" :get-started="getBatchAccountStarted"
       @busy="setBatchBusy" @started="markAccountStarted" @balance="updateBatchBalance" @finished="refreshAfterBatch" @menu-open="handleBatchMenuOpen" />
     <div class="accounts-grid" :class="{ 'is-compact-mode': isCompactCardMode }">
@@ -658,8 +658,6 @@
       </template>
     </div>
 
-    <AccountCardPositionButton v-if="quickToolsOpen && orderedAccounts.length > 1" :disabled="batchBusy || isLoading || operatingAccounts.size > 0"
-      :open="orderModalOpen" @click="openOrderModal()" />
     <AccountCardOrderModal :open="orderModalOpen" :accounts="accountOrderItems" :default-order="serverDefaultAccountOrder"
       @close="orderModalOpen = false" @save="saveCardPosition" />
 
@@ -982,6 +980,9 @@
 
     <RedeemUploadDialog v-model:open="redeemUploadOpen" />
 
+    <AccountCardPositionButton v-show="quickToolsOpen && !batchFloatOpen" :disabled="batchBusy || isLoading || operatingAccounts.size > 0"
+      :open="orderModalOpen" @click="openCardPosition" />
+
     <!-- 悬浮按钮组 -->
     <a-float-button-group
       class="account-fab account-menu-fab"
@@ -1078,7 +1079,7 @@
 
     <!-- 左下角更新日志入口（位于批量按钮下方，分两行显示） -->
     <button
-      v-if="quickToolsOpen"
+      v-show="quickToolsOpen"
       type="button"
       class="account-changelog-fab"
       :class="{ 'account-changelog-fab--unread': hasUnreadChangelog }"
@@ -1273,10 +1274,14 @@ console.log('🚀 ScriptConfig 组件加载')
 const { isCompactCardMode } = useAccountCardMode()
 const accounts = ref<GameAccount[]>([])
 const teamOrderDay = ref(getTeamOrderDay())
-const quickToolsOpen = ref(true)
+// 没有未读更新日志（无 new 标志）时默认收起；检测到 new 标志自动展开
+const quickToolsOpen = ref(false)
+const quickToolsUserToggled = ref(false)
+const batchFloatOpen = ref(false)
 const toggleQuickTools = () => {
-  if (quickToolsOpen.value) batchActionsRef.value?.closeMenu()
+  quickToolsUserToggled.value = true
   quickToolsOpen.value = !quickToolsOpen.value
+  if (!quickToolsOpen.value) batchFloatOpen.value = false
 }
 let teamOrderDayTimer: number | null = null
 
@@ -2238,7 +2243,12 @@ const checkUnreadUpdateLogs = async () => {
     if (res.data?.success) {
       const latestId = Number(res.data?.data?.latestId || 0)
       latestChangelogId.value = latestId
-      hasUnreadChangelog.value = hasUnreadUpdateLog(latestId)
+      const unread = hasUnreadUpdateLog(latestId)
+      hasUnreadChangelog.value = unread
+      if (!quickToolsUserToggled.value) {
+        quickToolsOpen.value = unread
+        if (!unread) batchFloatOpen.value = false
+      }
     }
   } catch {
     // 静默忽略，不影响账号列表主流程
@@ -2641,7 +2651,7 @@ const handleFloatButtonOpenChange = (open: boolean) => {
     return
   }
   if (open) {
-    batchActionsRef.value?.closeMenu()
+    batchFloatOpen.value = false
   }
   // 正常情况下更新浮动菜单状态
   floatButtonOpen.value = open
@@ -2653,6 +2663,7 @@ const handleBatchMenuOpen = () => {
     return
   }
   floatButtonOpen.value = false
+  batchFloatOpen.value = true
 }
 
 // Tour 关闭时的处理函数
@@ -4019,6 +4030,13 @@ const saveCardPosition = (payload: { order: number[]; resetToDefault: boolean })
   if (saved) message.success(payload.resetToDefault ? '已恢复默认角色卡片顺序' : '角色卡片位置已保存到当前浏览器')
   else message.warning('浏览器本地存储不可用，当前顺序仅本次会话生效')
 }
+const openCardPosition = () => {
+  if (orderedAccounts.value.length < 2) {
+    message.info('至少需要两个角色才能调整卡片位置')
+    return
+  }
+  openOrderModal()
+}
 
 </script>
 
@@ -4046,7 +4064,7 @@ const saveCardPosition = (payload: { order: number[]; resetToDefault: boolean })
   justify-content: center;
 }
 /* 两侧主按钮共用主题色正方形规格，展开内容不改变主按钮尺寸。 */
-.account-fab { width: 48px; bottom: calc(48px + env(safe-area-inset-bottom)); inset-block-end: calc(48px + env(safe-area-inset-bottom)); }
+.account-fab { width: 48px; bottom: calc(48px + env(safe-area-inset-bottom)); }
 .account-fab :deep(> .ant-float-btn) { width: 48px; height: 48px; min-height: 48px; border-radius: 8px; }
 .account-fab :deep(> .ant-float-btn .ant-float-btn-body) { height: 100%; border-radius: 8px; }
 .account-fab :deep(> .ant-float-btn .ant-float-btn-content) { padding: 4px; gap: 2px; }
@@ -4193,22 +4211,19 @@ li.ant-dropdown-menu-item.trial-item .anticon,
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: var(--theme-primary, #22c55e);
+  background: #1677ff;
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.34), 0 3px 6px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 16px rgba(22, 119, 255, 0.34), 0 3px 6px rgba(0, 0, 0, 0.12);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 140ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
 }
 .account-changelog-fab:hover {
-  background: var(--theme-primary-dark, #16a34a);
+  background: #4096ff;
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.42), 0 3px 8px rgba(0, 0, 0, 0.14);
-}
-.account-changelog-fab:active {
-  transform: scale(0.97);
+  box-shadow: 0 8px 20px rgba(22, 119, 255, 0.42), 0 3px 8px rgba(0, 0, 0, 0.14);
 }
 .account-changelog-fab:focus-visible {
   outline: 2px solid #ffffff;
@@ -4251,8 +4266,8 @@ li.ant-dropdown-menu-item.trial-item .anticon,
   70% { transform: translateY(-1px) scale(1.04); opacity: 1; }
 }
 @keyframes changelog-fab-pulse {
-  0%, 100% { box-shadow: 0 6px 16px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.36), 0 0 0 0 rgba(255, 77, 79, 0.45); }
-  50% { box-shadow: 0 6px 20px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.48), 0 0 0 6px rgba(255, 77, 79, 0); }
+  0%, 100% { box-shadow: 0 6px 16px rgba(22, 119, 255, 0.36), 0 0 0 0 rgba(255, 77, 79, 0.45); }
+  50% { box-shadow: 0 6px 20px rgba(22, 119, 255, 0.48), 0 0 0 6px rgba(255, 77, 79, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .account-changelog-fab--unread,
@@ -4282,9 +4297,9 @@ li.ant-dropdown-menu-item.trial-item .anticon,
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: var(--theme-primary, #22c55e);
+  background: #1677ff;
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(var(--theme-primary-rgb, 34, 197, 94), 0.34), 0 3px 6px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 16px rgba(22, 119, 255, 0.34), 0 3px 6px rgba(0, 0, 0, 0.12);
   display: inline-flex;
   flex-direction: column;
   gap: 2px;
@@ -4295,13 +4310,14 @@ li.ant-dropdown-menu-item.trial-item .anticon,
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 180ms ease, transform 140ms ease, box-shadow 180ms ease;
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
 }
 .account-quick-tools-fab:hover {
-  background: var(--theme-primary-dark, #16a34a);
+  background: #4096ff;
   transform: translateY(-1px);
 }
-.account-quick-tools-fab:active {
-  transform: scale(0.97);
+.account-quick-tools-fab :deep(.anticon) {
+  font-size: 18px;
+  line-height: 18px;
 }
 </style>

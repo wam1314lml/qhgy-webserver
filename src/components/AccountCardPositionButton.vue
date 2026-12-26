@@ -16,16 +16,12 @@ defineEmits<{ click: [] }>()
   width: 48px; height: 48px; box-sizing: border-box;
   padding: 8px 0; border: 0; border-radius: 8px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: var(--theme-primary, #22c55e); color: white;
-  box-shadow: 0 4px 12px rgba(0,0,0,.18);
+  background: #1677ff; color: white;
+  box-shadow: 0 6px 16px rgba(22, 119, 255, 0.34), 0 3px 6px rgba(0, 0, 0, 0.12);
   font: inherit; font-size: 12px; font-weight: 600; line-height: 15px;
   cursor: pointer;
 }
-.account-position-fab:hover:not(:disabled) { filter: brightness(1.08); }
+.account-position-fab:hover:not(:disabled) { background: #4096ff; }
 .account-position-fab:focus-visible { outline: 2px solid var(--theme-primary, #1677ff); outline-offset: 3px; }
 .account-position-fab:disabled { opacity: .5; cursor: not-allowed; }
-</style>
-<style>
-/* The expanding batch menu occupies this column; do not leave an active button underneath. */
-.script-config-container:has(.account-batch-fab .ant-float-btn-group-wrap:not([style*="display: none"])) .account-position-fab { visibility: hidden; }
 </style>
