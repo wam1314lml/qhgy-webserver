@@ -26,6 +26,9 @@
               <a-tag color="gold" style="margin:0">
                 聚钱吧 ¥{{ formatNumber(overview.today.channels.jvqianbaopay.amount) }}（{{ overview.today.channels.jvqianbaopay.count }}笔）
               </a-tag>
+              <a-tag color="geekblue" style="margin:0">
+                通联支付 ¥{{ formatNumber(overview.today.channels.allinpay.amount) }}（{{ overview.today.channels.allinpay.count }}笔）
+              </a-tag>
               <a-tag color="cyan" style="margin:0">
                 卡密 ¥{{ formatNumber(overview.today.cardkey?.amount || 0) }}（{{ overview.today.cardkey?.count || 0 }}张）
               </a-tag>
@@ -208,7 +211,7 @@ import CustomTable from './CustomTable.vue'
 // 数据接口定义
 interface ChannelData { amount: number; count: number }
 interface OverviewData {
-  today: { amount: number; count: number; channels: { wechat: ChannelData; alipay: ChannelData; shengpay: ChannelData; lakalapay: ChannelData; jvqianbaopay: ChannelData }; cardkey: ChannelData }
+  today: { amount: number; count: number; channels: { wechat: ChannelData; alipay: ChannelData; shengpay: ChannelData; lakalapay: ChannelData; jvqianbaopay: ChannelData; allinpay: ChannelData }; cardkey: ChannelData }
   month: { amount: number; count: number; cardkey: ChannelData }
   total: { amount: number; count: number; cardkey: ChannelData }
 }
@@ -239,7 +242,7 @@ interface RechargeRecord {
 
 // 响应式数据
 const overview = reactive<OverviewData>({
-  today: { amount: 0, count: 0, channels: { wechat: { amount: 0, count: 0 }, alipay: { amount: 0, count: 0 }, shengpay: { amount: 0, count: 0 }, lakalapay: { amount: 0, count: 0 }, jvqianbaopay: { amount: 0, count: 0 } }, cardkey: { amount: 0, count: 0 } },
+  today: { amount: 0, count: 0, channels: { wechat: { amount: 0, count: 0 }, alipay: { amount: 0, count: 0 }, shengpay: { amount: 0, count: 0 }, lakalapay: { amount: 0, count: 0 }, jvqianbaopay: { amount: 0, count: 0 }, allinpay: { amount: 0, count: 0 } }, cardkey: { amount: 0, count: 0 } },
   month: { amount: 0, count: 0, cardkey: { amount: 0, count: 0 } },
   total: { amount: 0, count: 0, cardkey: { amount: 0, count: 0 } },
 })
@@ -467,6 +470,7 @@ const getPaymentMethodColor = (method: string): string => {
     shengpay: 'orange',
     lakalapay: 'purple',
     jvqianbaopay: 'gold',
+    allinpay: 'geekblue',
     bank: 'orange',
     cardkey: 'cyan',
     card: 'cyan',
@@ -481,6 +485,7 @@ const getPaymentMethodText = (method: string): string => {
     shengpay: '盛付通',
     lakalapay: '拉卡拉',
     jvqianbaopay: '聚钱吧',
+    allinpay: '通联支付',
     bank: '银行转账',
     cardkey: '卡密兑换',
     card: '卡密兑换',

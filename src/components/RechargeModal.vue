@@ -300,6 +300,31 @@
                     <AlipayOutlined style="color: #1677ff; margin-left: 2px" />
                   </template>
                 </template>
+                <template v-if="method.payment_method === 'allinpay'">
+                  <!-- 通联支付 CNP：按可用子通道展示微信/支付宝图标 -->
+                  <template
+                    v-if="
+                      Array.isArray(method.allinpay_pay_types) &&
+                      method.allinpay_pay_types.length === 1 &&
+                      method.allinpay_pay_types[0] === 'alipay'
+                    "
+                  >
+                    <AlipayOutlined style="color: #1677ff" />
+                  </template>
+                  <template
+                    v-else-if="
+                      Array.isArray(method.allinpay_pay_types) &&
+                      method.allinpay_pay_types.length === 1 &&
+                      method.allinpay_pay_types[0] === 'wxpay'
+                    "
+                  >
+                    <WechatOutlined style="color: #07c160" />
+                  </template>
+                  <template v-else>
+                    <WechatOutlined style="color: #07c160" />
+                    <AlipayOutlined style="color: #1677ff; margin-left: 2px" />
+                  </template>
+                </template>
                 <span class="ml-1">{{ method.display_name }}</span>
               </a-radio-button>
             </a-radio-group>
@@ -323,6 +348,33 @@
               </a-radio-button>
               <a-radio-button
                 v-if="jvqianbaoSupportedPayTypes.includes('alipay')"
+                value="alipay"
+                class="payment-method-btn"
+              >
+                <AlipayOutlined style="color: #1677ff" />
+                <span class="ml-1">支付宝</span>
+              </a-radio-button>
+            </a-radio-group>
+          </div>
+
+          <!-- 通联支付双通道子方式选择（配置为微信+支付宝时显示） -->
+          <div
+            v-if="showAllinpaySubPayType"
+            class="payment-method-section flex justify-between items-center"
+            style="margin-top: 10px"
+          >
+            <h4>付款渠道</h4>
+            <a-radio-group v-model:value="allinpaySubPayType" class="payment-methods">
+              <a-radio-button
+                v-if="allinpaySupportedPayTypes.includes('wxpay')"
+                value="wxpay"
+                class="payment-method-btn"
+              >
+                <WechatOutlined style="color: #07c160" />
+                <span class="ml-1">微信支付</span>
+              </a-radio-button>
+              <a-radio-button
+                v-if="allinpaySupportedPayTypes.includes('alipay')"
                 value="alipay"
                 class="payment-method-btn"
               >
@@ -417,9 +469,12 @@
 
           <div
             v-if="
-              paymentMethod === 'jvqianbaopay' &&
-              (jvqianbaoPayType === 'jump' || jvqianbaoPayType === 'urlscheme') &&
-              paymentQRCode
+              (paymentMethod === 'jvqianbaopay' &&
+                (jvqianbaoPayType === 'jump' || jvqianbaoPayType === 'urlscheme') &&
+                paymentQRCode) ||
+              (paymentMethod === 'allinpay' &&
+                (allinpayPayType === 'jump' || allinpayPayType === 'urlscheme') &&
+                paymentQRCode)
             "
             class="alipay-payment-container"
           >
@@ -589,6 +644,9 @@ const paymentQRCode = ref<string>('')
 const jvqianbaoPayType = ref<string>('qrcode')
 const jvqianbaoSubPayType = ref<'wxpay' | 'alipay'>('wxpay')
 const jvqianbaoChannelPayType = ref<string>('')
+const allinpayPayType = ref<string>('qrcode')
+const allinpaySubPayType = ref<'wxpay' | 'alipay' | 'unionpay'>('wxpay')
+const allinpayChannelPayType = ref<string>('')
 const orderId = ref<string>('')
 const paymentStatus = ref<'pending' | 'success' | 'failed'>('pending')
 const pollingTimer = ref<ReturnType<typeof setInterval> | null>(null)
@@ -801,6 +859,9 @@ const handleRecharge = async () => {
     if (paymentMethod.value === 'jvqianbaopay' && jvqianbaoMode.value !== 'cashier') {
       orderPayload.pay_type = jvqianbaoSubPayType.value
     }
+    else if (paymentMethod.value === 'allinpay') {
+      orderPayload.pay_type = allinpaySubPayType.value
+    }
     const response = await axios.post(
       '/api/payment/create-order',
       orderPayload,
@@ -844,6 +905,34 @@ const handleRecharge = async () => {
           const blob = new Blob([String(response.data.pay_html)], { type: 'text/html;charset=utf-8' })
           const blobUrl = URL.createObjectURL(blob)
           window.location.href = blobUrl
+        } else if (returnedPayType === 'jump' || returnedPayType === 'urlscheme') {
+          if (!isMobileDevice.value) {
+            const popup = window.open(response.data.qr_code, '_blank')
+            if (!popup) {
+              window.location.href = response.data.qr_code
+            }
+            message.success('支付页已在新窗口打开，请完成支付')
+          } else {
+            message.success('正在跳转到支付页面...')
+            window.location.href = response.data.qr_code
+          }
+        } else {
+          message.success('支付订单创建成功，请扫码支付')
+        }
+      } else if (paymentMethod.value === 'allinpay' && (response.data.qr_code || response.data.pay_html)) {
+        const returnedPayType = String(response.data.pay_type || 'qrcode')
+        allinpayPayType.value = returnedPayType
+        allinpayChannelPayType.value = String(response.data.allinpay_pay_type || allinpaySubPayType.value)
+        if (returnedPayType === 'html' && response.data.pay_html) {
+          message.success('正在跳转到支付页面...')
+          const blob = new Blob([String(response.data.pay_html)], { type: 'text/html;charset=utf-8' })
+          const blobUrl = URL.createObjectURL(blob)
+          if (!isMobileDevice.value) {
+            const popup = window.open(blobUrl, '_blank')
+            if (!popup) window.location.href = blobUrl
+          } else {
+            window.location.href = blobUrl
+          }
         } else if (returnedPayType === 'jump' || returnedPayType === 'urlscheme') {
           if (!isMobileDevice.value) {
             const popup = window.open(response.data.qr_code, '_blank')
@@ -1008,6 +1097,9 @@ const resetModal = () => {
   jvqianbaoPayType.value = 'qrcode'
   jvqianbaoSubPayType.value = 'wxpay'
   jvqianbaoChannelPayType.value = ''
+  allinpayPayType.value = 'qrcode'
+  allinpaySubPayType.value = 'wxpay'
+  allinpayChannelPayType.value = ''
   orderId.value = ''
   paymentStatus.value = 'pending'
   quantity.value = config.value?.min_quantity || 1
@@ -1201,20 +1293,43 @@ const showJvqianbaoSubPayType = computed(() => {
   )
 })
 
+const allinpaySupportedPayTypes = computed<Array<'wxpay' | 'alipay' | 'unionpay'>>(() => {
+  const raw = selectedPaymentMethodObj.value?.allinpay_pay_types
+  if (Array.isArray(raw) && raw.length > 0) {
+    const filtered = raw.filter(
+      (t: any): t is 'wxpay' | 'alipay' | 'unionpay' => t === 'wxpay' || t === 'alipay' || t === 'unionpay'
+    )
+    if (filtered.length > 0) return filtered
+  }
+  return ['wxpay']
+})
+
+const showAllinpaySubPayType = computed(() => {
+  return paymentMethod.value === 'allinpay' && allinpaySupportedPayTypes.value.length > 1
+})
+
 const paymentStepTitle = computed(() => {
   if (paymentMethod.value === 'jvqianbaopay') {
     if (jvqianbaoChannelPayType.value === 'wxpay') return '请使用微信支付扫码支付'
     if (jvqianbaoChannelPayType.value === 'alipay') return '请使用支付宝扫码支付'
     if (jvqianbaoChannelPayType.value === 'cashier') return '请在聚钱吧收银台完成支付'
   }
+  if (paymentMethod.value === 'allinpay') {
+    if (allinpayChannelPayType.value === 'wxpay') return '请使用微信支付扫码支付'
+    if (allinpayChannelPayType.value === 'alipay') return '请使用支付宝完成支付'
+    if (allinpayChannelPayType.value === 'unionpay') return '请使用银联云闪付扫码支付'
+  }
   return `请使用${selectedPaymentMethodObj.value?.display_name || ''}扫码支付`
 })
 
 watch(
-  [paymentMethod, jvqianbaoSupportedPayTypes],
-  ([method, supported]) => {
-    if (method === 'jvqianbaopay' && supported.length > 0 && !supported.includes(jvqianbaoSubPayType.value)) {
-      jvqianbaoSubPayType.value = supported[0]
+  [paymentMethod, jvqianbaoSupportedPayTypes, allinpaySupportedPayTypes],
+  ([method, jqbSupported, allinSupported]) => {
+    if (method === 'jvqianbaopay' && jqbSupported.length > 0 && !jqbSupported.includes(jvqianbaoSubPayType.value)) {
+      jvqianbaoSubPayType.value = jqbSupported[0]
+    }
+    if (method === 'allinpay' && allinSupported.length > 0 && !allinSupported.includes(allinpaySubPayType.value)) {
+      allinpaySubPayType.value = allinSupported[0]
     }
   },
   { immediate: true }

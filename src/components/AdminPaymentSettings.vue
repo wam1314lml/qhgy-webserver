@@ -371,6 +371,81 @@
           />
         </a-form-item>
       </template>
+
+      <!-- 通联支付 CNP 字段 -->
+      <template v-if="editingMerchant.payment_method === 'allinpay'">
+        <a-form-item label="接入号(instNo)" required>
+          <a-input v-model:value="editingMerchant.config.inst_no" placeholder="通联 CNP 分配的8位接入号，如 85201003" />
+        </a-form-item>
+        <a-form-item label="客户号(mchtId)" required>
+          <a-input v-model:value="editingMerchant.config.mcht_id" placeholder="通联 CNP 商户号/客户号" />
+        </a-form-item>
+        <a-form-item label="交易类型">
+          <a-radio-group v-model:value="editingMerchant.config.trans_type" button-style="solid" size="small">
+            <a-radio-button value="WXPAY_SCANCODE">微信扫码</a-radio-button>
+            <a-radio-button value="BOTH_WX_ALI">微信+支付宝</a-radio-button>
+            <a-radio-button value="ALIPAY_PCWEB">支付宝线上</a-radio-button>
+            <a-radio-button value="UNIONPAY_SCANCODE">银联扫码</a-radio-button>
+            <a-radio-button value="WXPAY_H5">微信H5</a-radio-button>
+          </a-radio-group>
+        </a-form-item>
+        <a-form-item label="币种">
+          <a-radio-group v-model:value="editingMerchant.config.currency" button-style="solid" size="small">
+            <a-radio-button value="CNY">CNY（人民币）</a-radio-button>
+            <a-radio-button value="HKD">HKD（港币）</a-radio-button>
+          </a-radio-group>
+          <div style="color: #8c8c8c; font-size: 12px; margin-top: 4px">
+            微信支持 CNY/HKD；按通联 CNP 文档，支付宝线上通道一般为 HKD
+          </div>
+        </a-form-item>
+        <a-form-item label="大产品类型">
+          <a-radio-group v-model:value="editingMerchant.config.big_product_type" button-style="solid" size="small">
+            <a-radio-button value="ONLINEQR">线上扫码(ONLINEQR)</a-radio-button>
+            <a-radio-button value="INSTOREQR">线下扫码(INSTOREQR)</a-radio-button>
+          </a-radio-group>
+        </a-form-item>
+        <template v-if="editingMerchant.config.trans_type === 'BOTH_WX_ALI' || editingMerchant.config.trans_type === 'ALIPAY_PCWEB' || editingMerchant.config.trans_type === 'ALIPAY_H5'">
+          <a-form-item label="支付宝付款机构">
+            <a-radio-group v-model:value="editingMerchant.config.payment_institution" button-style="solid" size="small">
+              <a-radio-button value="ALIPAYCN">ALIPAYCN（大陆）</a-radio-button>
+              <a-radio-button value="ALIPAYHK">ALIPAYHK（香港）</a-radio-button>
+            </a-radio-group>
+          </a-form-item>
+          <a-form-item label="交易信息JSON">
+            <a-input
+              v-model:value="editingMerchant.config.trade_information"
+              placeholder='ALIPAYCN 必填，留空自动填 {"business_type":"5","other_business_type":"Digital membership service"}'
+            />
+          </a-form-item>
+        </template>
+        <a-form-item label="商户私钥(RSA2)" required>
+          <a-textarea v-model:value="editingMerchant.config.private_key" :rows="4" placeholder="商户 RSA2 私钥（PKCS8 PEM 或裸 Base64，SHA256WithRSA 签名）" />
+        </a-form-item>
+        <a-form-item label="平台公钥(RSA2)" required>
+          <a-textarea v-model:value="editingMerchant.config.platform_public_key" :rows="3" placeholder="通联 CNP 平台 RSA2 公钥（X.509 PEM 或裸 Base64，用于响应与回调验签）" />
+        </a-form-item>
+        <a-form-item label="门店编号">
+          <a-input v-model:value="editingMerchant.config.store_id" placeholder="门店编号 storeId（可选）" />
+        </a-form-item>
+        <a-form-item label="有效时间(分钟)">
+          <a-input v-model:value="editingMerchant.config.expire_time" placeholder="留空默认 30 分钟，最长 120" />
+        </a-form-item>
+        <a-form-item label="网关地址">
+          <a-input v-model:value="editingMerchant.config.gateway" placeholder="留空默认 https://cnp.allinpay.com（测试 https://cnp-test.allinpay.com）" />
+        </a-form-item>
+        <a-form-item label="回调地址">
+          <a-input
+            v-model:value="editingMerchant.config.notify_url"
+            :placeholder="allinpayDefaults.notify_url ? `留空自动使用 ${allinpayDefaults.notify_url}` : '留空自动沿用盛付通/系统域名'"
+          />
+        </a-form-item>
+        <a-form-item label="跳转/网站地址">
+          <a-input
+            v-model:value="editingMerchant.config.return_url"
+            :placeholder="allinpayDefaults.return_url ? `留空自动使用 ${allinpayDefaults.return_url}` : '留空自动沿用盛付通/系统域名'"
+          />
+        </a-form-item>
+      </template>
     </a-form>
   </a-modal>
 </template>
@@ -441,6 +516,7 @@ interface Merchant {
 const paymentMethods = ref<PaymentMethod[]>([])
 const merchants = ref<Merchant[]>([])
 const jvqianbaoDefaults = ref<{ notify_url: string; return_url: string }>({ notify_url: '', return_url: '' })
+const allinpayDefaults = ref<{ notify_url: string; return_url: string }>({ notify_url: '', return_url: '' })
 const loading = ref(false)
 const saving = ref(false)
 
@@ -490,6 +566,12 @@ const fetchPaymentSettings = async () => {
         jvqianbaoDefaults.value = {
           notify_url: String(response.data.data.jvqianbao_defaults.notify_url || ''),
           return_url: String(response.data.data.jvqianbao_defaults.return_url || ''),
+        }
+      }
+      if (response.data.data.allinpay_defaults) {
+        allinpayDefaults.value = {
+          notify_url: String(response.data.data.allinpay_defaults.notify_url || ''),
+          return_url: String(response.data.data.allinpay_defaults.return_url || ''),
         }
       }
     } else {
@@ -573,6 +655,24 @@ const emptyConfig = (pm: string) => {
       merchant_id: '',
     }
   }
+  if (pm === 'allinpay') {
+    return {
+      inst_no: '',
+      mcht_id: '',
+      trans_type: 'WXPAY_SCANCODE',
+      currency: 'CNY',
+      big_product_type: 'ONLINEQR',
+      payment_institution: 'ALIPAYCN',
+      private_key: '',
+      platform_public_key: '',
+      store_id: '',
+      expire_time: '30',
+      gateway: 'https://cnp.allinpay.com',
+      notify_url: '',
+      return_url: '',
+      trade_information: '',
+    }
+  }
   return {}
 }
 
@@ -609,12 +709,18 @@ const saveMerchant = async () => {
       if (!String(m.config?.platform_public_key || '').trim()) { message.warning('RSA模式下必须填写平台公钥'); return }
     }
   }
+  if (m.payment_method === 'allinpay') {
+    if (!String(m.config?.inst_no || '').trim()) { message.warning('通联支付接入号(instNo)不能为空'); return }
+    if (!String(m.config?.mcht_id || '').trim()) { message.warning('通联支付客户号(mchtId)不能为空'); return }
+    if (!String(m.config?.private_key || '').trim()) { message.warning('通联支付商户私钥不能为空'); return }
+    if (!String(m.config?.platform_public_key || '').trim()) { message.warning('通联支付平台公钥不能为空'); return }
+  }
   merchantSaving.value = true
   try {
     const payload = {
       payment_method: m.payment_method,
       remark: m.remark,
-      mch_id: m.mch_id || (m.config?.pid || m.config?.mch_id || m.config?.app_id || ''),
+      mch_id: m.mch_id || (m.config?.mcht_id || m.config?.pid || m.config?.mch_id || m.config?.app_id || ''),
       config: m.config,
       enabled: m.enabled ? 1 : 0,
     }
@@ -679,6 +785,7 @@ const getMethodDesc = (method: PaymentMethod): string => {
     : method.payment_method === 'alipay' ? '支付宝扫码支付'
     : method.payment_method === 'wechatAppPay' ? '微信小程序JSAPI支付'
     : method.payment_method === 'jvqianbaopay' ? '聚钱吧支付(微信/支付宝)'
+    : method.payment_method === 'allinpay' ? '通联支付CNP扫码(微信/支付宝/银联)'
     : '微信/支付宝扫码支付'
   const modeStr = method.mode === 'round_robin' ? '轮询模式' : '单商户模式'
   if (method.active_time_start && method.active_time_end) {
@@ -706,6 +813,11 @@ const getPaymentIcon = (method: string) => {
       return h('span', {}, [
         h(WechatOutlined, { style: { color: '#13C2C2', fontSize: '20px' } }),
         h(AlipayOutlined, { style: { color: '#FAAD14', fontSize: '20px', marginLeft: '2px' } })
+      ])
+    case 'allinpay':
+      return h('span', {}, [
+        h(WechatOutlined, { style: { color: '#07C160', fontSize: '20px' } }),
+        h(AlipayOutlined, { style: { color: '#1677FF', fontSize: '20px', marginLeft: '2px' } })
       ])
     default:
       return h(SettingOutlined, { style: { fontSize: '20px' } })

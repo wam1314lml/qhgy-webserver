@@ -131,6 +131,7 @@ const getPaymentIcon = (method: string) => {
     case 'alipay':
       return h(AlipayOutlined, { style: { color: '#1677FF', fontSize: '20px' } })
     case 'jvqianbaopay':
+    case 'allinpay':
       return h('span', {}, [
         h(WechatOutlined, { style: { color: '#07C160', fontSize: '20px' } }),
         h(AlipayOutlined, { style: { color: '#1677FF', fontSize: '20px', marginLeft: '2px' } })
