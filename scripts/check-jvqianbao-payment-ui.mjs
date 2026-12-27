@@ -63,6 +63,10 @@ function compileSfc(relPath) {
   assert.ok(source.includes("paymentMethod.value === 'jvqianbaopay'"), 'RechargeModal 下单响应应处理 jvqianbaopay')
   assert.ok(source.includes('jvqianbaoPayType'), 'RechargeModal 应按 pay_type 区分 qrcode / jump / urlscheme / html')
   assert.ok(source.includes('showJvqianbaoSubPayType'), 'RechargeModal 应支持聚钱吧微信/支付宝子方式选择')
+  assert.ok(
+    /jvqianbaoSupportedPayTypes\.value\.length\s*>\s*0\b/.test(source),
+    'RechargeModal 仅启用微信或仅启用支付宝时也应显示付款渠道'
+  )
   assert.ok(source.includes('orderPayload.pay_type = jvqianbaoSubPayType.value'), 'RechargeModal 下单应透传 pay_type')
   assert.ok(source.includes('PENDING_ORDER_EXISTS'), 'RechargeModal 409 待支付拦截应提供一键取消旧订单')
   assert.ok(source.includes('window.open(response.data.qr_code'), 'RechargeModal PC 端跳转支付应优先新标签页打开')

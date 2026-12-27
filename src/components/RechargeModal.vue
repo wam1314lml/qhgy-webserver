@@ -278,7 +278,7 @@
             </a-radio-group>
           </div>
 
-          <!-- 聚钱吧双通道子方式选择（同时支持微信+支付宝且非聚合收银台直跳时显示） -->
+          <!-- 聚钱吧付款渠道选择（启用微信/支付宝任一渠道且非聚合收银台直跳时显示） -->
           <div
             v-if="showJvqianbaoSubPayType"
             class="payment-method-section flex justify-between items-center"
@@ -1148,7 +1148,7 @@ const showJvqianbaoSubPayType = computed(() => {
   return (
     paymentMethod.value === 'jvqianbaopay' &&
     jvqianbaoMode.value !== 'cashier' &&
-    jvqianbaoSupportedPayTypes.value.length > 1
+    jvqianbaoSupportedPayTypes.value.length > 0
   )
 })
 
