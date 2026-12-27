@@ -27,6 +27,35 @@
         <a-button @click="$emit('close')" style="margin-top: 16px">关闭</a-button>
       </div>
 
+      <!-- 卡密在外部商城选购，不展示站内套餐、扫码步骤或下单按钮。 -->
+      <template v-else-if="showCardKeyPurchase">
+        <div class="payment-method-section card-key-purchase-section">
+          <h4>支付方式</h4>
+          <a
+            class="card-key-purchase"
+            :href="cardPurchaseSettings?.purchase_url"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="卡密购买（新窗口打开）"
+            @click="cardKeyPurchaseOpened = true"
+          >
+            <img :src="cardPurchaseSettings?.icon_data_url || yunmaoIcon" alt="" width="28" height="28" />
+            <span>卡密购买</span>
+            <ExportOutlined aria-hidden="true" />
+          </a>
+        </div>
+        <a-alert
+          v-if="cardKeyPurchaseOpened"
+          type="info"
+          show-icon
+          role="status"
+          message="购买卡密后，请前往「个人中心 → 卡密兑换」进行兑换。"
+        />
+        <div class="modal-actions">
+          <a-button @click="handleClose" size="large">关闭</a-button>
+        </div>
+      </template>
+
       <!-- 主要内容 -->
       <template v-else>
         <!-- 步骤指示器 -->
@@ -511,7 +540,10 @@ import {
   AlipayOutlined,
   CheckCircleOutlined,
   CopyOutlined,
+  ExportOutlined,
 } from '@ant-design/icons-vue'
+import yunmaoIcon from '../assets/yunmao-icon.jpg'
+import { readCardPurchaseSettings, type CardPurchaseSettings } from '../utils/cardPurchase'
 import axios from '../utils/axios'
 import { message, Modal } from 'ant-design-vue'
 import { updateUserBalance } from '../utils/userUtils'
@@ -548,6 +580,12 @@ const packages = ref<any[]>([])
 // 支付相关状态
 const paymentMethod = ref<string>('')
 const availablePaymentMethods = ref<any[]>([])
+const cardKeyPurchaseOpened = ref(false)
+const cardPurchaseSettings = ref<CardPurchaseSettings | null>(null)
+const showCardKeyPurchase = computed(() =>
+  availablePaymentMethods.value.length === 0 && cardPurchaseSettings.value?.enabled === true
+)
+let paymentGeneration = 0
 
 const currentStep = ref(0) // 0: 选择套餐, 1: 支付中, 2: 支付完成
 const paymentQRCode = ref<string>('')
@@ -565,6 +603,7 @@ const redeemingWelfare = ref(false)
 
 // 合并的充值数据获取函数，避免竞态问题
 const fetchRechargeData = async (): Promise<boolean> => {
+  const generation = paymentGeneration
   try {
     // 使用 Promise.all 同时请求套餐和配置数据
     const [packagesResponse, configResponse] = await Promise.all([
@@ -572,6 +611,7 @@ const fetchRechargeData = async (): Promise<boolean> => {
       axios.get('/api/payment/recharge-config', {}),
     ])
 
+    if (generation !== paymentGeneration) return false
     // 处理配置数据
     if (configResponse.data && configResponse.data.config) {
       config.value = configResponse.data.config
@@ -630,7 +670,7 @@ const fetchRechargeData = async (): Promise<boolean> => {
     }
     return true
   } catch {
-    message.error('获取充值套餐失败，请稍后重试')
+    if (generation === paymentGeneration) message.error('获取充值套餐失败，请稍后重试')
     return false
   }
 }
@@ -674,11 +714,20 @@ const fetchRechargePackages = async () => {
 }
 
 const fetchPaymentMethods = async (): Promise<boolean> => {
+  const generation = paymentGeneration
+  cardPurchaseSettings.value = null
   try {
     const response = await axios.get('/api/payment/payment-methods', {})
 
-    if (response.data && response.data.success) {
+    if (generation !== paymentGeneration) return false
+    if (response.data?.success && Array.isArray(response.data.data)) {
       const methods = response.data.data
+      // 只有在线渠道查询成功且为空时才允许跳转，失败时不沿用旧链接。
+      if (methods.length === 0) {
+        const { data } = await axios.get('/api/payment/card-purchase-settings', { handleErrorLocally: true })
+        if (generation !== paymentGeneration || !data?.success) return false
+        cardPurchaseSettings.value = readCardPurchaseSettings(data.data)
+      }
       availablePaymentMethods.value = methods
 
       // 默认选中微信，没有微信则选第一个
@@ -689,8 +738,8 @@ const fetchPaymentMethods = async (): Promise<boolean> => {
       return true
     }
     return false
-  } catch (error) {
-    console.error('获取支付方式失败:', error)
+  } catch {
+    if (generation !== paymentGeneration) return false
     availablePaymentMethods.value = []
     return false
   }
@@ -721,6 +770,7 @@ const calculateTotal = (qty: number) => {
 }
 
 const handleRecharge = async () => {
+  if (loading.value || !paymentMethod.value || !availablePaymentMethods.value.length) return
   if (
     !config.value ||
     quantity.value < config.value.min_quantity ||
@@ -955,6 +1005,7 @@ const handleManualCheckAlipay = async () => {
 
 // 重置弹窗状态
 const resetModal = () => {
+  paymentGeneration++
   currentStep.value = 0
   paymentQRCode.value = ''
   jvqianbaoPayType.value = 'qrcode'
@@ -966,6 +1017,8 @@ const resetModal = () => {
   selectedPackage.value = null
   paymentMethod.value = ''
   availablePaymentMethods.value = []
+  cardKeyPurchaseOpened.value = false
+  cardPurchaseSettings.value = null
   welfareCard.value = null
   redeemingWelfare.value = false
   if (pollingTimer.value) {
@@ -1331,11 +1384,13 @@ const getLotteryTicketsText = (pkg: any): string => {
   return text
 }
 
-// 监听弹窗打开状态
+// 重新打开或切换用户时丢弃旧支付信息，迟到的响应不应改写新弹窗。
 watch(
-  () => props.visible,
-  async (visible) => {
+  [() => props.visible, () => props.user?.id],
+  async ([visible]) => {
+    resetModal()
     if (visible) {
+      const generation = paymentGeneration
       // 如果没有配置，先设置默认配置确保界面可用
       if (!config.value) {
         setDefaultConfig()
@@ -1343,23 +1398,20 @@ watch(
       // 同时加载充值数据和支付方式，两个都成功后才显示内容
       configLoading.value = true
       configLoadSuccess.value = false
-      const [rechargeSuccess, paymentSuccess] = await Promise.all([
-        fetchRechargeData(),
-        fetchPaymentMethods(),
-      ])
-      configLoadSuccess.value = rechargeSuccess && paymentSuccess
-
-      if (!configLoadSuccess.value) {
+      for (let attempt = 0; attempt < 2; attempt++) {
         const [rechargeSuccess, paymentSuccess] = await Promise.all([
           fetchRechargeData(),
           fetchPaymentMethods(),
         ])
+        if (generation !== paymentGeneration) return
         configLoadSuccess.value = rechargeSuccess && paymentSuccess
+        if (configLoadSuccess.value) break
       }
 
       configLoading.value = false
     }
-  }
+  },
+  { immediate: true }
 )
 
 // 组件初始化时确保有默认配置
@@ -1370,6 +1422,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  paymentGeneration++
   if (pollingTimer.value) {
     clearInterval(pollingTimer.value)
   }

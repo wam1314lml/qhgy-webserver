@@ -23,6 +23,9 @@
     <!-- 操作栏 -->
     <a-card class="mb-4">
       <div class="flex flex-wrap items-center gap-3">
+        <a-button type="primary" @click="generateOpen = true">
+          <PlusOutlined /> 生成卡密
+        </a-button>
         <a-input-search
           v-model:value="searchCode"
           placeholder="输入完整卡密精确查询"
@@ -43,10 +46,7 @@
           <a-select-option value="event">活动卡密</a-select-option>
         </a-select>
         <a-button @click="resetFilters">重置</a-button>
-        <a-button type="primary" @click="showGenModal = true">
-          <PlusOutlined /> 生成卡密
-        </a-button>
-        <a-button @click="loadList(currentPage)">
+        <a-button @click="refreshAll">
           <ReloadOutlined /> 刷新
         </a-button>
       </div>
@@ -109,59 +109,74 @@
 
     <!-- 生成卡密弹窗 -->
     <a-modal
-      v-model:open="showGenModal"
-      title="生成卡密"
-      @ok="handleGenerate"
-      :confirm-loading="generating"
-      ok-text="生成"
+      v-model:open="generateOpen"
+      title="生成充值卡密"
+      :footer="null"
+      :closable="!generating"
+      :mask-closable="!generating"
+      :keyboard="!generating"
+      :after-close="resetGeneration"
+      destroy-on-close
     >
-      <a-form :model="genForm" layout="vertical">
+      <template v-if="generatedCodes.length">
+        <p>已生成 {{ generatedCodes.length }} 张卡密，请复制或下载保存。</p>
+        <a-textarea ref="generationFeedback" :value="generatedCodes.join('\n')" readonly :rows="8" aria-label="本批生成的卡密" />
+        <a-space wrap class="mt-4">
+          <a-button type="primary" @click="copyCodes">复制卡密</a-button>
+          <a-button @click="downloadCodes">下载卡密</a-button>
+          <a-button @click="generatedCodes = []">再生成一批</a-button>
+        </a-space>
+      </template>
+      <a-form v-else layout="vertical" :model="generateForm" :disabled="generating" @finish="generateCards">
+        <a-alert class="mb-4" type="info" show-icon message="每张卡密只能兑换一次。生成后请及时复制或下载保存。" />
         <a-form-item label="卡密类型" required>
-          <a-radio-group v-model:value="genForm.card_type">
+          <a-radio-group v-model:value="generateForm.card_type">
             <a-radio value="admin">管理员卡</a-radio>
             <a-radio value="event">活动卡密</a-radio>
           </a-radio-group>
         </a-form-item>
-        <a-form-item label="卡密类型名称（如：月卡、周卡）" required>
-          <a-input v-model:value="genForm.label" placeholder="请输入类型名称" />
+        <a-form-item name="label" label="卡密名称"
+          :rules="[{ required: true, whitespace: true, max: 100, message: '请输入卡密名称，最多 100 个字' }]">
+          <a-input v-model:value="generateForm.label" :maxlength="100" placeholder="例如月卡" autofocus />
         </a-form-item>
-        <a-form-item label="配额" required>
-          <a-input-number v-model:value="genForm.points" :min="1" style="width:100%" placeholder="此卡密兑换后获得的配额" />
+        <a-form-item name="points" label="每张到账配额"
+          :rules="[{ required: true, type: 'integer', min: 1, max: 1000000, message: '请输入 1 至 1000000 的整数' }]">
+          <a-input-number v-model:value="generateForm.points" style="width: 100%" />
         </a-form-item>
-        <a-form-item label="卡面值（元，用于充值统计）" required>
-          <a-input-number v-model:value="genForm.face_value" :min="0" :precision="2" style="width:100%" placeholder="0.00" />
+        <a-form-item name="face_value" label="每张卡面值（元）"
+          :rules="[
+            { required: true, type: 'number', min: 0, max: 99999999.99, message: '请输入 0 至 99999999.99 的金额' },
+            { pattern: /^\d+(\.\d{1,2})?$/, message: '卡面值最多保留两位小数' }
+          ]">
+          <a-input-number v-model:value="generateForm.face_value" :step="0.01" style="width: 100%" />
         </a-form-item>
-        <a-form-item label="生成数量">
-          <a-input-number v-model:value="genForm.count" :min="1" :max="500" style="width:100%" />
+        <a-form-item name="count" label="生成数量（1 至 500 张）"
+          :rules="[{ required: true, type: 'integer', min: 1, max: 500, message: '每批可生成 1 至 500 张，请输入整数' }]">
+          <a-input-number v-model:value="generateForm.count" addon-after="张" style="width: 100%" />
         </a-form-item>
-      </a-form>
-
-      <!-- 生成结果预览 -->
-      <div v-if="generatedCodes.length > 0" class="mt-4">
-        <a-divider>生成结果（{{ generatedCodes.length }} 张）</a-divider>
-        <div class="bg-gray-50 rounded p-3 max-h-48 overflow-y-auto">
-          <div
-            v-for="code in generatedCodes"
-            :key="code"
-            class="font-mono text-sm py-0.5 border-b border-gray-100 last:border-0"
-          >{{ code }}</div>
+        <div v-if="generateError" ref="generationFeedback" tabindex="-1" class="mb-4">
+          <a-alert type="error" show-icon :message="generateError" />
         </div>
-        <a-button size="small" class="mt-2" @click="copyAllCodes">复制全部</a-button>
-      </div>
+        <a-space>
+          <a-button type="primary" html-type="submit" :loading="generating">确认生成</a-button>
+          <a-button @click="generateOpen = false">取消</a-button>
+        </a-space>
+      </a-form>
     </a-modal>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, watch, onBeforeUnmount } from 'vue'
 import { message } from 'ant-design-vue'
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons-vue'
+import { isAxiosError } from 'axios'
+import axios from '../../utils/axios'
 
 const props = defineProps<{ token: string }>()
 
 // ─── 状态 ───
 const loading = ref(false)
-const generating = ref(false)
 const list = ref<any[]>([])
 const total = ref(0)
 const currentPage = ref(1)
@@ -171,15 +186,21 @@ const appliedCode = ref('')
 let listRequestId = 0
 const filterStatus = ref<string | undefined>(undefined)
 const filterType = ref<string | undefined>(undefined)
-const showGenModal = ref(false)
-const generatedCodes = ref<string[]>([])
 
-const stats = reactive({
+const generateOpen = ref(false)
+const generating = ref(false)
+const generateError = ref('')
+const generatedCodes = ref<string[]>([])
+const generationFeedback = ref<{ focus: () => void }>()
+const defaultForm = { label: '', points: 100, face_value: 0, count: 1, card_type: 'admin' }
+const generateForm = reactive({ ...defaultForm })
+let sessionId = 0
+let statsRequestId = 0
+const emptyStats = {
   total: 0, unused_count: 0, used_count: 0, destroyed_count: 0,
   total_face_value: 0, used_face_value: 0
-})
-
-const genForm = reactive({ label: '', points: 100, face_value: 0, count: 1, card_type: 'admin' })
+}
+const stats = reactive({ ...emptyStats })
 
 // ─── 表格列 ───
 const columns = [
@@ -204,18 +225,86 @@ function policyText(p: number) {
   return { 1: '无绑定', 2: '仅限本人', 3: '仅限他人', 4: '本人扣费/他人免费' }[p] || '无绑定'
 }
 
-async function apiFetch(url: string, opts?: RequestInit) {
-  const res = await fetch(url, {
-    headers: { 'Authorization': `Bearer ${props.token}`, 'Content-Type': 'application/json' },
-    ...opts
-  })
-  return res.json()
+const authOptions = () => ({ headers: { Authorization: `Bearer ${props.token}` }, handleErrorLocally: true })
+
+function readError(err: unknown, fallback: string) {
+  if (isAxiosError(err)) return err.response?.data?.message || fallback
+  return err instanceof Error ? err.message : fallback
+}
+
+function resetGeneration() {
+  generatedCodes.value = []
+  generateError.value = ''
+  Object.assign(generateForm, defaultForm)
+}
+
+// 提交期间表单会禁用，完成后将键盘焦点移回弹窗。
+watch(generationFeedback, target => target?.focus(), { flush: 'post' })
+
+async function generateCards() {
+  if (!generateOpen.value || generating.value || generatedCodes.value.length || !props.token) return
+  const session = sessionId
+  const { label, points, face_value, count } = generateForm
+  const uncertain = '生成结果未确认，请先刷新卡密列表核对，避免重复生成。'
+  generating.value = true
+  generateError.value = ''
+  try {
+    const { data } = await axios.post('/api/card-key/admin/generate', {
+      label: label.trim(), points, face_value, count, use_policy: 1, card_type: generateForm.card_type
+    }, authOptions())
+    if (session !== sessionId) return
+    const codes = data?.data?.codes
+    if (!data?.success || !Array.isArray(codes) || codes.length !== count
+      || codes.some(code => typeof code !== 'string' || !code.trim()) || new Set(codes).size !== count) {
+      generateError.value = data?.success === false && data.message ? data.message : uncertain
+      return
+    }
+    generatedCodes.value = codes
+    void loadStats()
+    void resetFilters()
+  } catch (err) {
+    if (session !== sessionId) return
+    const response = isAxiosError(err) ? err.response : undefined
+    generateError.value = response && response.status < 500 ? response.data?.message || uncertain : uncertain
+  } finally {
+    if (session === sessionId) generating.value = false
+  }
+}
+
+async function copyCodes() {
+  try {
+    await navigator.clipboard.writeText(generatedCodes.value.join('\n'))
+    message.success('卡密已复制')
+  } catch {
+    message.error('复制失败，请手动复制或下载卡密')
+  }
+}
+
+function downloadCodes() {
+  const blob = new Blob([generatedCodes.value.join('\r\n')], { type: 'text/plain;charset=utf-8' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = '充值卡密.txt'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 
 // ─── 数据加载 ───
 async function loadStats() {
-  const data = await apiFetch('/api/card-key/admin/statistics')
-  if (data.success) Object.assign(stats, data.data)
+  const requestId = ++statsRequestId
+  try {
+    const { data } = await axios.get('/api/card-key/admin/statistics', authOptions())
+    if (requestId !== statsRequestId) return
+    if (!data.success) throw new Error(data.message || '读取卡密统计失败')
+    Object.assign(stats, data.data)
+  } catch (err) {
+    if (requestId === statsRequestId) message.error(readError(err, '读取卡密统计失败，请刷新重试'))
+  }
+}
+
+function refreshAll() {
+  void loadStats()
+  void loadList(currentPage.value)
 }
 
 function handleSearch(value: string) {
@@ -244,7 +333,7 @@ async function loadList(page = 1) {
       ...(filterType.value ? { type: filterType.value } : {}),
       ...(appliedCode.value ? { code: appliedCode.value } : {}),
     })
-    const data = await apiFetch(`/api/card-key/admin/list?${params}`)
+    const { data } = await axios.get(`/api/card-key/admin/list?${params}`, authOptions())
     if (requestId !== listRequestId) return
     if (!data.success) throw new Error(data.message || '查询卡密失败')
     list.value = data.data.list
@@ -253,61 +342,42 @@ async function loadList(page = 1) {
     if (requestId !== listRequestId) return
     list.value = []
     total.value = 0
-    message.error(err instanceof Error ? err.message : '查询卡密失败，请稍后重试')
+    message.error(readError(err, '查询卡密失败，请稍后重试'))
   } finally {
     if (requestId === listRequestId) loading.value = false
   }
 }
 
-// ─── 生成卡密 ───
-async function handleGenerate() {
-  if (!genForm.label.trim()) { message.warning('请填写卡密类型名称'); return }
-  if (!genForm.points || genForm.points <= 0) { message.warning('配额必须大于0'); return }
-  if (genForm.face_value < 0) { message.warning('卡面值不能为负'); return }
-
-  generating.value = true
-  try {
-    const data = await apiFetch('/api/card-key/admin/generate', {
-      method: 'POST',
-      body: JSON.stringify(genForm)
-    })
-    if (data.success) {
-      generatedCodes.value = data.data.codes
-      message.success(data.message)
-      await loadStats()
-      await loadList(1)
-    } else {
-      message.error(data.message || '生成失败')
-    }
-  } finally {
-    generating.value = false
-  }
-}
-
 async function destroyCard(id: number) {
-  const data = await apiFetch(`/api/card-key/admin/destroy/${id}`, { method: 'POST' })
-  if (data.success) {
+  const session = sessionId
+  try {
+    const { data } = await axios.post('/api/card-key/admin/destroy/' + id, {}, authOptions())
+    if (session !== sessionId) return
+    if (!data.success) throw new Error(data.message || '销毁卡密失败')
     message.success('卡密已销毁')
-    await loadStats()
-    await loadList(currentPage.value)
-  } else {
-    message.error(data.message || '操作失败')
+    refreshAll()
+  } catch (err) {
+    if (session === sessionId) message.error(readError(err, '销毁卡密失败，请刷新后核对'))
   }
 }
 
-function copyAllCodes() {
-  navigator.clipboard.writeText(generatedCodes.value.join('\n'))
-  message.success('已复制到剪贴板')
+function invalidateRequests() {
+  sessionId++
+  listRequestId++
+  statsRequestId++
 }
 
-// ─── 弹窗关闭时重置 ───
-function onModalClose() {
-  generatedCodes.value = []
-  Object.assign(genForm, { label: '', points: 100, face_value: 0, count: 1, card_type: 'admin' })
-}
-
-onMounted(() => {
-  loadStats()
-  loadList(1)
-})
+watch(() => props.token, token => {
+  invalidateRequests()
+  generateOpen.value = generating.value = loading.value = false
+  resetGeneration()
+  list.value = []
+  total.value = 0
+  Object.assign(stats, emptyStats)
+  if (token) {
+    void loadStats()
+    void resetFilters()
+  }
+}, { immediate: true })
+onBeforeUnmount(invalidateRequests)
 </script>

@@ -749,3 +749,24 @@
 .welfare-card-section{
   margin-bottom: 24px;
 }
+
+.card-key-purchase-section { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.card-key-purchase {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #91caff;
+  border-radius: 6px;
+  background: #fff;
+  color: #0958d9;
+  font-weight: 500;
+  text-decoration: none;
+}
+.card-key-purchase img { flex-shrink: 0; object-fit: contain; }
+.card-key-purchase:focus-visible { outline: 2px solid #1677ff; outline-offset: 3px; }
+.card-key-purchase:active { background: #e6f4ff; border-color: #1677ff; }
+@media (hover: hover) and (pointer: fine) {
+  .card-key-purchase:hover { color: #0958d9; background: #e6f4ff; border-color: #1677ff; }
+}

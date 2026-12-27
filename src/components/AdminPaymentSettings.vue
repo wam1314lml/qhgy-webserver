@@ -10,6 +10,9 @@
 
     <a-divider />
 
+    <CardPurchaseSettings :token="props.token" />
+    <a-divider />
+
     <div style="margin-bottom: 24px">
       <a-space direction="vertical" size="large" style="width: 100%">
         <a-card
@@ -384,6 +387,9 @@ import {
 } from '@ant-design/icons-vue'
 import dayjs, { type Dayjs } from 'dayjs'
 import axios from '../utils/axios'
+import CardPurchaseSettings from './admin/CardPurchaseSettings.vue'
+
+const props = defineProps<{ token: string }>()
 
 // 组件注册
 const ACard = Card

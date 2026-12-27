@@ -12,6 +12,7 @@ function harness() {
   const axios = { async get(url) {
     if (url.endsWith('/recharge-packages')) return { data: { packages: clone(db) } }
     if (url.endsWith('/recharge-config')) return { data: { config: { min_quantity: 1, unit_price: 1, bonus_rate: 0 } } }
+    if (url.endsWith('/card-purchase-settings')) return { data: { success: true, data: { enabled: false, purchase_url: '', icon_data_url: null } } }
     if (url.endsWith('/payment-methods')) return { data: { success: true, data: [] } }
     throw new Error('Unexpected GET: ' + url)
   }, post: async () => { throw new Error('No payment requests allowed') } }
@@ -35,11 +36,13 @@ function harness() {
       if (id.endsWith('/axios')) return axios
       if (id.endsWith('/userUtils')) return { updateUserBalance: async () => true }
       if (id.endsWith('.vue')) return wrapper
+      if (id.endsWith('yunmao-icon.jpg')) return 'test-image'
+      if (id.endsWith('cardPurchase')) return load('src/utils/cardPurchase.ts')
       if (id.endsWith('rechargePackageLabel')) return load('src/utils/rechargePackageLabel.ts')
       throw new Error('Unexpected import ' + id)
     }
     const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText
-    vm.runInNewContext(js, { exports, require: requireMock, fetch: mockFetch, window: {}, document: {}, navigator: {}, localStorage: { getItem: () => null }, console, setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {} }, { filename })
+    vm.runInNewContext(js, { exports, require: requireMock, fetch: mockFetch, URL, window: {}, document: {}, navigator: {}, localStorage: { getItem: () => null }, console, setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {} }, { filename })
     return exports
   }
   function load(file) {

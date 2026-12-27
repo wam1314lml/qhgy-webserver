@@ -43,6 +43,12 @@ function createHarness() {
   const balanceResponses = []
   let points = 300
   let status = 'pending'
+  const payment = {
+    methods: [{ payment_method: 'wechat', display_name: '微信支付' }],
+    card: { enabled: false, purchase_url: '', icon_data_url: null },
+    cardReads: 0,
+    orders: 0,
+  }
   const axios = {
     async get(url) {
       if (url === '/api/points/balance') {
@@ -50,15 +56,28 @@ function createHarness() {
         return { data: { points } }
       }
       if (url.startsWith('/api/payment/check-status/')) return { data: { status } }
-      if (url === '/api/payment/recharge-config') return { data: { config: { min_quantity: 1, max_quantity: 9999, unit_price: 1, bonus_rate: 0 } } }
+      if (url === '/api/payment/recharge-config') return { data: { config: { min_quantity: 1, max_quantity: 9999, unit_price: 1, bonus_rate: 0, enabled: true } } }
       if (url === '/api/payment/recharge-packages') return { data: { packages: [{ id: 1, points: 30, price: 30, enabled: 1 }] } }
-      if (url === '/api/payment/payment-methods') return { data: { success: true, data: [{ payment_method: 'wechat' }] } }
+      if (url === '/api/payment/payment-methods') {
+        if (payment.methods === null) throw new Error('synthetic payment methods failure')
+        return { data: { success: true, data: payment.methods } }
+      }
+      if (url === '/api/payment/card-purchase-settings') {
+        payment.cardReads++
+        const value = await payment.card
+        if (value === null) throw new Error('synthetic card settings failure')
+        return { data: { success: true, data: value } }
+      }
       if (url === '/api/game-accounts/list') return { data: { success: true, data: [] } }
       if (url === '/api/quota-settings/active') return { data: { success: true, data: [] } }
       if (url === '/api/domain-redirect/status') return { data: { success: true, data: { enabled: false } } }
       throw new Error('Unexpected HTTP request: ' + url)
     },
     async post(url) {
+      if (url === '/api/payment/create-order') {
+        payment.orders++
+        throw new Error('Unexpected order creation')
+      }
       assert.match(url, /^\/api\/payment\/manual-check-alipay\//)
       return { data: { success: status === 'success' } }
     },
@@ -74,6 +93,12 @@ function createHarness() {
       if (id === 'ant-design-vue') return { message: { success() {}, error() {}, info() {}, warning() {} }, Modal: { confirm() {} }, Tour: stub }
       if (id === '@ant-design/icons-vue') return new Proxy({}, { get: (_, key) => key === '__esModule' ? true : stub })
       if (id.endsWith('axios')) return axios
+      if (id.endsWith('useFlowerMarketEntries')) return { resetFlowerMarketEntries() {}, useFlowerMarketEntries: () => ({ marketEntryVisible: vue.ref(false), walletEntryVisible: vue.ref(false) }) }
+      if (id === '@/utils/agentRoles') return load('src/utils/agentRoles.ts')
+      if (id.endsWith('useAccountCardMode')) return { useAccountCardMode: () => ({ cardMode: vue.ref('standard'), setCardMode() {}, isCompactCardMode: vue.ref(false) }) }
+      if (id.endsWith('useWelfareNotifications')) return { clearWelfareNotifications() {}, useWelfareNotifications: () => ({ hasPending: vue.ref(false), hasActiveActivities: vue.ref(false), hasClaimable: vue.ref(false) }) }
+      if (id === '@vueuse/core') return { useMediaQuery: () => vue.ref(false), useLocalStorage: (_, value) => vue.ref(value) }
+      if (id.endsWith('cardPurchase')) return load('src/utils/cardPurchase.ts')
       if (id.endsWith('userUtils')) return load(sourcePrefix + '/utils/userUtils.ts')
       if (id.endsWith('playerRecordRetry')) return load(sourcePrefix + '/utils/playerRecordRetry.ts')
       if (id.endsWith('.vue')) return realComponents.has(path.basename(id)) ? load(sourcePrefix + '/components/' + path.basename(id)).default : stub
@@ -92,7 +117,7 @@ function createHarness() {
     }
     const js = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText
     vm.runInNewContext(js, {
-      exports, require: requireMock, localStorage, sessionStorage: { getItem: () => null, removeItem() {} },
+      exports, require: requireMock, URL, localStorage, sessionStorage: { getItem: () => null, removeItem() {} },
       window, document, CustomEvent, navigator: { userAgent: 'test' },
       console: { log() {}, error() {}, warn() {} }, ...timers,
     }, { filename })
@@ -115,7 +140,7 @@ function createHarness() {
     modules.set(file, result)
     return result
   }
-  const element = (type, text = '') => ({ type, text, children: [], props: {}, parent: null })
+  const element = (type, text = '') => ({ type, text, children: [], props: {}, style: {}, parent: null })
   const renderer = vue.createRenderer({
     createElement: (tag) => element(tag), createText: (text) => element('#text', text), createComment: (text) => element('#comment', text),
     setText: (node, text) => { node.text = text }, setElementText: (node, text) => { node.text = text; node.children = [] },
@@ -154,7 +179,9 @@ function createHarness() {
   const text = (node) => node ? node.text + node.children.map(text).join('') : ''
   const settle = async () => { for (let i = 0; i < 40; i++) await Promise.resolve(); await vue.nextTick() }
   return {
-    app, instance, settle, localStorage, window,
+    app, instance, settle, localStorage, window, payment,
+    cardLink: () => find(node, 'card-key-purchase'),
+    modalText: () => text(find(node, 'recharge-modal-content')),
     setPayment: (balance, paymentStatus = 'success') => { points = balance; status = paymentStatus },
     queueBalance: (...responses) => balanceResponses.push(...responses),
     async poll() { const polls = [...intervals].filter(([id]) => intervalDelays.get(id) === 2000); assert.equal(polls.length, 1); await polls[0][1](); await settle() },
@@ -200,6 +227,86 @@ test('consecutive recharges refresh the rendered quota-entry success balance, he
   await h.settle()
   assert.match(h.successText(), /当前余额: 0 点/)
   assert.equal(quota.setupState.userPoints, 0)
+})
+
+test('card purchase opens separately from both recharge entries only when online methods are empty', async (t) => {
+  const h = createHarness()
+  t.after(() => h.app.unmount())
+  await h.settle()
+  const nav = h.instance('TopNavBar.vue')
+  const quota = h.instance('ScriptConfig.vue')
+  h.payment.card = { enabled: true, purchase_url: 'https://example.com/item/demo', icon_data_url: null }
+  nav.setupState.openRechargeModal()
+  await h.settle()
+  const modal = h.instance('RechargeModal.vue', nav).setupState
+  assert.equal(modal.paymentMethod, 'wechat')
+  assert.equal(h.cardLink(), null)
+  assert.equal(h.payment.cardReads, 0)
+  await modal.handleClose()
+  await h.settle()
+
+  h.payment.methods = []
+  for (const entry of [nav, quota]) {
+    if (entry === nav) entry.setupState.openRechargeModal()
+    else entry.setupState.handleOpenRecharge()
+    await h.settle()
+    const recharge = h.instance('RechargeModal.vue', entry).setupState
+    const link = h.cardLink()
+    assert.ok(link)
+    assert.equal(link.props.href, h.payment.card.purchase_url)
+    assert.equal(link.props.target, '_blank')
+    assert.equal(link.props.rel, 'noopener noreferrer')
+    assert.doesNotMatch(h.modalText(), /立即支付|自定义数量|扫码支付/)
+    assert.equal(recharge.cardKeyPurchaseOpened, false)
+    link.props.onClick()
+    assert.equal(recharge.cardKeyPurchaseOpened, true)
+    await recharge.handleRecharge()
+    assert.equal(h.payment.orders, 0)
+    await recharge.handleClose()
+    await h.settle()
+  }
+  assert.equal(h.payment.cardReads, 2)
+
+  h.payment.card.enabled = false
+  nav.setupState.openRechargeModal()
+  await h.settle()
+  assert.equal(h.cardLink(), null)
+  assert.match(h.modalText(), /暂无可用的支付方式/)
+})
+
+test('late responses, invalid links and failed method reads cannot display a stale card link', async (t) => {
+  const h = createHarness()
+  t.after(() => h.app.unmount())
+  await h.settle()
+  const nav = h.instance('TopNavBar.vue')
+  const modal = h.instance('RechargeModal.vue', nav).setupState
+  h.payment.methods = []
+  let complete
+  h.payment.card = new Promise(resolve => { complete = resolve })
+  nav.setupState.openRechargeModal()
+  await h.settle()
+  assert.equal(h.payment.cardReads, 1)
+  await modal.handleClose()
+  await h.settle()
+  h.payment.methods = [{ payment_method: 'alipay', display_name: '支付宝' }]
+  nav.setupState.openRechargeModal()
+  await h.settle()
+  complete({ enabled: true, purchase_url: 'https://example.com/old', icon_data_url: null })
+  await h.settle()
+  assert.equal(modal.paymentMethod, 'alipay')
+  assert.equal(modal.cardPurchaseSettings, null)
+  assert.equal(h.cardLink(), null)
+  for (const methods of [null, []]) {
+    await modal.handleClose()
+    await h.settle()
+    h.payment.methods = methods
+    h.payment.card = { enabled: true, purchase_url: 'javascript:void(0)', icon_data_url: null }
+    nav.setupState.openRechargeModal()
+    await h.settle()
+    if (methods === null) assert.equal(h.payment.cardReads, 1)
+    assert.match(h.modalText(), /充值配置加载失败/)
+    assert.equal(h.cardLink(), null)
+  }
 })
 
 test('header-entry recharge and cross-tab user updates also reach the quota modal', async (t) => {
