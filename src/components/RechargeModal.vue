@@ -37,7 +37,6 @@
             target="_blank"
             rel="noopener noreferrer"
             aria-label="卡密购买（新窗口打开）"
-            @click="cardKeyPurchaseOpened = true"
           >
             <img :src="cardPurchaseSettings?.icon_data_url || yunmaoIcon" alt="" width="28" height="28" />
             <span>卡密购买</span>
@@ -45,7 +44,6 @@
           </a>
         </div>
         <a-alert
-          v-if="cardKeyPurchaseOpened"
           type="info"
           show-icon
           role="status"
@@ -580,7 +578,6 @@ const packages = ref<any[]>([])
 // 支付相关状态
 const paymentMethod = ref<string>('')
 const availablePaymentMethods = ref<any[]>([])
-const cardKeyPurchaseOpened = ref(false)
 const cardPurchaseSettings = ref<CardPurchaseSettings | null>(null)
 const showCardKeyPurchase = computed(() =>
   availablePaymentMethods.value.length === 0 && cardPurchaseSettings.value?.enabled === true
@@ -1017,7 +1014,6 @@ const resetModal = () => {
   selectedPackage.value = null
   paymentMethod.value = ''
   availablePaymentMethods.value = []
-  cardKeyPurchaseOpened.value = false
   cardPurchaseSettings.value = null
   welfareCard.value = null
   redeemingWelfare.value = false

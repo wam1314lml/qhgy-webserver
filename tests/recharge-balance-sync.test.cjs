@@ -177,10 +177,12 @@ function createHarness() {
     return null
   }
   const text = (node) => node ? node.text + node.children.map(text).join('') : ''
+  const alerts = (node) => [...(node.type === 'a-alert' ? [node] : []), ...node.children.flatMap(alerts)]
   const settle = async () => { for (let i = 0; i < 40; i++) await Promise.resolve(); await vue.nextTick() }
   return {
     app, instance, settle, localStorage, window, payment,
     cardLink: () => find(node, 'card-key-purchase'),
+    cardNotices: () => alerts(node).map(alert => ({ type: alert.props.type, role: alert.props.role, message: alert.props.message })),
     modalText: () => text(find(node, 'recharge-modal-content')),
     setPayment: (balance, paymentStatus = 'success') => { points = balance; status = paymentStatus },
     queueBalance: (...responses) => balanceResponses.push(...responses),
@@ -242,6 +244,7 @@ test('card purchase opens separately from both recharge entries only when online
   assert.equal(modal.paymentMethod, 'wechat')
   assert.equal(h.cardLink(), null)
   assert.equal(h.payment.cardReads, 0)
+  assert.ok(!h.cardNotices().some(item => item.message === '购买卡密后，请前往「个人中心 → 卡密兑换」进行兑换。'))
   await modal.handleClose()
   await h.settle()
 
@@ -257,9 +260,10 @@ test('card purchase opens separately from both recharge entries only when online
     assert.equal(link.props.target, '_blank')
     assert.equal(link.props.rel, 'noopener noreferrer')
     assert.doesNotMatch(h.modalText(), /立即支付|自定义数量|扫码支付/)
-    assert.equal(recharge.cardKeyPurchaseOpened, false)
-    link.props.onClick()
-    assert.equal(recharge.cardKeyPurchaseOpened, true)
+    const notice = h.cardNotices().find(item => item.message === '购买卡密后，请前往「个人中心 → 卡密兑换」进行兑换。')
+    assert.ok(notice)
+    assert.equal(notice.type, 'info')
+    assert.equal(notice.role, 'status')
     await recharge.handleRecharge()
     assert.equal(h.payment.orders, 0)
     await recharge.handleClose()
