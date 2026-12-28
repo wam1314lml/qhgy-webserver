@@ -162,6 +162,24 @@
                 </div>
               </template>
             </a-alert>
+            <a-alert
+              v-if="lastLotteryGift && lastLotteryGift.tickets > 0"
+              type="success"
+              show-icon
+              closable
+              style="margin-top: 12px;"
+              :message="`兑换成功！额外赠送 ${lastLotteryGift.tickets} 次充值转盘抽奖机会`"
+              @close="lastLotteryGift = null"
+            >
+              <template #description>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span>抽奖路径：请前往上方「福利」→「充值福利（限时）」充值转盘中抽奖。</span>
+                  <a-button type="primary" size="small" @click="goRechargeLottery">
+                    前往充值转盘抽奖
+                  </a-button>
+                </div>
+              </template>
+            </a-alert>
           </div>
         </div>
 
@@ -260,7 +278,9 @@
       unit="配额"
       location-text="福利卡"
       theme-preset="dynamic"
+      :lottery-tickets="giftModalLotteryTickets"
       @close="giftModalOpen = false"
+      @go-lottery="goRechargeLottery"
     />
   </div>
 </template>
@@ -325,8 +345,14 @@ const welfareCards = ref<any[]>([])
 const redeemCode = ref('')
 const redeeming = ref(false)
 const lastWelfareCard = ref<any>(null)
+const lastLotteryGift = ref<{ tickets: number } | null>(null)
 const giftModalOpen = ref(false)
 const giftModalCard = ref<IssuedWelfareCard | null>(null)
+const giftModalLotteryTickets = ref(0)
+
+const goRechargeLottery = () => {
+  router.push({ path: '/', query: { view: 'welfare', tab: 'recharge' } })
+}
 
 const welfarePolicyText = (policy: unknown, fee: unknown) => ({
   1: '无绑定，任何人均可使用',
@@ -544,10 +570,40 @@ const doRedeem = async (code: string) => {
       redeemCode.value = ''
       currentPoints.value = resp.data.data.balance_after
       const issuedCard = resp.data?.data?.welfare_card
-      if (issuedCard && typeof issuedCard.code === 'string' && issuedCard.code) {
+      const hasIssuedCard = !!(issuedCard && typeof issuedCard.code === 'string' && issuedCard.code)
+      const lotteryTicketsAdded = Number(resp.data?.data?.lottery_tickets_added || 0)
+      const hasLotteryGift = Number.isFinite(lotteryTicketsAdded) && lotteryTicketsAdded > 0
+      if (hasIssuedCard) {
         lastWelfareCard.value = issuedCard
         giftModalCard.value = issuedCard
+        giftModalLotteryTickets.value = hasLotteryGift ? lotteryTicketsAdded : 0
         giftModalOpen.value = true
+      }
+      if (hasLotteryGift) {
+        lastLotteryGift.value = { tickets: lotteryTicketsAdded }
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('activitiesChanged'))
+        }
+        if (!hasIssuedCard && typeof Modal.success === 'function') {
+          const tipModal = Modal.success({
+            title: '已赠送充值转盘抽奖次数',
+            content: h('div', { style: 'line-height: 1.8;' }, [
+              h('p', { style: 'margin-bottom: 8px;' }, `本次兑换卡密额外赠送 ${lotteryTicketsAdded} 次充值转盘抽奖机会！`),
+              h('p', { style: 'margin-bottom: 12px; color: #334155;' }, '抽奖路径：点击上方「福利」→「充值福利（限时）」进入充值转盘中抽奖。'),
+              h('a', {
+                style: 'color: #1677ff; font-weight: 600; cursor: pointer;',
+                onClick: (ev: Event) => {
+                  ev.preventDefault()
+                  tipModal?.destroy?.()
+                  goRechargeLottery()
+                },
+              }, '立即前往充值转盘 →'),
+            ]),
+            okText: '我知道了',
+            centered: true,
+            zIndex: 3100,
+          })
+        }
       }
       fetchTransactions()
       fetchWelfareCards()
@@ -588,7 +644,7 @@ const handleRedeem = async (code: string) => {
       return
     }
 
-    const { fee, fee_reason, points, points_to_add, gift_card } = preview.data.data
+    const { fee, fee_reason, points, points_to_add, gift_card, lottery_tickets } = preview.data.data
 
     // 统一弹确认弹窗
     const reasonText = fee > 0 && fee_reason ? `\n原因：${fee_reason}` : ''
@@ -598,10 +654,15 @@ const handleRedeem = async (code: string) => {
     const giftCardLine = gift_card && Number(gift_card.points) > 0
       ? `\n赠送福利卡：${gift_card.points} 配额（${welfarePolicyText(gift_card.use_policy, gift_card.transfer_fee)}）`
       : ''
+    const previewLotteryTickets = Number(lottery_tickets || 0)
+    const lotteryGiftLine =
+      Number.isFinite(previewLotteryTickets) && previewLotteryTickets > 0
+        ? `\n赠送抽奖：${previewLotteryTickets} 次（充值转盘）`
+        : ''
     Modal.confirm({
       title: '确认兑换',
       content: h('div', { style: 'white-space: pre-wrap; word-break: break-word;' },
-        `该卡密面值 ${points} 配额，${feeDesc}。${giftCardLine}\n\n确认兑换？`),
+        `该卡密面值 ${points} 配额，${feeDesc}。${giftCardLine}${lotteryGiftLine}\n\n确认兑换？`),
       okText: '确认兑换',
       cancelText: '取消',
       onOk: async () => {

@@ -78,46 +78,62 @@
         </a-tab-pane>
 
         <a-tab-pane key="recharge" tab="充值福利（限时）" v-if="lotteryInfo.rechargeEnabled">
-          <div class="tab-content">
-            <!-- 抽奖次数显示 -->
-            <a-alert
-              :message="`剩余次数: ${lotteryInfo.rechargeLotteryCount} 次`"
-              :type="lotteryInfo.rechargeLotteryCount > 0 ? 'success' : 'warning'"
-              show-icon
-              style="margin-bottom: 20px"
-            >
-              <template #description>
-                <div v-if="lotteryInfo.rechargeLotteryCount <= 0">
-                  充值套餐可获得抽奖次数，快去充值吧！
-                </div>
-              </template>
-            </a-alert>
+          <div
+            class="tab-content recharge-lottery-layout"
+            :class="{ 'has-broadcast': broadcast.enabled }"
+          >
+            <div class="recharge-lottery-main">
+              <!-- 抽奖次数显示 -->
+              <a-alert
+                :message="`剩余次数: ${lotteryInfo.rechargeLotteryCount} 次`"
+                :type="lotteryInfo.rechargeLotteryCount > 0 ? 'success' : 'warning'"
+                show-icon
+                style="margin-bottom: 20px"
+              >
+                <template #description>
+                  <div v-if="lotteryInfo.rechargeLotteryCount <= 0">
+                    充值套餐或兑换充值卡密可获得抽奖次数，快去参与吧！
+                  </div>
+                </template>
+              </a-alert>
 
-            <!-- 选择游戏账号（必选） -->
-            <div v-if="lotteryInfo.rechargeLotteryCount > 0" class="account-selector">
-              <a-form layout="vertical">
-                <a-form-item label="选择游戏账号（奖励将发放到此账号）">
-                  <a-select
-                    v-model:value="selectedRechargeAccountId"
-                    placeholder="请选择游戏账号"
-                    size="large"
-                    :options="accountOptions"
-                    style="width: 100%"
-                  />
-                </a-form-item>
-              </a-form>
+              <!-- 选择游戏账号（必选） -->
+              <div v-if="lotteryInfo.rechargeLotteryCount > 0" class="account-selector">
+                <a-form layout="vertical">
+                  <a-form-item label="选择游戏账号（奖励将发放到此账号）">
+                    <a-select
+                      v-model:value="selectedRechargeAccountId"
+                      placeholder="请选择游戏账号"
+                      size="large"
+                      :options="accountOptions"
+                      style="width: 100%"
+                    />
+                  </a-form-item>
+                </a-form>
+              </div>
+
+              <!-- 转盘 -->
+              <LotteryWheel
+                ref="rechargeWheelRef"
+                :prizes="rechargePrizes"
+                :can-draw="lotteryInfo.rechargeLotteryCount > 0"
+                button-text="开始"
+                @draw="handleRechargeDraw"
+                @confirm="handlePrizeConfirm"
+              />
             </div>
 
-            <!-- 转盘 -->
-            <LotteryWheel
-              ref="rechargeWheelRef"
-              :prizes="rechargePrizes"
-              :can-draw="lotteryInfo.rechargeLotteryCount > 0"
-              button-text="开始"
-              @draw="handleRechargeDraw"
-              @confirm="handlePrizeConfirm"
-            />
-
+            <!-- 右侧好运播报 -->
+            <aside v-if="broadcast.enabled" class="recharge-lottery-broadcast">
+              <LuckyBroadcastPanel
+                :items="broadcast.items"
+                :loading="broadcast.loading"
+                :recent-hours="broadcast.recentHours"
+                :error="broadcast.error"
+                theme-preset="dynamic"
+                @refresh="loadBroadcast"
+              />
+            </aside>
           </div>
         </a-tab-pane>
       </a-tabs>
@@ -183,11 +199,13 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import ActivityWelfare from '@/features/activities/ActivityWelfare.vue'
 import { useWelfareNotifications } from '@/features/activities/useWelfareNotifications'
 import { message } from 'ant-design-vue'
 import axios from '@/utils/axios'
 import LotteryWheel from '@/components/LotteryWheel.vue'
+import LuckyBroadcastPanel, { type LuckyBroadcastItem } from '@/components/LuckyBroadcastPanel.vue'
 import { updateUserBalance } from '@/utils/userUtils'
 
 interface Prize {
@@ -197,6 +215,7 @@ interface Prize {
   reward_value: string
   probability: string
   type: string
+  is_active?: boolean
 }
 
 interface Account {
@@ -221,12 +240,28 @@ interface LotteryRecord {
   new_points: number | null
 }
 
+const route = useRoute()
 const activeTab = ref('')
 const activitiesLoading = ref(true)
 const { visibleActivityTypes, activityLoadFailed, refresh: refreshActivities } = useWelfareNotifications()
 const SHOW_WELFARE_MINI_PROGRAM_PROMOTION = false
 const dailyWheelRef = ref()
 const rechargeWheelRef = ref()
+
+// 好运播报
+const broadcast = ref<{
+  enabled: boolean
+  recentHours: number
+  items: LuckyBroadcastItem[]
+  loading: boolean
+  error: string
+}>({
+  enabled: false,
+  recentHours: 24,
+  items: [],
+  loading: false,
+  error: '',
+})
 
 // 抽奖信息
 const lotteryInfo = ref({
@@ -298,6 +333,26 @@ const loadAccounts = async () => {
     accounts.value = response.data.accounts || []
   } catch (error) {
     console.error('加载游戏账号失败:', error)
+  }
+}
+
+// 加载好运播报
+const loadBroadcast = async () => {
+  try {
+    broadcast.value.loading = true
+    broadcast.value.error = ''
+    const response = await axios.get('/api/lottery/broadcast', {
+      params: { type: 'recharge' },
+      handleErrorLocally: true,
+    })
+    broadcast.value.enabled = Boolean(response.data?.enabled)
+    broadcast.value.recentHours = Number(response.data?.recentHours || 24)
+    broadcast.value.items = Array.isArray(response.data?.items) ? response.data.items : []
+  } catch (error) {
+    console.error('加载好运播报失败:', error)
+    broadcast.value.error = '播报加载失败，请点击刷新重试'
+  } finally {
+    broadcast.value.loading = false
   }
 }
 
@@ -384,8 +439,13 @@ const handleRechargeDraw = async () => {
     // 更新剩余次数
     lotteryInfo.value.rechargeLotteryCount = response.data.remainingCount
 
-    // 刷新记录
+    // 刷新记录与好运播报
     await loadRecords()
+    setTimeout(() => {
+      if (broadcast.value.enabled) {
+        void loadBroadcast()
+      }
+    }, 3200)
   } catch (error: any) {
     rechargeWheelRef.value?.resetSpin()
     message.error(error.response?.data?.message || '抽奖失败')
@@ -415,7 +475,14 @@ const formatTime = (time: string) => {
 }
 
 onMounted(async () => {
-  await Promise.all([loadLotteryInfo(), loadPrizes(), loadAccounts(), loadRecords(), refreshActivities()])
+  await Promise.all([
+    loadLotteryInfo(),
+    loadPrizes(),
+    loadAccounts(),
+    loadRecords(),
+    loadBroadcast(),
+    refreshActivities(),
+  ])
   activitiesLoading.value = false
 
   selectAvailableTab()
@@ -434,9 +501,20 @@ const availableActivityTabs = computed(() => [
 ])
 function selectAvailableTab() {
   if (activitiesLoading.value) return
+  const requestedTab = typeof route.query.tab === 'string' ? route.query.tab : ''
+  if (requestedTab && availableActivityTabs.value.includes(requestedTab)) {
+    activeTab.value = requestedTab
+    return
+  }
   if (!availableActivityTabs.value.includes(activeTab.value)) activeTab.value = availableActivityTabs.value[0] || ''
 }
 watch(availableActivityTabs, selectAvailableTab)
+watch(() => route.query.tab, selectAvailableTab)
+watch(activeTab, (tab) => {
+  if (tab === 'recharge') {
+    void loadBroadcast()
+  }
+})
 
 </script>
 
@@ -587,8 +665,28 @@ watch(availableActivityTabs, selectAvailableTab)
   }
 }
 
-.welfare-container { max-width: 1100px; }
+.welfare-container { max-width: 1160px; }
 .welfare-container:has(.activity-welfare) { width: calc(100% - 32px); }
+
+.recharge-lottery-layout.has-broadcast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+.recharge-lottery-main,
+.recharge-lottery-broadcast {
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .recharge-lottery-layout.has-broadcast {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
 @media (max-width: 600px) { .welfare-container { padding: 14px !important; } }
 
 </style>

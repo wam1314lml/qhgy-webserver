@@ -163,7 +163,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { message } from 'ant-design-vue'
+import { useRouter, useRoute } from 'vue-router'
 import { CopyOutlined } from '@ant-design/icons-vue'
 import ScriptConfig from './ScriptConfig.vue'
 import AdminPanel from './AdminPanel.vue'
@@ -198,6 +199,7 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
+const route = useRoute()
 
 // 用户状态管理
 const user = ref<User | null>(null)
@@ -430,6 +432,20 @@ const handleMenuSelect = ({ key }: { key: string }) => {
   if (key === 'flower-market' && !marketEntryVisible.value && !walletEntryVisible.value) return
   currentView.value = key as DashboardView
   selectedKeys.value = [key === 'flower-wallet' ? 'flower-market' : key]
+  if (key !== 'welfare' && (route.query.view === 'welfare' || route.query.tab)) {
+    const { view: _view, tab: _tab, ...query } = route.query
+    void router.replace({ path: '/', query })
+  }
+}
+
+const applyRouteView = () => {
+  if (
+    route.query.view === 'welfare' &&
+    (user.value?.role === 'admin' || user.value?.permissions?.welfare_panel)
+  ) {
+    currentView.value = 'welfare'
+    selectedKeys.value = ['welfare']
+  }
 }
 
 const handleMarketNavigate = (view: 'flower-market' | 'flower-wallet') => {
@@ -451,6 +467,8 @@ onMounted(() => {
   if (!initUserState()) {
     return // 如果初始化失败，已经重定向到登录页面
   }
+
+  applyRouteView()
 
   window.addEventListener('userInfoUpdated', syncUserFromStorage)
   window.addEventListener('storage', handleUserStorageChange)
@@ -479,6 +497,8 @@ watch(currentView, (newView) => {
   // 同步菜单选中状态（果贸钱包收纳在果市入口下，顶栏保持高亮果市）
   selectedKeys.value = [newView === 'flower-wallet' ? 'flower-market' : newView]
 })
+
+watch(() => route.query.view, applyRouteView)
 </script>
 
 <style scoped>
