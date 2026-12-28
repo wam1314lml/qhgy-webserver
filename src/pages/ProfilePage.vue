@@ -252,6 +252,16 @@
     <!-- 修改密码模态框 -->
     <ForgotPasswordModal v-model:open="changePasswordModalVisible" :username="user?.username" title="修改密码"
       :hideUsername="true" @success="handleChangePasswordSuccess" />
+
+    <!-- 获赠闺蜜福利卡庆祝弹窗 -->
+    <GiftCardRewardModal
+      :open="giftModalOpen"
+      :card="giftModalCard"
+      unit="配额"
+      location-text="福利卡"
+      theme-preset="dynamic"
+      @close="giftModalOpen = false"
+    />
   </div>
 </template>
 
@@ -260,11 +270,12 @@ import PointTransactionHistory from '../components/PointTransactionHistory.vue'
 import { ref, computed, onMounted, onBeforeUnmount, h } from 'vue'
 import { useRouter } from 'vue-router'
 import { useClipboard } from '@vueuse/core'
-import { Button, message, Modal } from 'ant-design-vue'
+import { message, Modal } from 'ant-design-vue'
 import { QuestionCircleOutlined, CopyOutlined, LockFilled, WechatOutlined } from '@ant-design/icons-vue'
 import UserAvatar from '../components/UserAvatar.vue'
 import TopNavBar from '../components/TopNavBar.vue'
 import ForgotPasswordModal from '../components/ForgotPasswordModal.vue'
+import GiftCardRewardModal, { type IssuedWelfareCard } from '../components/GiftCardRewardModal.vue'
 import axios from '../utils/axios'
 
 interface User {
@@ -314,6 +325,8 @@ const welfareCards = ref<any[]>([])
 const redeemCode = ref('')
 const redeeming = ref(false)
 const lastWelfareCard = ref<any>(null)
+const giftModalOpen = ref(false)
+const giftModalCard = ref<IssuedWelfareCard | null>(null)
 
 const welfarePolicyText = (policy: unknown, fee: unknown) => ({
   1: '无绑定，任何人均可使用',
@@ -533,30 +546,8 @@ const doRedeem = async (code: string) => {
       const issuedCard = resp.data?.data?.welfare_card
       if (issuedCard && typeof issuedCard.code === 'string' && issuedCard.code) {
         lastWelfareCard.value = issuedCard
-        const policyHint = welfarePolicyText(issuedCard.use_policy, issuedCard.transfer_fee)
-        const feeReasonText = Number(issuedCard.use_policy) === 4 && issuedCard.transfer_fee_reason
-          ? `手续费原因：${issuedCard.transfer_fee_reason}`
-          : ''
-        Modal.success({
-          title: '主卡兑换成功！获赠附属福利卡',
-          content: h('div', { style: 'line-height: 1.8;' }, [
-            h('p', { style: 'margin-bottom: 6px;' }, `福利卡额度：${issuedCard.points} 配额`),
-            h('p', { style: 'margin-bottom: 6px;' }, [
-              '福利卡卡密：',
-              h('span', { style: 'font-family: monospace; font-weight: 700; user-select: all;' }, issuedCard.code),
-            ]),
-            h('p', { style: 'margin-bottom: 6px; color: #666;' }, `使用规则：${policyHint}`),
-            ...(feeReasonText ? [h('p', { style: 'margin-bottom: 6px; color: #666;' }, feeReasonText)] : []),
-            h(Button, {
-              type: 'primary',
-              size: 'small',
-              style: 'margin-top: 6px;',
-              onClick: () => copyWelfareCode(issuedCard.code),
-            }, () => '复制福利卡密'),
-          ]),
-          okText: '我知道了',
-          centered: true,
-        })
+        giftModalCard.value = issuedCard
+        giftModalOpen.value = true
       }
       fetchTransactions()
       fetchWelfareCards()
