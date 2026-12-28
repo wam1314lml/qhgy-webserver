@@ -54,6 +54,32 @@
 
     <!-- 卡密列表 -->
     <a-card>
+      <a-alert
+        v-if="locatedRedeemedCard"
+        type="info"
+        show-icon
+        style="margin-bottom: 12px"
+      >
+        <template #message>
+          <div class="located-banner">
+            <span>
+              已定位卡密 <code>{{ locatedRedeemedCard.code }}</code> 的兑换人：
+              <strong>{{ locatedRedeemedCard.used_by_username || `用户 #${locatedRedeemedCard.used_by_user_id}` }}</strong>
+              <a-tag
+                v-if="locatedRedeemedCard.used_by_status && locatedRedeemedCard.used_by_status !== 'active'"
+                color="red"
+                style="margin-left: 6px"
+              >
+                已封禁
+              </a-tag>
+            </span>
+            <a-button type="primary" size="small" @click="openRedeemerDrawer(locatedRedeemedCard)">
+              管理绿色卡片 / 封禁用户
+            </a-button>
+          </div>
+        </template>
+      </a-alert>
+
       <a-table
         :dataSource="list"
         :columns="columns"
@@ -68,7 +94,7 @@
         }"
         rowKey="id"
         size="small"
-        :scroll="{ x: 1080 }"
+        :scroll="{ x: 1020 }"
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'code'">
@@ -98,22 +124,61 @@
             </template>
             <span v-else class="text-gray-400 text-xs">-</span>
           </template>
-          <template v-if="column.key === 'action'">
-            <a-popconfirm
-              v-if="record.status === 'unused'"
-              title="确定销毁该卡密？销毁后将从充值统计中移除且不可恢复。"
-              ok-text="确定销毁"
-              cancel-text="取消"
-              ok-type="danger"
-              @confirm="destroyCard(record.id)"
-            >
-              <a-button size="small" danger>销毁</a-button>
-            </a-popconfirm>
+          <template v-if="column.key === 'used_by_username'">
+            <template v-if="record.used_by_user_id">
+              <a-button
+                type="link"
+                size="small"
+                style="padding: 0; height: auto"
+                @click="openRedeemerDrawer(record)"
+              >
+                {{ record.used_by_username || `用户 #${record.used_by_user_id}` }}
+              </a-button>
+              <a-tag
+                v-if="record.used_by_status && record.used_by_status !== 'active'"
+                color="red"
+                style="margin-left: 4px"
+              >
+                已封禁
+              </a-tag>
+            </template>
             <span v-else class="text-gray-400 text-xs">-</span>
+          </template>
+          <template v-if="column.key === 'action'">
+            <a-space size="small">
+              <a-button
+                v-if="record.used_by_user_id"
+                size="small"
+                type="primary"
+                ghost
+                @click="openRedeemerDrawer(record)"
+              >
+                定位兑换人
+              </a-button>
+              <a-popconfirm
+                v-if="record.status === 'unused'"
+                title="确定销毁该卡密？销毁后将从充值统计中移除且不可恢复。"
+                ok-text="确定销毁"
+                cancel-text="取消"
+                ok-type="danger"
+                @confirm="destroyCard(record.id)"
+              >
+                <a-button size="small" danger>销毁</a-button>
+              </a-popconfirm>
+              <span v-if="!record.used_by_user_id && record.status !== 'unused'" class="text-gray-400 text-xs">-</span>
+            </a-space>
           </template>
         </template>
       </a-table>
     </a-card>
+
+    <CardRedeemerDrawer
+      :open="redeemerDrawerOpen"
+      :card-id="redeemerCardId"
+      :token="props.token"
+      @close="redeemerDrawerOpen = false"
+      @status-changed="handleRedeemerStatusChanged"
+    />
 
     <!-- 生成卡密弹窗 -->
     <a-modal
@@ -235,11 +300,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch, onBeforeUnmount } from 'vue'
 import { message } from 'ant-design-vue'
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons-vue'
 import { isAxiosError } from 'axios'
 import axios from '../../utils/axios'
+import CardRedeemerDrawer from './CardRedeemerDrawer.vue'
 
 const props = defineProps<{ token: string }>()
 
@@ -254,6 +320,13 @@ const appliedCode = ref('')
 let listRequestId = 0
 const filterStatus = ref<string | undefined>(undefined)
 const filterType = ref<string | undefined>(undefined)
+const redeemerDrawerOpen = ref(false)
+const redeemerCardId = ref<number | null>(null)
+const locatedRedeemedCard = computed(() => {
+  if (!appliedCode.value || list.value.length !== 1) return null
+  const item = list.value[0]
+  return item?.used_by_user_id ? item : null
+})
 
 const generateOpen = ref(false)
 const generating = ref(false)
@@ -294,10 +367,10 @@ const columns = [
   { title: '使用策略', key: 'use_policy', dataIndex: 'use_policy', width: 160 },
   { title: '赠福利卡', key: 'gift_card', width: 180 },
   { title: '状态', key: 'status', dataIndex: 'status', width: 90 },
-  { title: '兑换用户', key: 'used_by_username', dataIndex: 'used_by_username', width: 100 },
+  { title: '兑换用户', key: 'used_by_username', dataIndex: 'used_by_username', width: 150 },
   { title: '兑换时间', key: 'used_at', dataIndex: 'used_at', width: 160 },
   { title: '生成人', key: 'created_by_username', dataIndex: 'created_by_username', width: 100 },
-  { title: '操作', key: 'action', width: 80, fixed: 'right' },
+  { title: '操作', key: 'action', width: 118, fixed: 'right' },
 ]
 
 // ─── 工具 ───
@@ -419,10 +492,27 @@ function refreshAll() {
   void loadList(currentPage.value)
 }
 
-function handleSearch(value: string) {
+function openRedeemerDrawer(record: any) {
+  if (!record?.id) return
+  redeemerCardId.value = Number(record.id)
+  redeemerDrawerOpen.value = true
+}
+
+function handleRedeemerStatusChanged(payload: { userId: number; status: string; isBanned: boolean }) {
+  for (const row of list.value) {
+    if (Number(row.used_by_user_id) === payload.userId) {
+      row.used_by_status = payload.status
+    }
+  }
+}
+
+async function handleSearch(value: string) {
   searchCode.value = value.trim().toUpperCase()
   appliedCode.value = searchCode.value
-  return loadList(1)
+  await loadList(1)
+  if (appliedCode.value && list.value.length === 1 && list.value[0]?.used_by_user_id) {
+    openRedeemerDrawer(list.value[0])
+  }
 }
 
 function resetFilters() {
@@ -485,6 +575,8 @@ watch(() => props.token, token => {
   resetGeneration()
   list.value = []
   total.value = 0
+  redeemerDrawerOpen.value = false
+  redeemerCardId.value = null
   Object.assign(stats, emptyStats)
   if (token) {
     void loadStats()
@@ -493,3 +585,13 @@ watch(() => props.token, token => {
 }, { immediate: true })
 onBeforeUnmount(invalidateRequests)
 </script>
+
+<style scoped>
+.located-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+</style>
