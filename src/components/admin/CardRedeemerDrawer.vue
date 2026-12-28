@@ -142,7 +142,32 @@
             <span>网页账户下游戏账号</span>
             <a-tag color="green">有效绿卡 {{ validAccountCount }} / {{ gameAccounts.length }}</a-tag>
           </div>
-          <span class="cr-accounts-tip">增删时间立即生效并同步脚本服</span>
+          <span class="cr-accounts-tip">增删时间立即生效，扣时原因将展示在用户个人中心</span>
+        </div>
+
+        <!-- 调时原因（写入用户个人中心操作历史） -->
+        <div v-if="gameAccounts.length > 0" class="cr-section cr-reason-box">
+          <div class="cr-reason-header">
+            <span class="cr-reason-label">本次调时原因（扣除/缩短时间必填，将展示在用户个人中心「操作历史」）</span>
+          </div>
+          <a-input
+            v-model:value="adjustReason"
+            :maxlength="120"
+            allow-clear
+            placeholder="例如：卡密退款追回、异常订单扣除、售后补发时长"
+          />
+          <div class="cr-reason-chips">
+            <button
+              v-for="preset in quickReasonPresets"
+              :key="preset"
+              type="button"
+              class="cr-reason-chip"
+              :class="{ active: adjustReason === preset }"
+              @click="adjustReason = preset"
+            >
+              {{ preset }}
+            </button>
+          </div>
         </div>
 
         <a-empty
@@ -312,6 +337,69 @@
           />
           <div class="cr-modal-subhint">支持直接修改日期与时分秒（2000~2037 年）。</div>
         </a-form-item>
+        <a-form-item label="调整原因（缩短时间时必填，将展示在用户个人中心）">
+          <a-input
+            v-model:value="adjustReason"
+            :maxlength="120"
+            allow-clear
+            placeholder="例如：卡密退款追回、人工核对调整"
+          />
+          <div class="cr-reason-chips" style="margin-top: 8px">
+            <button
+              v-for="preset in quickReasonPresets"
+              :key="preset"
+              type="button"
+              class="cr-reason-chip"
+              :class="{ active: adjustReason === preset }"
+              @click="adjustReason = preset"
+            >
+              {{ preset }}
+            </button>
+          </div>
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
+    <!-- 扣时原因必填弹窗（未提前填写原因时自动弹出） -->
+    <a-modal
+      v-model:open="deductReasonModalOpen"
+      title="请填写扣时原因（将展示在用户个人中心）"
+      ok-text="确认扣除"
+      cancel-text="取消"
+      :ok-button-props="{ danger: true }"
+      :confirm-loading="pendingDeduct ? isAccountBusy(pendingDeduct.acc.id) : false"
+      @ok="confirmPendingDeduct"
+      @cancel="pendingDeduct = null"
+    >
+      <a-alert
+        type="warning"
+        show-icon
+        style="margin-bottom: 12px"
+        :message="pendingDeduct ? `即将对「${pendingDeduct.acc.nickname || pendingDeduct.acc.username || `#${pendingDeduct.acc.id}`}」执行：${pendingDeduct.label}` : ''"
+        description="填写的原因会同步记录到该用户的「个人中心 → 操作历史」中，方便用户知晓变动原因。"
+      />
+      <a-form layout="vertical">
+        <a-form-item label="扣时原因" required>
+          <a-input
+            v-model:value="deductReasonDraft"
+            :maxlength="120"
+            allow-clear
+            placeholder="请输入扣时原因，例如：卡密退款追回"
+            @pressEnter="confirmPendingDeduct"
+          />
+          <div class="cr-reason-chips" style="margin-top: 8px">
+            <button
+              v-for="preset in quickReasonPresets"
+              :key="preset"
+              type="button"
+              class="cr-reason-chip"
+              :class="{ active: deductReasonDraft === preset }"
+              @click="deductReasonDraft = preset"
+            >
+              {{ preset }}
+            </button>
+          </div>
+        </a-form-item>
       </a-form>
     </a-modal>
 
@@ -417,6 +505,12 @@ const quickSubButtons = [
   { label: '-7天', hours: -24 * 7 },
   { label: '-30天', hours: -24 * 30 },
 ]
+const quickReasonPresets = [
+  '卡密退款追回',
+  '异常订单扣除',
+  '售后补发时长',
+  '人工核对调整',
+]
 
 const activeCardId = ref<number | null>(null)
 const loading = ref(false)
@@ -427,6 +521,15 @@ const gameAccounts = ref<RedeemerGameAccount[]>([])
 const linkedWelfareCards = ref<LinkedWelfareCard[]>([])
 const busyAccountIds = reactive<Record<number, boolean>>({})
 const drafts = reactive<Record<number, AccountDraft>>({})
+
+const adjustReason = ref('')
+const deductReasonModalOpen = ref(false)
+const deductReasonDraft = ref('')
+const pendingDeduct = ref<{
+  acc: RedeemerGameAccount
+  payload: { mode: 'delta' | 'set' | 'expire_now'; delta_hours?: number; expire_time?: string }
+  label: string
+} | null>(null)
 
 const banModalOpen = ref(false)
 const banReason = ref('')
@@ -519,22 +622,24 @@ function switchCard(nextCardId: number) {
 
 async function postAdjustTime(
   acc: RedeemerGameAccount,
-  payload: { mode: 'delta' | 'set' | 'expire_now'; delta_hours?: number; expire_time?: string }
+  payload: { mode: 'delta' | 'set' | 'expire_now'; delta_hours?: number; expire_time?: string; reason?: string }
 ) {
   const id = activeCardId.value
   if (!id || isAccountBusy(acc.id)) return false
+  const finalReason = (payload.reason ?? adjustReason.value).trim()
   busyAccountIds[acc.id] = true
   try {
     const { data } = await axios.post(
       `/api/card-key/admin/cards/${id}/game-accounts/${acc.id}/adjust-time`,
-      payload,
+      { ...payload, reason: finalReason },
       authOptions()
     )
     if (!data?.success) throw new Error(data?.message || '调整时间失败')
     acc.expire_time = data.data?.expire_time ?? acc.expire_time
     acc.is_valid = Boolean(data.data?.is_valid)
     acc.remaining_seconds = data.data?.remaining_seconds ?? acc.remaining_seconds
-    message.success(data.message || '时间调整成功')
+    const syncNote = data.data?.user_log_recorded ? '，原因已写入用户个人中心' : ''
+    message.success(`${data.message || '时间调整成功'}${syncNote}`)
     return true
   } catch (err: any) {
     message.error(err?.response?.data?.message || err?.message || '调整时间失败')
@@ -544,7 +649,43 @@ async function postAdjustTime(
   }
 }
 
+function requestDeductOrRun(
+  acc: RedeemerGameAccount,
+  payload: { mode: 'delta' | 'set' | 'expire_now'; delta_hours?: number; expire_time?: string },
+  label: string
+) {
+  if (adjustReason.value.trim()) {
+    void postAdjustTime(acc, { ...payload, reason: adjustReason.value.trim() })
+    return
+  }
+  deductReasonDraft.value = ''
+  pendingDeduct.value = { acc, payload, label }
+  deductReasonModalOpen.value = true
+}
+
+async function confirmPendingDeduct() {
+  if (!pendingDeduct.value) return
+  const reasonText = deductReasonDraft.value.trim()
+  if (!reasonText) {
+    message.warning('请填写扣时原因，将展示在用户个人中心')
+    return
+  }
+  adjustReason.value = reasonText
+  const { acc, payload } = pendingDeduct.value
+  const ok = await postAdjustTime(acc, { ...payload, reason: reasonText })
+  if (ok) {
+    deductReasonModalOpen.value = false
+    pendingDeduct.value = null
+  }
+}
+
 function adjustDelta(acc: RedeemerGameAccount, deltaHours: number) {
+  if (deltaHours < 0) {
+    const absH = Math.abs(deltaHours)
+    const label = absH % 24 === 0 ? `减少 ${absH / 24} 天` : `减少 ${absH} 小时`
+    requestDeductOrRun(acc, { mode: 'delta', delta_hours: deltaHours }, label)
+    return
+  }
   void postAdjustTime(acc, { mode: 'delta', delta_hours: deltaHours })
 }
 
@@ -557,6 +698,11 @@ function applyCustomDelta(acc: RedeemerGameAccount) {
   }
   const baseHours = draft.unit === 'days' ? amount * 24 : amount
   const deltaHours = draft.direction === 'sub' ? -baseHours : baseHours
+  if (deltaHours < 0) {
+    const label = `减少 ${amount} ${draft.unit === 'days' ? '天' : '小时'}`
+    requestDeductOrRun(acc, { mode: 'delta', delta_hours: deltaHours }, label)
+    return
+  }
   void postAdjustTime(acc, { mode: 'delta', delta_hours: deltaHours })
 }
 
@@ -579,12 +725,22 @@ async function submitExactTime() {
     message.warning('请输入正确的时间格式：YYYY-MM-DD HH:mm:ss')
     return
   }
-  const ok = await postAdjustTime(exactTarget.value, { mode: 'set', expire_time: val })
+  const normalizedVal = val.length === 16 ? `${val}:00` : val
+  const isShortening = Boolean(exactTarget.value.expire_time && normalizedVal < exactTarget.value.expire_time)
+  if (isShortening && !adjustReason.value.trim()) {
+    message.warning('缩短到期时间时请填写调整原因，将展示在用户个人中心')
+    return
+  }
+  const ok = await postAdjustTime(exactTarget.value, {
+    mode: 'set',
+    expire_time: normalizedVal,
+    reason: adjustReason.value.trim(),
+  })
   if (ok) exactModalOpen.value = false
 }
 
 function expireNow(acc: RedeemerGameAccount) {
-  void postAdjustTime(acc, { mode: 'expire_now' })
+  requestDeductOrRun(acc, { mode: 'expire_now' }, '设为立即过期')
 }
 
 function openBanModal(wantBan: boolean) {
@@ -633,6 +789,9 @@ watch(
       requestSeq++
       banModalOpen.value = false
       exactModalOpen.value = false
+      deductReasonModalOpen.value = false
+      pendingDeduct.value = null
+      adjustReason.value = ''
     }
   },
   { immediate: true }
@@ -797,6 +956,47 @@ watch(
 .cr-accounts-tip {
   font-size: 12px;
   color: #64748b;
+}
+
+.cr-reason-box {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+}
+
+.cr-reason-header {
+  margin-bottom: 6px;
+}
+
+.cr-reason-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #92400e;
+}
+
+.cr-reason-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cr-reason-chip {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid #fcd34d;
+  background: #ffffff;
+  color: #92400e;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.cr-reason-chip:hover,
+.cr-reason-chip.active {
+  border-color: #d97706;
+  background: #fef3c7;
+  color: #78350f;
+  font-weight: 600;
 }
 
 .cr-green-cards {

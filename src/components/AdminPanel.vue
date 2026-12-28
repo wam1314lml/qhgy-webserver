@@ -5210,7 +5210,7 @@ let playerTxnPage = 1
 
 const playerOpsColumns = [
   { title: 'ID', dataIndex: 'id', width: 80 },
-  { title: '操作类型', dataIndex: 'operation_type', customRender: ({ text }: any) => text === 'add' ? '添加' : '删除' },
+  { title: '操作类型', dataIndex: 'operation_type', customRender: ({ text }: any) => ({ add: '添加', delete: '删除', admin_time_add: '管理员加时', admin_time_deduct: '管理员扣时', admin_time_set: '管理员调整时长' }[String(text)] || text) },
   { title: '游戏账号', dataIndex: 'username' },
   { title: '服务器', dataIndex: 'server_name' },
   { title: '槽位', dataIndex: 'slot_id' },

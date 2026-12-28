@@ -235,13 +235,21 @@
                 v-for="log in operationLogs"
                 :key="log.id"
                 class="transaction-item"
+                :class="{ 'is-admin-deduct-log': log.operation_type === 'admin_time_deduct' }"
               >
                 <div class="transaction-info">
-                  <div class="transaction-type" :style="{ color: log.operation_type === 'add' ? '#52c41a' : '#ff4d4f' }">
-                    {{ log.operation_type === 'add' ? '添加角色' : '删除角色' }}
+                  <div class="transaction-type" :style="{ color: operationTypeColor(log.operation_type) }">
+                    {{ operationTypeLabel(log.operation_type) }}
                   </div>
                   <div class="transaction-description">
-                    {{ log.description || `${log.username}（${log.server_name}）` }}
+                    {{ stripOperationReason(log.description) || `${log.username}（${log.server_name}）` }}
+                  </div>
+                  <div
+                    v-if="extractOperationReason(log.description)"
+                    class="operation-reason-callout"
+                    :class="log.operation_type === 'admin_time_deduct' ? 'is-deduct' : 'is-adjust'"
+                  >
+                    <strong>原因：</strong>{{ extractOperationReason(log.description) }}
                   </div>
                   <div class="transaction-meta" v-if="log.expire_time">
                     卡片到期：{{ formatDate(log.expire_time) }}
@@ -708,6 +716,36 @@ const operationLogsPage = ref(1)
 const operationLogsTotal = ref(0)
 const operationLogsHasMore = ref(false)
 
+const operationTypeLabel = (type: string) =>
+  ({
+    add: '添加角色',
+    delete: '删除角色',
+    admin_time_deduct: '管理员扣时',
+    admin_time_add: '管理员加时',
+    admin_time_set: '管理员调整时长',
+  }[type] || '账号变动')
+
+const operationTypeColor = (type: string) =>
+  ({
+    add: '#52c41a',
+    delete: '#ff4d4f',
+    admin_time_deduct: '#dc2626',
+    admin_time_add: '#16a34a',
+    admin_time_set: '#d97706',
+  }[type] || '#475569')
+
+const extractOperationReason = (desc?: string | null): string => {
+  if (!desc) return ''
+  const idx = String(desc).indexOf('｜原因：')
+  return idx >= 0 ? String(desc).slice(idx + '｜原因：'.length).trim() : ''
+}
+
+const stripOperationReason = (desc?: string | null): string => {
+  if (!desc) return ''
+  const idx = String(desc).indexOf('｜原因：')
+  return idx >= 0 ? String(desc).slice(0, idx).trim() : String(desc)
+}
+
 const fetchOperationLogs = async () => {
   operationLogsLoading.value = true
   try {
@@ -761,6 +799,24 @@ const loadMoreOperationLogs = async () => {
 .invite-pagination { margin-top: 12px; }
 .invite-empty { padding: 12px 0; margin: 0; color: #888; }
 .invite-error { justify-content: flex-start; margin-top: 12px; color: #b45309; font-size: 13px; }
+.operation-reason-callout {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.operation-reason-callout.is-deduct {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+.operation-reason-callout.is-adjust {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
 
 .profile-wrapper {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
