@@ -68,7 +68,7 @@
         }"
         rowKey="id"
         size="small"
-        :scroll="{ x: 900 }"
+        :scroll="{ x: 1080 }"
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'code'">
@@ -89,6 +89,14 @@
           <template v-if="column.key === 'use_policy'">
             <span>{{ policyText(record.use_policy) }}</span>
             <span v-if="record.use_policy === 4 && record.transfer_fee > 0" class="text-orange-500 text-xs ml-1">(-{{ record.transfer_fee }}配额)</span>
+          </template>
+          <template v-if="column.key === 'gift_card'">
+            <template v-if="record.type === 'admin' && Number(record.gift_card_enabled) === 1 && Number(record.gift_card_points) > 0">
+              <a-tag color="purple">赠 {{ record.gift_card_points }} 配额</a-tag>
+              <span class="text-xs text-gray-500">{{ policyText(record.gift_card_use_policy) }}</span>
+              <span v-if="Number(record.gift_card_use_policy) === 4 && Number(record.gift_card_transfer_fee) > 0" class="text-orange-500 text-xs ml-1">(-{{ record.gift_card_transfer_fee }}配额)</span>
+            </template>
+            <span v-else class="text-gray-400 text-xs">-</span>
           </template>
           <template v-if="column.key === 'action'">
             <a-popconfirm
@@ -128,7 +136,7 @@
         </a-space>
       </template>
       <a-form v-else layout="vertical" :model="generateForm" :disabled="generating" @finish="generateCards">
-        <a-alert class="mb-4" type="info" show-icon message="每张卡密只能兑换一次。生成后请及时复制或下载保存。" />
+        <a-alert class="mb-4" type="info" show-icon message="每张卡密只能兑换一次。生成后请及时复制或下载保存；管理员卡开启「赠福利卡」后兑换将自动发放附属福利卡，福利卡一概不计入充值与分成。" />
         <a-form-item label="卡密类型" required>
           <a-radio-group v-model:value="generateForm.card_type">
             <a-radio value="admin">管理员卡</a-radio>
@@ -154,6 +162,66 @@
           :rules="[{ required: true, type: 'integer', min: 1, max: 500, message: '每批可生成 1 至 500 张，请输入整数' }]">
           <a-input-number v-model:value="generateForm.count" addon-after="张" style="width: 100%" />
         </a-form-item>
+
+        <template v-if="generateForm.card_type === 'admin'">
+          <a-divider style="margin: 12px 0">附属福利卡（闺蜜卡）设置</a-divider>
+
+          <a-form-item label="赠福利卡" tooltip="主卡兑换成功后自动生成一张附属福利卡发放给兑换人，福利卡不计入充值记录">
+            <a-switch
+              v-model:checked="generateForm.gift_card_enabled"
+              :checkedValue="1"
+              :unCheckedValue="0"
+            />
+          </a-form-item>
+
+          <template v-if="generateForm.gift_card_enabled === 1">
+            <a-form-item name="gift_card_points" label="赠点数卡"
+              tooltip="附属福利卡包含的配额（不计入充值统计）"
+              :rules="[{ required: true, type: 'integer', min: 1, max: 1000000, message: '赠福利卡配额必须是 1 至 1000000 的整数' }]">
+              <a-input-number
+                v-model:value="generateForm.gift_card_points"
+                :min="1"
+                :max="1000000"
+                :precision="0"
+                placeholder="例如：30"
+                style="width: 100%"
+              />
+            </a-form-item>
+
+            <a-form-item name="gift_card_use_policy" label="兑卡策略" tooltip="控制主卡兑换人收到附属福利卡后谁可以兑换">
+              <a-select v-model:value="generateForm.gift_card_use_policy" style="width: 100%">
+                <a-select-option :value="1">无绑定（任何人均可使用）</a-select-option>
+                <a-select-option :value="2">仅限本人使用（收卡人）</a-select-option>
+                <a-select-option :value="3">除本人外的人使用</a-select-option>
+                <a-select-option :value="4">本人使用扣手续费，他人免费</a-select-option>
+              </a-select>
+            </a-form-item>
+
+            <template v-if="generateForm.gift_card_use_policy === 4">
+              <a-form-item name="gift_card_transfer_fee" label="手续费（配额）"
+                :rules="[{ required: true, type: 'integer', min: 0, max: generateForm.gift_card_points ?? 1000000, message: '手续费须为 0 至赠福利卡配额的整数' }]">
+                <a-input-number
+                  v-model:value="generateForm.gift_card_transfer_fee"
+                  :min="0"
+                  :max="generateForm.gift_card_points ?? 1000000"
+                  :precision="0"
+                  placeholder="本人兑换时扣除的手续费配额"
+                  style="width: 100%"
+                />
+                <div class="text-xs text-gray-400 mt-1">本人兑换实际获得配额 = 赠点数卡配额 - 手续费；他人兑换不扣手续费</div>
+              </a-form-item>
+
+              <a-form-item name="gift_card_transfer_fee_reason" label="手续费原因（展示给兑换方）">
+                <a-input
+                  v-model:value="generateForm.gift_card_transfer_fee_reason"
+                  :maxlength="200"
+                  placeholder="例：分销佣金、代购服务费等"
+                />
+              </a-form-item>
+            </template>
+          </template>
+        </template>
+
         <div v-if="generateError" ref="generationFeedback" tabindex="-1" class="mb-4">
           <a-alert type="error" show-icon :message="generateError" />
         </div>
@@ -192,8 +260,22 @@ const generating = ref(false)
 const generateError = ref('')
 const generatedCodes = ref<string[]>([])
 const generationFeedback = ref<{ focus: () => void }>()
-const defaultForm = { label: '', points: 100, face_value: 0, count: 1, card_type: 'admin' }
+const defaultForm = {
+  label: '',
+  points: 100,
+  face_value: 0,
+  count: 1,
+  card_type: 'admin',
+  gift_card_enabled: 0,
+  gift_card_points: 30,
+  gift_card_use_policy: 1,
+  gift_card_transfer_fee: 0,
+  gift_card_transfer_fee_reason: '',
+}
 const generateForm = reactive({ ...defaultForm })
+watch(() => generateForm.card_type, cardType => {
+  if (cardType !== 'admin') generateForm.gift_card_enabled = 0
+})
 let sessionId = 0
 let statsRequestId = 0
 const emptyStats = {
@@ -210,6 +292,7 @@ const columns = [
   { title: '配额', key: 'points', dataIndex: 'points', width: 80 },
   { title: '卡面值', key: 'face_value', dataIndex: 'face_value', width: 100 },
   { title: '使用策略', key: 'use_policy', dataIndex: 'use_policy', width: 160 },
+  { title: '赠福利卡', key: 'gift_card', width: 180 },
   { title: '状态', key: 'status', dataIndex: 'status', width: 90 },
   { title: '兑换用户', key: 'used_by_username', dataIndex: 'used_by_username', width: 100 },
   { title: '兑换时间', key: 'used_at', dataIndex: 'used_at', width: 160 },
@@ -244,13 +327,42 @@ watch(generationFeedback, target => target?.focus(), { flush: 'post' })
 async function generateCards() {
   if (!generateOpen.value || generating.value || generatedCodes.value.length || !props.token) return
   const session = sessionId
-  const { label, points, face_value, count } = generateForm
+  const { label, points, face_value, count, card_type } = generateForm
+  const giftEnabled = card_type === 'admin' && Number(generateForm.gift_card_enabled) === 1 ? 1 : 0
+  const giftPoints = giftEnabled ? Number(generateForm.gift_card_points) : 0
+  const giftPolicy = giftEnabled ? Number(generateForm.gift_card_use_policy) : 1
+  const giftFee = giftEnabled && giftPolicy === 4 ? Number(generateForm.gift_card_transfer_fee) : 0
+  const giftFeeReason = giftEnabled && giftPolicy === 4 ? String(generateForm.gift_card_transfer_fee_reason || '').trim() : ''
+  if (giftEnabled) {
+    if (!Number.isInteger(giftPoints) || giftPoints < 1 || giftPoints > 1000000) {
+      generateError.value = '赠福利卡配额必须是 1 至 1000000 的整数'
+      return
+    }
+    if (![1, 2, 3, 4].includes(giftPolicy)) {
+      generateError.value = '请选择有效的福利卡兑卡策略'
+      return
+    }
+    if (giftPolicy === 4 && (!Number.isInteger(giftFee) || giftFee < 0 || giftFee > giftPoints)) {
+      generateError.value = '手续费须为 0 至赠福利卡配额的整数'
+      return
+    }
+  }
   const uncertain = '生成结果未确认，请先刷新卡密列表核对，避免重复生成。'
   generating.value = true
   generateError.value = ''
   try {
     const { data } = await axios.post('/api/card-key/admin/generate', {
-      label: label.trim(), points, face_value, count, use_policy: 1, card_type: generateForm.card_type
+      label: label.trim(),
+      points,
+      face_value,
+      count,
+      use_policy: 1,
+      card_type,
+      gift_card_enabled: giftEnabled,
+      gift_card_points: giftPoints,
+      gift_card_use_policy: giftPolicy,
+      gift_card_transfer_fee: giftFee,
+      gift_card_transfer_fee_reason: giftFeeReason,
     }, authOptions())
     if (session !== sessionId) return
     const codes = data?.data?.codes

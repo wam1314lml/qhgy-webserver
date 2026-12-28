@@ -140,6 +140,28 @@
             <a-input-search v-model:value="redeemCode" placeholder="请输入16位卡密（区分大小写）" enter-button="立即兑换"
               :loading="redeeming" size="large" @search="handleRedeem" />
             <p class="text-gray-400 text-xs mt-2">兑换成功后配额将立即到账，每张卡密只能兑换一次。</p>
+            <a-alert
+              v-if="lastWelfareCard && lastWelfareCard.code"
+              type="success"
+              show-icon
+              closable
+              style="margin-top: 12px;"
+              :message="`主卡兑换成功！获赠附属福利卡（${lastWelfareCard.points} 配额）`"
+              @close="lastWelfareCard = null"
+            >
+              <template #description>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono font-bold select-all">{{ lastWelfareCard.code }}</span>
+                  <span>{{ welfarePolicyText(lastWelfareCard.use_policy, lastWelfareCard.transfer_fee) }}</span>
+                  <span v-if="Number(lastWelfareCard.use_policy) === 4 && lastWelfareCard.transfer_fee_reason" class="text-gray-500">
+                    （{{ lastWelfareCard.transfer_fee_reason }}）
+                  </span>
+                  <a-button size="small" type="primary" @click="copyWelfareCode(lastWelfareCard.code)">
+                    复制福利卡密
+                  </a-button>
+                </div>
+              </template>
+            </a-alert>
           </div>
         </div>
 
@@ -153,14 +175,22 @@
             <template v-if="welfareCards.length > 0">
               <div v-for="card in welfareCards" :key="card.id" class="transaction-item">
                 <div class="transaction-info">
-                  <div class="transaction-type font-mono font-bold text-sm">{{ card.code }}</div>
+                  <div class="transaction-type font-mono font-bold text-sm select-all">{{ card.code }}</div>
                   <div class="transaction-description text-gray-500">{{ card.label }} · {{ card.points }} 配额</div>
+                  <div class="transaction-meta">
+                    {{ welfarePolicyText(card.use_policy, card.transfer_fee) }}
+                    <span v-if="Number(card.use_policy) === 4 && card.transfer_fee_reason">（{{ card.transfer_fee_reason }}）</span>
+                  </div>
                   <div class="transaction-meta">获得于 {{ formatDate(card.created_at) }}</div>
                 </div>
-                <div class="transaction-amount">
+                <div class="transaction-amount flex flex-wrap items-center justify-end gap-2">
                   <a-tag :color="card.status === 'used' ? 'default' : 'green'">
                     {{ card.status === 'used' ? '已兑换' : '未兑换' }}
                   </a-tag>
+                  <template v-if="card.status !== 'used'">
+                    <a-button size="small" @click="copyWelfareCode(card.code)">复制卡密</a-button>
+                    <a-button v-if="Number(card.use_policy) !== 3" size="small" type="primary" :disabled="redeeming" @click="handleRedeem(card.code)">立即兑换</a-button>
+                  </template>
                 </div>
               </div>
             </template>
@@ -227,10 +257,10 @@
 
 <script setup lang="ts">
 import PointTransactionHistory from '../components/PointTransactionHistory.vue'
-import { ref, computed, onMounted , onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, h } from 'vue'
 import { useRouter } from 'vue-router'
 import { useClipboard } from '@vueuse/core'
-import { message, Modal } from 'ant-design-vue'
+import { Button, message, Modal } from 'ant-design-vue'
 import { QuestionCircleOutlined, CopyOutlined, LockFilled, WechatOutlined } from '@ant-design/icons-vue'
 import UserAvatar from '../components/UserAvatar.vue'
 import TopNavBar from '../components/TopNavBar.vue'
@@ -283,6 +313,27 @@ let inviteRequestSequence = 0
 const welfareCards = ref<any[]>([])
 const redeemCode = ref('')
 const redeeming = ref(false)
+const lastWelfareCard = ref<any>(null)
+
+const welfarePolicyText = (policy: unknown, fee: unknown) => ({
+  1: '无绑定，任何人均可使用',
+  2: '仅限本人使用（收卡人）',
+  3: '仅限他人使用，可赠送他人',
+  4: `本人使用扣 ${Number(fee || 0)} 配额手续费，他人免费`,
+}[Number(policy)] || '无绑定，任何人均可使用')
+
+const copyWelfareCode = async (code: string) => {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(code)
+    } else {
+      await copy(code)
+    }
+    message.success('福利卡卡密已复制')
+  } catch {
+    message.warning('复制失败，请长按卡密手动复制')
+  }
+}
 
 // 客服信息
 const customerServiceInfo = ref<{
@@ -479,6 +530,34 @@ const doRedeem = async (code: string) => {
       message.success(resp.data.message)
       redeemCode.value = ''
       currentPoints.value = resp.data.data.balance_after
+      const issuedCard = resp.data?.data?.welfare_card
+      if (issuedCard && typeof issuedCard.code === 'string' && issuedCard.code) {
+        lastWelfareCard.value = issuedCard
+        const policyHint = welfarePolicyText(issuedCard.use_policy, issuedCard.transfer_fee)
+        const feeReasonText = Number(issuedCard.use_policy) === 4 && issuedCard.transfer_fee_reason
+          ? `手续费原因：${issuedCard.transfer_fee_reason}`
+          : ''
+        Modal.success({
+          title: '主卡兑换成功！获赠附属福利卡',
+          content: h('div', { style: 'line-height: 1.8;' }, [
+            h('p', { style: 'margin-bottom: 6px;' }, `福利卡额度：${issuedCard.points} 配额`),
+            h('p', { style: 'margin-bottom: 6px;' }, [
+              '福利卡卡密：',
+              h('span', { style: 'font-family: monospace; font-weight: 700; user-select: all;' }, issuedCard.code),
+            ]),
+            h('p', { style: 'margin-bottom: 6px; color: #666;' }, `使用规则：${policyHint}`),
+            ...(feeReasonText ? [h('p', { style: 'margin-bottom: 6px; color: #666;' }, feeReasonText)] : []),
+            h(Button, {
+              type: 'primary',
+              size: 'small',
+              style: 'margin-top: 6px;',
+              onClick: () => copyWelfareCode(issuedCard.code),
+            }, () => '复制福利卡密'),
+          ]),
+          okText: '我知道了',
+          centered: true,
+        })
+      }
       fetchTransactions()
       fetchWelfareCards()
     } else {
@@ -518,16 +597,20 @@ const handleRedeem = async (code: string) => {
       return
     }
 
-    const { fee, fee_reason, points, points_to_add } = preview.data.data
+    const { fee, fee_reason, points, points_to_add, gift_card } = preview.data.data
 
     // 统一弹确认弹窗
     const reasonText = fee > 0 && fee_reason ? `\n原因：${fee_reason}` : ''
     const feeDesc = fee > 0
       ? `需扣除 ${fee} 配额手续费${reasonText}，实际到账 ${points_to_add} 配额`
       : `将到账 ${points_to_add} 配额`
+    const giftCardLine = gift_card && Number(gift_card.points) > 0
+      ? `\n赠送福利卡：${gift_card.points} 配额（${welfarePolicyText(gift_card.use_policy, gift_card.transfer_fee)}）`
+      : ''
     Modal.confirm({
       title: '确认兑换',
-      content: `该卡密面值 ${points} 配额，${feeDesc}。\n\n确认兑换？`,
+      content: h('div', { style: 'white-space: pre-wrap; word-break: break-word;' },
+        `该卡密面值 ${points} 配额，${feeDesc}。${giftCardLine}\n\n确认兑换？`),
       okText: '确认兑换',
       cancelText: '取消',
       onOk: async () => {
