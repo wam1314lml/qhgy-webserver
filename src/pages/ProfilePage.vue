@@ -365,12 +365,15 @@ const goRechargeLottery = () => {
   router.push({ path: '/', query: { view: 'welfare', tab: 'recharge' } })
 }
 
-const welfarePolicyText = (policy: unknown, fee: unknown) => ({
-  1: '无绑定，任何人均可使用',
-  2: '仅限本人使用（收卡人）',
-  3: '仅限他人使用，可赠送他人',
-  4: `本人使用扣 ${Number(fee || 0)} 配额手续费，他人免费`,
-}[Number(policy)] || '无绑定，任何人均可使用')
+const welfarePolicyText = (policy: unknown, fee: unknown, feeReason?: unknown) => {
+  const reason = typeof feeReason === 'string' && feeReason.trim() ? `（${feeReason.trim()}）` : ''
+  return ({
+    1: '无绑定，任何人均可使用',
+    2: '仅限本人使用（收卡人）',
+    3: '仅限他人使用，可赠送他人',
+    4: `本人使用扣 ${Number(fee || 0)} 配额手续费${reason}，他人免费`,
+  }[Number(policy)] || '无绑定，任何人均可使用')
+}
 
 const copyWelfareCode = async (code: string) => {
   try {
@@ -669,7 +672,7 @@ const handleRedeem = async (code: string) => {
           : `该卡密面值${points}配额，兑换后将到账${points_to_add}配额跟赠送一张福利卡（${gift_card.points}配额）`)
       : `该卡密面值${points}配额，兑换后${feeDesc}。`
     const giftPolicyDesc = hasGiftCard
-      ? welfarePolicyText(gift_card.use_policy, gift_card.transfer_fee)
+      ? welfarePolicyText(gift_card.use_policy, gift_card.transfer_fee, gift_card.transfer_fee_reason)
       : ''
     const previewLotteryTickets = Number(lottery_tickets || 0)
     const hasLotteryPreview = Number.isFinite(previewLotteryTickets) && previewLotteryTickets > 0
