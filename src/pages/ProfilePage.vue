@@ -66,6 +66,8 @@
               </div>
             </div>
 
+            <InviteRewardRules />
+
             <div class="invited-users" :aria-busy="inviteLoading">
               <div class="invited-users-heading">
                 <h4>邀请的用户</h4>
@@ -302,6 +304,7 @@ import { message, Modal } from 'ant-design-vue'
 import { QuestionCircleOutlined, CopyOutlined, LockFilled, WechatOutlined } from '@ant-design/icons-vue'
 import UserAvatar from '../components/UserAvatar.vue'
 import TopNavBar from '../components/TopNavBar.vue'
+import InviteRewardRules from '../components/InviteRewardRules.vue'
 import ForgotPasswordModal from '../components/ForgotPasswordModal.vue'
 import GiftCardRewardModal, { type IssuedWelfareCard } from '../components/GiftCardRewardModal.vue'
 import axios from '../utils/axios'

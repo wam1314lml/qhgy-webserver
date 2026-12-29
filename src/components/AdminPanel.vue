@@ -56,6 +56,10 @@
           <QuotaTransferAdmin :token="token" />
         </a-tab-pane>
 
+        <a-tab-pane key="recharge-invite-extension" tab="充值增点扩展" v-if="hasModuleAccess('recharge_invite_extension')">
+          <RechargeInviteExtension :token="token" />
+        </a-tab-pane>
+
         <a-tab-pane key="flower-market" tab="果市管理" v-if="hasModuleAccess('flower_market')">
           <FlowerMarketAdmin :token="token" />
         </a-tab-pane>
@@ -2206,6 +2210,7 @@ import type { FormInstance } from 'ant-design-vue'
 import QuotaSettings from './QuotaSettings.vue'
 import ActivityAdmin from '@/features/activities/ActivityAdmin.vue'
 import QuotaTransferAdmin from './admin/QuotaTransferAdmin.vue'
+import RechargeInviteExtension from './admin/RechargeInviteExtension.vue'
 import FlowerMarketAdmin from './admin/FlowerMarketAdmin.vue'
 import RedeemCodeAdmin from './admin/RedeemCodeAdmin.vue'
 import PermissionSettings from './PermissionSettings.vue'
@@ -2392,7 +2397,7 @@ const isAdminRole = ref(false)
 const activeAdminTab = ref('')
 // 顺序与模板一致，用于首次载入及撤权后选择可见模块。
 const adminTabs: [string, string[]][] = [
-  ['users', ['user_management']], ['invites', ['vip_invites']], ['quota-transfers', ['quota_transfers']],
+  ['users', ['user_management']], ['invites', ['vip_invites']], ['quota-transfers', ['quota_transfers']], ['recharge-invite-extension', ['recharge_invite_extension']],
   ['flower-market', ['flower_market']], ['redeem-codes', ['redeem_codes']],
   ['quota', ['quota_settings']], ['activities', ['activity_management']], ['permissions', ['permission_settings']],
   ['recharge', ['recharge_packages']], ['update-logs', ['update_logs']], ['packages', ['recharge_packages']], ['lottery', ['lottery_system']],
