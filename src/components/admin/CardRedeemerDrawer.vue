@@ -158,6 +158,13 @@
 
             <div class="cr-user-actions">
               <a-button
+                danger
+                :loading="pointsBusy"
+                @click="openPointsModal"
+              >
+                扣配额
+              </a-button>
+              <a-button
                 v-if="!redeemer.is_banned"
                 danger
                 type="primary"
@@ -456,6 +463,83 @@
       </a-form>
     </a-modal>
 
+    <!-- 扣除 / 补发兑换人配额 Modal -->
+    <a-modal
+      v-model:open="pointsModalOpen"
+      :title="pointsForm.operation === 'add' ? '补发兑换人配额' : '扣除兑换人配额'"
+      :ok-text="pointsForm.operation === 'add' ? '确认补发' : '确认扣除'"
+      cancel-text="取消"
+      :ok-button-props="{ danger: pointsForm.operation === 'deduct' }"
+      :confirm-loading="pointsBusy"
+      @ok="submitPointsAdjust"
+    >
+      <div v-if="redeemer" class="cr-points-summary">
+        <span>用户：<strong>{{ redeemer.username }}</strong>（ID: {{ redeemer.id }}）</span>
+        <span>当前余额：<strong class="cr-points-balance">{{ redeemer.points }}</strong></span>
+        <span v-if="cardInfo">本卡面值：<strong>{{ cardInfo.points }}</strong></span>
+      </div>
+      <a-form layout="vertical">
+        <a-form-item label="操作类型">
+          <a-radio-group v-model:value="pointsForm.operation" button-style="solid">
+            <a-radio-button value="deduct">扣除配额</a-radio-button>
+            <a-radio-button value="add">补发配额</a-radio-button>
+          </a-radio-group>
+        </a-form-item>
+        <a-form-item :label="pointsForm.operation === 'add' ? '补发配额数量' : '扣除配额数量'" required>
+          <a-input-number
+            v-model:value="pointsForm.points"
+            :min="0.01"
+            :max="1000000"
+            :precision="2"
+            :step="1"
+            style="width: 100%"
+            placeholder="请输入配额数量（最多两位小数）"
+          />
+          <div class="cr-points-quick-row">
+            <a-button
+              v-if="Number(cardInfo?.points) > 0"
+              size="small"
+              @click="pointsForm.points = Number(cardInfo.points)"
+            >
+              填入本卡额度（{{ cardInfo.points }}）
+            </a-button>
+            <a-button
+              v-if="pointsForm.operation === 'deduct' && redeemer && Number(redeemer.points) > 0"
+              size="small"
+              danger
+              @click="pointsForm.points = Number(redeemer.points)"
+            >
+              扣除全部余额（{{ redeemer.points }}）
+            </a-button>
+          </div>
+          <div v-if="pointsPreviewText" class="cr-points-preview" :class="{ 'is-error': pointsExceedsBalance }">
+            {{ pointsPreviewText }}
+          </div>
+        </a-form-item>
+        <a-form-item label="调整原因（必填，将写入用户个人中心流水及后台日志）" required>
+          <a-input
+            v-model:value="pointsForm.reason"
+            :maxlength="120"
+            allow-clear
+            placeholder="例如：卡密退款追回、副卡退款追回、异常卡密扣除"
+            @pressEnter="submitPointsAdjust"
+          />
+          <div class="cr-reason-chips" style="margin-top: 8px">
+            <button
+              v-for="preset in pointsReasonPresets"
+              :key="preset"
+              type="button"
+              class="cr-reason-chip"
+              :class="{ active: pointsForm.reason === preset }"
+              @click="pointsForm.reason = preset"
+            >
+              {{ preset }}
+            </button>
+          </div>
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
     <!-- 封禁网站用户二次确认 Modal -->
     <a-modal
       v-model:open="banModalOpen"
@@ -546,6 +630,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: []
   'status-changed': [payload: { userId: number; status: string; isBanned: boolean }]
+  'points-changed': [payload: { userId: number; oldPoints: number; newPoints: number }]
   'card-destroyed': [payload: { cardId: number }]
 }>()
 
@@ -563,6 +648,12 @@ const quickReasonPresets = [
   '卡密退款追回',
   '异常订单扣除',
   '售后补发时长',
+  '人工核对调整',
+]
+const pointsReasonPresets = [
+  '卡密退款追回',
+  '副卡退款追回',
+  '异常卡密扣除',
   '人工核对调整',
 ]
 
@@ -591,6 +682,18 @@ const banModalOpen = ref(false)
 const banReason = ref('')
 const banBusy = ref(false)
 
+const pointsModalOpen = ref(false)
+const pointsBusy = ref(false)
+const pointsForm = reactive<{
+  operation: 'deduct' | 'add'
+  points: number | null
+  reason: string
+}>({
+  operation: 'deduct',
+  points: null,
+  reason: '',
+})
+
 const exactModalOpen = ref(false)
 const exactTarget = ref<RedeemerGameAccount | null>(null)
 const exactTimeInput = ref('')
@@ -609,6 +712,28 @@ const drawerTitle = computed(() => {
 })
 
 const validAccountCount = computed(() => gameAccounts.value.filter((a) => a.is_valid).length)
+
+const pointsExceedsBalance = computed(() => {
+  if (!redeemer.value || pointsForm.operation !== 'deduct') return false
+  const val = Number(pointsForm.points)
+  if (!Number.isFinite(val) || val <= 0) return false
+  return Math.round(val * 100) > Math.round(Number(redeemer.value.points || 0) * 100)
+})
+
+const pointsPreviewText = computed(() => {
+  if (!redeemer.value) return ''
+  const val = Number(pointsForm.points)
+  if (!Number.isFinite(val) || val <= 0) return ''
+  const curCents = Math.round(Number(redeemer.value.points || 0) * 100)
+  const deltaCents = Math.round(val * 100)
+  if (pointsForm.operation === 'deduct') {
+    if (deltaCents > curCents) {
+      return `超出当前余额（剩余 ${redeemer.value.points}），无法扣除 ${val}`
+    }
+    return `扣除后预计余额：${Number(((curCents - deltaCents) / 100).toFixed(2))}`
+  }
+  return `补发后预计余额：${Number(((curCents + deltaCents) / 100).toFixed(2))}`
+})
 
 const authOptions = () => ({
   headers: { Authorization: `Bearer ${props.token}` },
@@ -674,6 +799,7 @@ async function loadRedeemer() {
 }
 
 function switchCard(nextCardId: number) {
+  pointsModalOpen.value = false
   activeCardId.value = nextCardId
   void loadRedeemer()
 }
@@ -818,6 +944,66 @@ function expireNow(acc: RedeemerGameAccount) {
   requestDeductOrRun(acc, { mode: 'expire_now' }, '设为立即过期')
 }
 
+function openPointsModal() {
+  if (!redeemer.value) return
+  pointsForm.operation = 'deduct'
+  const cardPts = Number(cardInfo.value?.points || 0)
+  const userPts = Number(redeemer.value.points || 0)
+  if (cardPts > 0 && userPts > 0) {
+    pointsForm.points = Number(Math.min(cardPts, userPts).toFixed(2))
+  } else {
+    pointsForm.points = null
+  }
+  pointsForm.reason = ''
+  pointsModalOpen.value = true
+}
+
+async function submitPointsAdjust() {
+  const id = activeCardId.value
+  if (!id || !redeemer.value || pointsBusy.value) return
+  const amount = Number(pointsForm.points)
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+    message.warning('请输入大于 0 的配额数量')
+    return
+  }
+  if (pointsExceedsBalance.value) {
+    message.warning(`用户当前余额不足（剩余 ${redeemer.value.points}），无法扣除 ${amount}`)
+    return
+  }
+  const reason = pointsForm.reason.trim()
+  if (!reason) {
+    message.warning('请填写调整原因，将写入用户流水和后台日志')
+    return
+  }
+  pointsBusy.value = true
+  try {
+    const { data } = await axios.post(
+      `/api/card-key/admin/cards/${id}/redeemer/adjust-points`,
+      {
+        operation: pointsForm.operation,
+        points: amount,
+        reason,
+      },
+      authOptions()
+    )
+    if (!data?.success) throw new Error(data?.message || '调整配额失败')
+    const oldPoints = Number(data.data?.old_points ?? redeemer.value.points)
+    const newPoints = Number(data.data?.new_points ?? redeemer.value.points)
+    redeemer.value.points = newPoints
+    pointsModalOpen.value = false
+    message.success(data.message || '配额调整成功')
+    emit('points-changed', {
+      userId: redeemer.value.id,
+      oldPoints,
+      newPoints,
+    })
+  } catch (err: any) {
+    message.error(err?.response?.data?.message || err?.message || '调整配额失败')
+  } finally {
+    pointsBusy.value = false
+  }
+}
+
 function openBanModal(wantBan: boolean) {
   if (!wantBan) {
     void submitBanStatus(false)
@@ -863,6 +1049,7 @@ watch(
     } else if (!isOpen) {
       requestSeq++
       banModalOpen.value = false
+      pointsModalOpen.value = false
       exactModalOpen.value = false
       deductReasonModalOpen.value = false
       pendingDeduct.value = null
@@ -1030,6 +1217,48 @@ watch(
   gap: 12px;
   font-size: 12px;
   color: #475569;
+}
+
+.cr-user-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cr-points-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+  color: #334155;
+}
+
+.cr-points-balance {
+  color: #0f766e;
+}
+
+.cr-points-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cr-points-preview {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #0f766e;
+}
+
+.cr-points-preview.is-error {
+  color: #dc2626;
+  font-weight: 600;
 }
 
 .cr-ban-note {
