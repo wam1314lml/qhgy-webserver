@@ -658,22 +658,56 @@ const handleRedeem = async (code: string) => {
     const { fee, fee_reason, points, points_to_add, gift_card, lottery_tickets } = preview.data.data
 
     // 统一弹确认弹窗
-    const reasonText = fee > 0 && fee_reason ? `\n原因：${fee_reason}` : ''
+    const reasonText = fee > 0 && fee_reason ? `（原因：${fee_reason}）` : ''
     const feeDesc = fee > 0
       ? `需扣除 ${fee} 配额手续费${reasonText}，实际到账 ${points_to_add} 配额`
-      : `将到账 ${points_to_add} 配额`
-    const giftCardLine = gift_card && Number(gift_card.points) > 0
-      ? `\n赠送福利卡：${gift_card.points} 配额（${welfarePolicyText(gift_card.use_policy, gift_card.transfer_fee)}）`
+      : `将到账${points_to_add}配额`
+    const hasGiftCard = !!(gift_card && Number(gift_card.points) > 0)
+    const mainLine = hasGiftCard
+      ? (fee > 0
+          ? `该卡密面值${points}配额，兑换后${feeDesc}，并赠送一张福利卡（${gift_card.points}配额）`
+          : `该卡密面值${points}配额，兑换后将到账${points_to_add}配额跟赠送一张福利卡（${gift_card.points}配额）`)
+      : `该卡密面值${points}配额，兑换后${feeDesc}。`
+    const giftPolicyDesc = hasGiftCard
+      ? welfarePolicyText(gift_card.use_policy, gift_card.transfer_fee)
       : ''
     const previewLotteryTickets = Number(lottery_tickets || 0)
-    const lotteryGiftLine =
-      Number.isFinite(previewLotteryTickets) && previewLotteryTickets > 0
-        ? `\n赠送抽奖：${previewLotteryTickets} 次（充值转盘）`
-        : ''
+    const hasLotteryPreview = Number.isFinite(previewLotteryTickets) && previewLotteryTickets > 0
+
+    const confirmNodes = [
+      h('div', { style: 'color: #1f2937; line-height: 1.65;' }, mainLine),
+    ]
+    if (hasGiftCard) {
+      confirmNodes.push(
+        h(
+          'div',
+          {
+            style:
+              'margin-top: 10px; padding: 8px 10px; border-radius: 6px; background: #fff7ed; border-left: 3px solid #ea580c; color: #c2410c; font-weight: 600; line-height: 1.6;',
+          },
+          `福利卡需再次前往个人中心兑换（${giftPolicyDesc}）`
+        )
+      )
+    }
+    if (hasLotteryPreview) {
+      confirmNodes.push(
+        h(
+          'div',
+          {
+            style:
+              'margin-top: 8px; padding: 6px 10px; border-radius: 6px; background: #fffbeb; color: #b45309; font-weight: 500; line-height: 1.55;',
+          },
+          `赠送抽奖：${previewLotteryTickets} 次（充值转盘）`
+        )
+      )
+    }
+    confirmNodes.push(
+      h('div', { style: 'margin-top: 12px; color: #475569;' }, '确认兑换？')
+    )
+
     Modal.confirm({
       title: '确认兑换',
-      content: h('div', { style: 'white-space: pre-wrap; word-break: break-word;' },
-        `该卡密面值 ${points} 配额，${feeDesc}。${giftCardLine}${lotteryGiftLine}\n\n确认兑换？`),
+      content: h('div', { style: 'overflow-wrap: anywhere;' }, confirmNodes),
       okText: '确认兑换',
       cancelText: '取消',
       onOk: async () => {
