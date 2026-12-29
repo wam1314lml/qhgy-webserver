@@ -9,9 +9,9 @@
     <template v-else-if="rules">
       <ol v-if="rules.enabled" class="reward-steps">
         <li>好友前 <strong>{{ rules.firstOrderCount }}</strong> 次符合条件的在线充值或付费卡密兑换，每笔赠送邀请人 <strong>{{ rules.rewardPoints }}</strong> 配额。</li>
-        <li>该好友的前 {{ rules.firstOrderCount }} 次扩展奖励发完后，在线充值按套餐设置赠点，付费卡密兑换固定赠送 2 点。</li>
+        <li>该好友的前 {{ rules.firstOrderCount }} 次扩展奖励发完后，在线充值按套餐设置赠点，付费卡密兑换每满 15 配额赠送 1 点（如 30 配额赠 2 点、60 配额赠 4 点，不足 15 配额不赠）。</li>
       </ol>
-      <p v-else class="rules-status">当前扩展奖励未开启，好友在线充值按套餐设置赠点，付费卡密兑换固定赠送 2 点。</p>
+      <p v-else class="rules-status">当前扩展奖励未开启，好友在线充值按套餐设置赠点，付费卡密兑换每满 15 配额赠送 1 点（如 30 配额赠 2 点、60 配额赠 4 点，不足 15 配额不赠）。</p>
       <div v-if="rules.packageRewards.length" class="package-rewards">
         <p class="package-heading">当前套餐返点：</p>
         <p v-for="pkg in rules.packageRewards" :key="pkg.packageId" class="package-rule">
