@@ -64,4 +64,5 @@ export const flowerArtOptions: Array<{ value: string; label: string }> = [
   { value: "5438", label: "冒险启航" },
   { value: "5440", label: "幻梦之夜" },
   { value: "5441", label: "弦琴合音" },
+  { value: "5447", label: "锦运藏金" },
 ]

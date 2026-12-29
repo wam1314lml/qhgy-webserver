@@ -1,6 +1,6 @@
 {
   "source": "qhgy-database.json & qhgy-database-zfb.json (flower_foster + item + fruit-artwork.json)",
-  "count": 364,
+  "count": 379,
   "zfbOverrideCount": 14,
   "fruits": {
     "50001": {
@@ -904,6 +904,21 @@
         489
       ],
       "icon": "50060.c65077b5ad1f.png"
+    },
+    "50061": {
+      "name": "橙木瓜",
+      "quality": 1,
+      "raceScore": 9,
+      "origins": [
+        "cultivate"
+      ],
+      "sourceText": "等级61解锁",
+      "marketPrice": [
+        204,
+        306,
+        489
+      ],
+      "icon": "50061.d479071e9f02.png"
     },
     "51001": {
       "name": "法兰西西梅",
@@ -2156,6 +2171,21 @@
       ],
       "icon": "51136.62eae2d576bd.png"
     },
+    "51155": {
+      "name": "金橘",
+      "quality": 2,
+      "raceScore": 14,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "添金进岁",
+      "marketPrice": [
+        147,
+        214,
+        335
+      ],
+      "icon": "51155.6755a7450dbd.png"
+    },
     "51992": {
       "name": "蜜甜坎布西",
       "quality": 2,
@@ -2335,6 +2365,21 @@
         468
       ],
       "icon": "52006.8a0a78111285.png"
+    },
+    "52007": {
+      "name": "梦幻泡泡",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        276,
+        391,
+        598
+      ],
+      "icon": "52007.705fe4e6ba2f.png"
     },
     "52008": {
       "name": "甜粉萌礼",
@@ -2830,6 +2875,36 @@
         566
       ],
       "icon": "52042.90f95c8dd524.png"
+    },
+    "52043": {
+      "name": "啾啾闹钟",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52043.ca2c6f485582.png"
+    },
+    "52044": {
+      "name": "心愿礼车",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        261,
+        370,
+        566
+      ],
+      "icon": "52044.5dfe17b0d51a.png"
     },
     "52045": {
       "name": "玄紫紫荆花",
@@ -4007,6 +4082,51 @@
       ],
       "icon": "52145.dbda16e9ea30.png"
     },
+    "52146": {
+      "name": "柔花叙梦",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52146.a2185433d3be.png"
+    },
+    "52147": {
+      "name": "芳辰赴梦",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52147.c31edef1e9e0.png"
+    },
+    "52148": {
+      "name": "星澜入梦",
+      "quality": 3,
+      "raceScore": 23,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        235,
+        333,
+        509
+      ],
+      "icon": "52148.cc1d03dd0154.png"
+    },
     "52164": {
       "name": "星月萦光",
       "quality": 3,
@@ -4366,6 +4486,51 @@
         1088
       ],
       "icon": "53016.5d82743527a6.png"
+    },
+    "53017": {
+      "name": "绮梦星驹",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53017.3706fd7ad314.png"
+    },
+    "53018": {
+      "name": "兔趣宝盒",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53018.815818272d56.png"
+    },
+    "53019": {
+      "name": "甜心列车",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "nursery"
+      ],
+      "sourceText": "花间果圃",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53019.3ea8e6028c84.png"
     },
     "53020": {
       "name": "静谧午后",
@@ -5042,6 +5207,51 @@
       ],
       "icon": "53123.b9f48c66f4b3.png"
     },
+    "53125": {
+      "name": "福运喵来",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "添金进岁",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53125.a04b3549aed7.png"
+    },
+    "53126": {
+      "name": "如意花绽",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "添金进岁",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53126.bff3fa02a8aa.png"
+    },
+    "53127": {
+      "name": "金枝垂愿",
+      "quality": 4,
+      "raceScore": 25,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "添金进岁",
+      "marketPrice": [
+        768,
+        928,
+        1088
+      ],
+      "icon": "53127.5c1e82d5830b.png"
+    },
     "53990": {
       "name": "寻梦风标",
       "quality": 4,
@@ -5476,6 +5686,21 @@
         1987
       ],
       "icon": "54042.3c19a9c6eb7c.png"
+    },
+    "54048": {
+      "name": "盈财望宝",
+      "quality": 5,
+      "raceScore": 28,
+      "origins": [
+        "activity"
+      ],
+      "sourceText": "添金进岁",
+      "marketPrice": [
+        1435,
+        1711,
+        1987
+      ],
+      "icon": "54048.be87a820dafb.png"
     }
   }
 }

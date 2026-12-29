@@ -181,20 +181,23 @@ for (const pageName of ['GameConfigPage', 'FreeStylePlantingPage']) {
 await test('果市水果元数据与双渠道水果目录、图标白名单完全同步', () => {
   const marketMeta = JSON.parse(fs.readFileSync(path.join(root, 'src/data/fruit-market-metadata.json'), 'utf8'))
   const artwork = JSON.parse(fs.readFileSync(path.join(root, 'src/data/fruit-artwork.json'), 'utf8'))
-  const wxFruits = m.getGameCatalog(3).flowerOptions
+  const wxById = new Map(m.getGameCatalog(3).flowerOptions.map(row => [row.value, row.label]))
   const zfbById = new Map(m.getGameCatalog(1).flowerOptions.map(row => [row.value, row.label]))
-  assert.equal(marketMeta.count, wxFruits.length)
-  assert.equal(Object.keys(marketMeta.fruits).length, wxFruits.length)
+  const allIds = [...new Set([...wxById.keys(), ...zfbById.keys()])].sort((a, b) => Number(a) - Number(b))
+  assert.equal(marketMeta.count, allIds.length)
+  assert.equal(Object.keys(marketMeta.fruits).length, allIds.length)
   let expectedZfbOverrides = 0
-  for (const row of wxFruits) {
-    const entry = marketMeta.fruits[row.value]
-    assert.ok(entry, `果市元数据缺少水果 ${row.value} (${row.label})`)
-    assert.equal(entry.name, row.label)
-    assert.ok(Number.isInteger(entry.quality) && entry.quality >= 1 && entry.quality <= 5, `水果 ${row.value} 品质无效`)
-    assert.ok(typeof entry.raceScore === 'number' && entry.raceScore > 0, `水果 ${row.value} 竞赛分缺失`)
-    assert.equal(entry.icon, artwork[row.value] ?? null)
-    const zfbName = zfbById.get(row.value)
-    if (zfbName && zfbName !== row.label) {
+  for (const id of allIds) {
+    const wxName = wxById.get(id)
+    const zfbName = zfbById.get(id)
+    const expectedName = wxName ?? zfbName
+    const entry = marketMeta.fruits[id]
+    assert.ok(entry, `果市元数据缺少水果 ${id} (${expectedName})`)
+    assert.equal(entry.name, expectedName)
+    assert.ok(Number.isInteger(entry.quality) && entry.quality >= 1 && entry.quality <= 5, `水果 ${id} 品质无效`)
+    assert.ok(typeof entry.raceScore === 'number' && entry.raceScore > 0, `水果 ${id} 竞赛分缺失`)
+    assert.equal(entry.icon, artwork[id] ?? null)
+    if (zfbName && zfbName !== expectedName) {
       assert.equal(entry.zfbName, zfbName)
       expectedZfbOverrides++
     } else {

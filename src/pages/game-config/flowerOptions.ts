@@ -60,6 +60,7 @@ export const flowerOptions: Array<{ value: string; label: string }> = [
   { value: "50058", label: "黄龙释迦" },
   { value: "50059", label: "凤梨释迦" },
   { value: "50060", label: "玫瑰释迦" },
+  { value: "50061", label: "橙木瓜" },
   { value: "51001", label: "法兰西西梅" },
   { value: "51002", label: "蓝蜜西梅" },
   { value: "51003", label: "小太阳暖杏" },
