@@ -44,9 +44,38 @@
         </div>
       </div>
 
-      <!-- 关联附属福利卡（闺蜜卡溯源） -->
+      <!-- 来源主卡（当前查看的是闺蜜副卡时，支持一键返回操作主卡兑换人） -->
+      <div v-if="parentMainCard" class="cr-section cr-parent-box">
+        <div class="cr-linked-item">
+          <div class="cr-linked-left">
+            <a-tag color="blue">来源闺蜜主卡</a-tag>
+            <code class="cr-mini-code">{{ parentMainCard.code }}</code>
+            <span>{{ parentMainCard.points }} 点</span>
+            <span v-if="parentMainCard.used_by_username" class="cr-linked-user">
+              主卡兑换人：<strong>{{ parentMainCard.used_by_username }}</strong>
+              <a-tag
+                v-if="parentMainCard.used_by_status && parentMainCard.used_by_status !== 'active'"
+                color="red"
+                style="margin-left: 4px"
+              >
+                已封禁
+              </a-tag>
+            </span>
+          </div>
+          <a-button
+            size="small"
+            type="primary"
+            ghost
+            @click="switchCard(parentMainCard.id)"
+          >
+            ← 返回操作主卡兑换人
+          </a-button>
+        </div>
+      </div>
+
+      <!-- 关联附属福利卡（闺蜜副卡溯源：查看是否兑换、兑换人，并支持直接销毁未兑副卡或切换操作副卡兑换人） -->
       <div v-if="linkedWelfareCards.length > 0" class="cr-section cr-linked-box">
-        <div class="cr-linked-title">关联附属福利卡（闺蜜副卡）</div>
+        <div class="cr-linked-title">关联闺蜜副卡（主卡兑换自动生成）</div>
         <div
           v-for="wc in linkedWelfareCards"
           :key="wc.id"
@@ -56,23 +85,47 @@
             <code class="cr-mini-code">{{ wc.code }}</code>
             <a-tag color="purple">{{ wc.points }} 点</a-tag>
             <a-tag :color="wc.status === 'used' ? 'blue' : wc.status === 'unused' ? 'green' : 'red'">
-              {{ wc.status === 'used' ? '已兑换' : wc.status === 'unused' ? '未使用' : '已销毁' }}
+              {{ wc.status === 'used' ? '已兑换' : wc.status === 'unused' ? '未兑换' : '已销毁' }}
             </a-tag>
             <span v-if="wc.used_by_username" class="cr-linked-user">
-              兑换人：<strong>{{ wc.used_by_username }}</strong>
+              副卡兑换人：<strong>{{ wc.used_by_username }}</strong>
+              <span v-if="redeemer && Number(wc.used_by_user_id) === redeemer.id" class="cr-same-tag">（同主卡兑换人）</span>
               <a-tag v-if="wc.used_by_status && wc.used_by_status !== 'active'" color="red" style="margin-left: 4px">
                 已封禁
               </a-tag>
+              <span v-if="wc.used_at" class="cr-linked-time">· {{ wc.used_at }}</span>
             </span>
+            <span v-else-if="wc.status === 'unused'" class="cr-linked-user">尚未兑换（可立即销毁防继续使用）</span>
           </div>
-          <a-button
-            v-if="wc.used_by_user_id"
-            size="small"
-            type="link"
-            @click="switchCard(wc.id)"
-          >
-            定位副卡兑换人 →
-          </a-button>
+          <div class="cr-linked-actions">
+            <a-button
+              v-if="wc.used_by_user_id"
+              size="small"
+              type="primary"
+              ghost
+              @click="switchCard(wc.id)"
+            >
+              操作副卡兑换人 →
+            </a-button>
+            <a-popconfirm
+              v-else-if="wc.status === 'unused'"
+              title="确定立即销毁该未兑换的闺蜜副卡？销毁后无法再被任何人兑换。"
+              ok-text="确定销毁"
+              cancel-text="取消"
+              ok-type="danger"
+              :disabled="!!destroyingWelfareIds[wc.id]"
+              @confirm="destroyWelfareCard(wc)"
+            >
+              <a-button
+                size="small"
+                danger
+                :loading="!!destroyingWelfareIds[wc.id]"
+                :disabled="!!destroyingWelfareIds[wc.id]"
+              >
+                销毁副卡
+              </a-button>
+            </a-popconfirm>
+          </div>
         </div>
       </div>
 
@@ -493,6 +546,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: []
   'status-changed': [payload: { userId: number; status: string; isBanned: boolean }]
+  'card-destroyed': [payload: { cardId: number }]
 }>()
 
 const quickAddButtons = [
@@ -519,7 +573,9 @@ const cardInfo = ref<any>(null)
 const redeemer = ref<RedeemerUser | null>(null)
 const gameAccounts = ref<RedeemerGameAccount[]>([])
 const linkedWelfareCards = ref<LinkedWelfareCard[]>([])
+const parentMainCard = ref<LinkedWelfareCard | null>(null)
 const busyAccountIds = reactive<Record<number, boolean>>({})
+const destroyingWelfareIds = reactive<Record<number, boolean>>({})
 const drafts = reactive<Record<number, AccountDraft>>({})
 
 const adjustReason = ref('')
@@ -603,6 +659,7 @@ async function loadRedeemer() {
     redeemer.value = data.data?.redeemer || null
     gameAccounts.value = Array.isArray(data.data?.game_accounts) ? data.data.game_accounts : []
     linkedWelfareCards.value = Array.isArray(data.data?.linked_welfare_cards) ? data.data.linked_welfare_cards : []
+    parentMainCard.value = data.data?.parent_main_card || null
   } catch (err: any) {
     if (seq !== requestSeq) return
     loadError.value = err?.response?.data?.message || err?.message || '定位兑换人失败，请稍后重试'
@@ -610,6 +667,7 @@ async function loadRedeemer() {
     redeemer.value = null
     gameAccounts.value = []
     linkedWelfareCards.value = []
+    parentMainCard.value = null
   } finally {
     if (seq === requestSeq) loading.value = false
   }
@@ -618,6 +676,23 @@ async function loadRedeemer() {
 function switchCard(nextCardId: number) {
   activeCardId.value = nextCardId
   void loadRedeemer()
+}
+
+async function destroyWelfareCard(wc: LinkedWelfareCard) {
+  if (!wc?.id || destroyingWelfareIds[wc.id]) return
+  destroyingWelfareIds[wc.id] = true
+  try {
+    const { data } = await axios.post(`/api/card-key/admin/destroy/${wc.id}`, {}, authOptions())
+    if (!data?.success) throw new Error(data?.message || '销毁副卡失败')
+    wc.status = 'destroyed'
+    message.success(data.message || `已销毁闺蜜副卡 ${wc.code}`)
+    emit('card-destroyed', { cardId: wc.id })
+  } catch (err: any) {
+    message.error(err?.response?.data?.message || err?.message || '销毁副卡失败')
+    void loadRedeemer()
+  } finally {
+    delete destroyingWelfareIds[wc.id]
+  }
 }
 
 async function postAdjustTime(
@@ -844,6 +919,11 @@ watch(
   color: #64748b;
 }
 
+.cr-parent-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
 .cr-linked-box {
   background: #faf5ff;
   border: 1px solid #e9d5ff;
@@ -862,6 +942,29 @@ watch(
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.cr-linked-item + .cr-linked-item {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #e9d5ff;
+}
+
+.cr-linked-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cr-same-tag {
+  color: #7c3aed;
+  font-size: 12px;
+}
+
+.cr-linked-time {
+  color: #94a3b8;
+  font-size: 11px;
+  margin-left: 4px;
 }
 
 .cr-linked-left {

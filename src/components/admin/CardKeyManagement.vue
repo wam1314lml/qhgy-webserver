@@ -61,21 +61,67 @@
         style="margin-bottom: 12px"
       >
         <template #message>
-          <div class="located-banner">
-            <span>
-              已定位卡密 <code>{{ locatedRedeemedCard.code }}</code> 的兑换人：
-              <strong>{{ locatedRedeemedCard.used_by_username || `用户 #${locatedRedeemedCard.used_by_user_id}` }}</strong>
-              <a-tag
-                v-if="locatedRedeemedCard.used_by_status && locatedRedeemedCard.used_by_status !== 'active'"
-                color="red"
-                style="margin-left: 6px"
+          <div class="located-stack">
+            <div class="located-banner">
+              <span>
+                已定位卡密 <code>{{ locatedRedeemedCard.code }}</code> 的兑换人：
+                <strong>{{ locatedRedeemedCard.used_by_username || `用户 #${locatedRedeemedCard.used_by_user_id}` }}</strong>
+                <a-tag
+                  v-if="locatedRedeemedCard.used_by_status && locatedRedeemedCard.used_by_status !== 'active'"
+                  color="red"
+                  style="margin-left: 6px"
+                >
+                  已封禁
+                </a-tag>
+              </span>
+              <a-button type="primary" size="small" @click="openRedeemerDrawer(locatedRedeemedCard)">
+                管理主卡兑换人（绿卡/封禁）
+              </a-button>
+            </div>
+            <div
+              v-for="wc in locatedRedeemedCard.issued_welfare_cards || []"
+              :key="wc.id"
+              class="located-banner located-sub-row"
+            >
+              <span>
+                <a-tag color="purple">关联闺蜜副卡</a-tag>
+                <code>{{ wc.code }}</code>
+                <a-tag :color="statusColor(wc.status)" style="margin-left: 4px">{{ statusText(wc.status) }}</a-tag>
+                <template v-if="wc.used_by_user_id">
+                  副卡兑换人：<strong>{{ wc.used_by_username || `用户 #${wc.used_by_user_id}` }}</strong>
+                  <a-tag
+                    v-if="wc.used_by_status && wc.used_by_status !== 'active'"
+                    color="red"
+                    style="margin-left: 4px"
+                  >
+                    已封禁
+                  </a-tag>
+                </template>
+                <span v-else-if="wc.status === 'unused'" class="text-gray-500 text-xs">尚未兑换</span>
+              </span>
+              <a-button
+                v-if="wc.used_by_user_id"
+                size="small"
+                type="primary"
+                ghost
+                @click="openRedeemerDrawer(wc)"
               >
-                已封禁
-              </a-tag>
-            </span>
-            <a-button type="primary" size="small" @click="openRedeemerDrawer(locatedRedeemedCard)">
-              管理绿色卡片 / 封禁用户
-            </a-button>
+                操作副卡兑换人（绿卡/封禁）
+              </a-button>
+              <a-popconfirm
+                v-else-if="wc.status === 'unused'"
+                title="确定立即销毁该未兑换的闺蜜副卡？"
+                ok-text="确定销毁"
+                cancel-text="取消"
+                ok-type="danger"
+                :disabled="!!destroyingIds[wc.id]"
+                @confirm="destroyCard(wc.id)"
+              >
+                <a-button size="small" danger :loading="!!destroyingIds[wc.id]" :disabled="!!destroyingIds[wc.id]">
+                  销毁副卡
+                </a-button>
+              </a-popconfirm>
+            </div>
           </div>
         </template>
       </a-alert>
@@ -117,11 +163,45 @@
             <span v-if="record.use_policy === 4 && record.transfer_fee > 0" class="text-orange-500 text-xs ml-1">(-{{ record.transfer_fee }}配额)</span>
           </template>
           <template v-if="column.key === 'gift_card'">
-            <template v-if="record.type === 'admin' && Number(record.gift_card_enabled) === 1 && Number(record.gift_card_points) > 0">
-              <a-tag color="purple">赠 {{ record.gift_card_points }} 配额</a-tag>
-              <span class="text-xs text-gray-500">{{ policyText(record.gift_card_use_policy) }}</span>
-              <span v-if="Number(record.gift_card_use_policy) === 4 && Number(record.gift_card_transfer_fee) > 0" class="text-orange-500 text-xs ml-1">(-{{ record.gift_card_transfer_fee }}配额)</span>
-            </template>
+            <div v-if="(record.type === 'admin' && Number(record.gift_card_enabled) === 1 && Number(record.gift_card_points) > 0) || (record.issued_welfare_cards && record.issued_welfare_cards.length)" class="gift-card-cell">
+              <div v-if="record.type === 'admin' && Number(record.gift_card_enabled) === 1 && Number(record.gift_card_points) > 0">
+                <a-tag color="purple">赠 {{ record.gift_card_points }} 配额</a-tag>
+                <span class="text-xs text-gray-500">{{ policyText(record.gift_card_use_policy) }}</span>
+                <span v-if="Number(record.gift_card_use_policy) === 4 && Number(record.gift_card_transfer_fee) > 0" class="text-orange-500 text-xs ml-1">(-{{ record.gift_card_transfer_fee }}配额)</span>
+              </div>
+              <div
+                v-for="wc in record.issued_welfare_cards || []"
+                :key="wc.id"
+                class="issued-welfare-line"
+              >
+                <code class="issued-welfare-code">{{ wc.code }}</code>
+                <a-tag :color="statusColor(wc.status)" class="issued-welfare-tag">{{ statusText(wc.status) }}</a-tag>
+                <template v-if="wc.used_by_user_id">
+                  <a-button
+                    type="link"
+                    size="small"
+                    style="padding: 0; height: auto; font-size: 12px"
+                    @click="openRedeemerDrawer(wc)"
+                  >
+                    {{ wc.used_by_username || `用户 #${wc.used_by_user_id}` }}
+                  </a-button>
+                  <a-tag v-if="wc.used_by_status && wc.used_by_status !== 'active'" color="red" class="issued-welfare-tag">已封禁</a-tag>
+                </template>
+                <a-popconfirm
+                  v-else-if="wc.status === 'unused'"
+                  title="确定销毁该未兑换的闺蜜副卡？"
+                  ok-text="确定销毁"
+                  cancel-text="取消"
+                  ok-type="danger"
+                  :disabled="!!destroyingIds[wc.id]"
+                  @confirm="destroyCard(wc.id)"
+                >
+                  <a-button type="link" danger size="small" style="padding: 0; height: auto; font-size: 12px" :loading="!!destroyingIds[wc.id]">
+                    销毁副卡
+                  </a-button>
+                </a-popconfirm>
+              </div>
+            </div>
             <span v-else class="text-gray-400 text-xs">-</span>
           </template>
           <template v-if="column.key === 'used_by_username'">
@@ -161,9 +241,10 @@
                 ok-text="确定销毁"
                 cancel-text="取消"
                 ok-type="danger"
+                :disabled="!!destroyingIds[record.id]"
                 @confirm="destroyCard(record.id)"
               >
-                <a-button size="small" danger>销毁</a-button>
+                <a-button size="small" danger :loading="!!destroyingIds[record.id]" :disabled="!!destroyingIds[record.id]">销毁</a-button>
               </a-popconfirm>
               <span v-if="!record.used_by_user_id && record.status !== 'unused'" class="text-gray-400 text-xs">-</span>
             </a-space>
@@ -178,6 +259,7 @@
       :token="props.token"
       @close="redeemerDrawerOpen = false"
       @status-changed="handleRedeemerStatusChanged"
+      @card-destroyed="handleLinkedCardDestroyed"
     />
 
     <!-- 生成卡密弹窗 -->
@@ -311,6 +393,7 @@ const props = defineProps<{ token: string }>()
 
 // ─── 状态 ───
 const loading = ref(false)
+const destroyingIds = reactive<Record<number, boolean>>({})
 const list = ref<any[]>([])
 const total = ref(0)
 const currentPage = ref(1)
@@ -365,7 +448,7 @@ const columns = [
   { title: '配额', key: 'points', dataIndex: 'points', width: 80 },
   { title: '卡面值', key: 'face_value', dataIndex: 'face_value', width: 100 },
   { title: '使用策略', key: 'use_policy', dataIndex: 'use_policy', width: 160 },
-  { title: '赠福利卡', key: 'gift_card', width: 180 },
+  { title: '赠福利卡 / 关联副卡', key: 'gift_card', width: 250 },
   { title: '状态', key: 'status', dataIndex: 'status', width: 90 },
   { title: '兑换用户', key: 'used_by_username', dataIndex: 'used_by_username', width: 150 },
   { title: '兑换时间', key: 'used_at', dataIndex: 'used_at', width: 160 },
@@ -503,7 +586,30 @@ function handleRedeemerStatusChanged(payload: { userId: number; status: string; 
     if (Number(row.used_by_user_id) === payload.userId) {
       row.used_by_status = payload.status
     }
+    if (Array.isArray(row.issued_welfare_cards)) {
+      for (const wc of row.issued_welfare_cards) {
+        if (Number(wc.used_by_user_id) === payload.userId) {
+          wc.used_by_status = payload.status
+        }
+      }
+    }
   }
+}
+
+function handleLinkedCardDestroyed(payload: { cardId: number }) {
+  for (const row of list.value) {
+    if (Number(row.id) === payload.cardId) {
+      row.status = 'destroyed'
+    }
+    if (Array.isArray(row.issued_welfare_cards)) {
+      for (const wc of row.issued_welfare_cards) {
+        if (Number(wc.id) === payload.cardId) {
+          wc.status = 'destroyed'
+        }
+      }
+    }
+  }
+  void loadStats()
 }
 
 async function handleSearch(value: string) {
@@ -551,15 +657,19 @@ async function loadList(page = 1) {
 }
 
 async function destroyCard(id: number) {
+  if (destroyingIds[id]) return
   const session = sessionId
+  destroyingIds[id] = true
   try {
     const { data } = await axios.post('/api/card-key/admin/destroy/' + id, {}, authOptions())
     if (session !== sessionId) return
     if (!data.success) throw new Error(data.message || '销毁卡密失败')
-    message.success('卡密已销毁')
+    message.success(data.message || '卡密已销毁')
     refreshAll()
   } catch (err) {
     if (session === sessionId) message.error(readError(err, '销毁卡密失败，请刷新后核对'))
+  } finally {
+    if (session === sessionId) delete destroyingIds[id]
   }
 }
 
@@ -571,6 +681,7 @@ function invalidateRequests() {
 
 watch(() => props.token, token => {
   invalidateRequests()
+  Object.keys(destroyingIds).forEach(k => delete destroyingIds[Number(k)])
   generateOpen.value = generating.value = loading.value = false
   resetGeneration()
   list.value = []
@@ -587,11 +698,49 @@ onBeforeUnmount(invalidateRequests)
 </script>
 
 <style scoped>
+.located-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .located-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.located-sub-row {
+  padding-top: 6px;
+  border-top: 1px dashed rgba(22, 119, 255, 0.25);
+}
+
+.gift-card-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.issued-welfare-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.issued-welfare-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 600;
+  color: #6b21a8;
+  user-select: all;
+}
+
+.issued-welfare-tag {
+  margin-inline-end: 0;
+  font-size: 11px;
+  line-height: 16px;
 }
 </style>
