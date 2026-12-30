@@ -167,12 +167,56 @@
         v-if="marketVisible && tab === 'mine'"
         ref="myListingsPanel"
         class="panel market-form seller-management"
-        aria-label="我的卖单"
+        aria-label="出售水果"
       >
-        <h2 ref="myListingsHeading" tabindex="-1">我的卖单</h2>
-        <p class="muted">
-          选择卖家果园，查看已发布的卖单与托管水果，可直接编辑或删除原价组；交易期间不中断日常挂机。
-        </p>
+        <div class="seller-mode-header">
+          <div class="seller-mode-title">
+            <h2 ref="myListingsHeading" tabindex="-1">
+              {{ sellViewMode === 'shared' ? '卖果配置（全号共用）' : '单号卖单管理' }}
+            </h2>
+            <p class="muted">
+              {{
+                sellViewMode === 'shared'
+                  ? '创建一套共享水果价格与出售配置，所有账号同步共用，改一次全号生效；交易期间不中断日常挂机。'
+                  : '按单个卖家果园管理指定组数卖单、独立设置与历史挂单；交易期间不中断日常挂机。'
+              }}
+            </p>
+          </div>
+          <div class="seller-view-switch" role="tablist" aria-label="卖果管理模式">
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="sellViewMode === 'shared'"
+              class="view-switch-btn"
+              @click="sellViewMode = 'shared'"
+            >
+              全号共用
+            </button>
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="sellViewMode === 'single'"
+              class="view-switch-btn"
+              @click="sellViewMode = 'single'"
+            >
+              单号管理
+            </button>
+          </div>
+        </div>
+
+        <FlowerSellConsole
+          v-show="sellViewMode === 'shared'"
+          ref="sellConsole"
+          :api="api"
+          :active="active"
+          :visible="marketVisible && tab === 'mine' && sellViewMode === 'shared'"
+          :trading-enabled="tradingEnabled"
+          :name="flowerLabel"
+          @changed="load"
+          @open-single="openSingleSellerAccount"
+        />
+
+        <template v-if="sellViewMode === 'single'">
         <form @submit.prevent>
           <MarketAccountSelect
             v-model="sellerAccount"
@@ -306,6 +350,7 @@
         <p>
           实际交割按本角色已保存的出售设置执行，交易期间不中断日常挂机。密码上架（1 勾玉 / 组）和购买上架次数消耗卖家勾玉；买家另付游戏金币，果贸币不抵扣游戏费用。
         </p>
+        </template>
       </section>
       <section v-if="tab === 'buyer' || tab === 'seller' || tab === 'history'" class="panel market-records">
         <h2>
@@ -834,6 +879,7 @@ import {
 import { useRouter } from 'vue-router'
 import { Modal } from 'ant-design-vue'
 import FlowerSellerGroups from './FlowerSellerGroups.vue'
+import FlowerSellConsole from './FlowerSellConsole.vue'
 import TradeEligibilityChecks from './TradeEligibilityChecks.vue'
 import FlowerQuoteShop from './FlowerQuoteShop.vue'
 import FlowerAutoRestock from './FlowerAutoRestock.vue'
@@ -1010,7 +1056,13 @@ const phases = [
 
 const myListingsPanel = ref<HTMLElement | null>(null)
 const myListingsHeading = ref<HTMLElement | null>(null)
+const sellViewMode = ref<'shared' | 'single'>('shared')
+const sellConsole = ref<InstanceType<typeof FlowerSellConsole> | null>(null)
 const sellerGroups = ref<InstanceType<typeof FlowerSellerGroups> | null>(null)
+function openSingleSellerAccount(accountId: number) {
+  sellerAccount.value = accountId
+  sellViewMode.value = 'single'
+}
 const checkSeller = async () => {
   const checks = sellerChecks.value
   if (!checks) return false
@@ -1804,6 +1856,9 @@ async function refreshMarket() {
       void refreshBuyerCount(true)
       quoteShop.value?.refresh()
       sellerGroups.value?.refresh()
+      if (tab.value === 'mine' && sellViewMode.value === 'shared') {
+        void sellConsole.value?.refresh()
+      }
     }
     if (tab.value === 'restock') void autoRestock.value?.refresh()
   }
@@ -1811,6 +1866,7 @@ async function refreshMarket() {
 
 async function showMyListings() {
   if (!active() || writing.value || loading.value) return
+  sellViewMode.value = 'single'
   search.value = ''
   minePage.value = 1
   await load()
@@ -2208,6 +2264,13 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.seller-mode-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.seller-mode-title{min-width:0;flex:1 1 240px}
+.seller-mode-title h2{margin:0 0 4px}
+.seller-mode-title p{margin:0}
+.seller-view-switch{display:inline-flex;gap:3px;padding:3px;border-radius:10px;background:#e8f2ec;border:1px solid rgba(23,62,51,.1);flex:none}
+.view-switch-btn{min-height:32px;padding:4px 13px;border:0;border-radius:7px;background:transparent;color:var(--market-muted,#62786c);font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:background-color 150ms cubic-bezier(.23,1,.32,1),color 150ms}
+.view-switch-btn[aria-selected="true"]{background:#fff;color:var(--market-forest,#173e33);font-weight:650;box-shadow:0 1px 3px rgba(23,62,51,.1)}
 .delivery-queue-note{margin:12px 0;padding:12px 14px;border:1px solid var(--market-line,#dce9e1);border-radius:10px;background:var(--market-soft,#f2f8f4);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
 .delivery-queue-note strong,.market-record-copy .market-queue-summary{color:var(--market-jade,#007f58)}
 .delivery-queue-note p{margin:5px 0 0}.delivery-queue-note p:last-child{color:var(--market-muted,#62786c)}

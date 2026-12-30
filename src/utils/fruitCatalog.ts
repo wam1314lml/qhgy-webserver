@@ -58,6 +58,13 @@ export function fruitCatalogMetadata(id: number): FruitMetadata {
   return fruits[String(id)] ?? unknownFruit
 }
 
+/** 按单果最低市场金币价计算每组（默认 25 个）所需游戏金币。 */
+export function fruitGoldPerGroup(id: number, groupSize = 25): number | null {
+  const unit = fruitCatalogMetadata(id).marketPrice[0]
+  const size = Number.isSafeInteger(groupSize) && groupSize > 0 ? groupSize : 25
+  return typeof unit === 'number' && Number.isSafeInteger(unit) && unit > 0 ? unit * size : null
+}
+
 export function matchesFruitOrigin(id: number, origin: FruitOriginFilter): boolean {
   return !origin || fruitCatalogMetadata(id).origins.includes(origin)
 }

@@ -86,6 +86,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   ready: [value: boolean]
   resourceWarning: [accountId: number, message: string, validForMs: number]
+  eligibility: [accountId: number, value: TradeEligibility | null]
 }>()
 
 const result = ref<TradeEligibility | null>(null)
@@ -365,6 +366,17 @@ watch([resourceWarning, result, loading], () => {
     Math.max(0, deadline - performance.now()),
   )
 })
+watch(
+  [() => props.accountId, result, expired, error],
+  () => {
+    const usable =
+      !expired.value && !error.value && result.value?.accountId === props.accountId
+        ? result.value
+        : null
+    emit('eligibility', props.accountId, usable)
+  },
+  { immediate: true },
+)
 watch(
   () => props.accountId,
   () => {

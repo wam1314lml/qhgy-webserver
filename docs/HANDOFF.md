@@ -1,3 +1,19 @@
+## 2026-12-30 果市前端升级：全号共用卖果控制台、买家金币提示与多项体验优化（Git 交付，未部署）
+
+- 配套 `qhgy-web` 与 `qhgy-assistant-master` 同步落地花园花市最新前端能力，并完整贴合奇幻果园术语（果市/水果/果贸币/勾玉/25 个/不中断日常挂机）、5 平台 2 撮合池（微信/抖音/账密/手机互通 + 支付宝独立）与支付宝渠道异名搜索：
+  1. **共享多号卖果控制台（新增 `src/utils/flowerSellProfile.ts`、`src/components/FlowerSellConsole.vue`、`src/components/FlowerSellRuleModal.vue`，集成至 `src/components/FlowerMarket.vue`）**：
+     - 「出售水果」页新增「全号共用 / 单号管理」模式切换（默认进入全号共用，点击账号明细「单号›」可直跳该账号单号管理）；
+     - 顶部多号总控台展示状态、共用范围、在线数、总开关与免费架/已买/配置可卖三列汇总，支持展开多号明细表与单号开关；支持首次引导新建配置或从已有单号一键导入；
+     - 下方工作区提供「水果价格」规则卡片、「最终价格」全果搜索+品质/培育/有库存筛选+原地步进调价、「出售配置」共用范围与勾玉密码/补购策略；规则弹窗支持按全号有货/全部水果/已选、品质、来源、已培育/未培育、生效角色范围及支付宝异名双语搜索批量定价。
+  2. **买家游戏金币余量提示与超额拦截（`src/utils/fruitCatalog.ts`、`src/utils/flowerMarket.ts`、`src/components/TradeEligibilityChecks.vue`、`src/components/FlowerQuoteShop.vue`、`src/components/FlowerAutoRestock.vue`）**：
+     - `fruitCatalog.ts` 导出 `fruitGoldPerGroup(id, groupSize = 25)` 读取 `fruit-market-metadata.json` 全部 379 种水果 `marketPrice[0]`；`TradeEligibilityChecks.vue` 透出 `eligibility` 事件；
+     - 购买页与购物车展示当前游戏金币余量、每组及总需金币、不足提示，超额时自动封顶选组并阻止去结算/获取报价；自动补仓编辑页展示买家金币余量、超余量果种告警与每组金币消耗。
+  3. **自动补仓、单号选果器与后台管理优化**：
+     - `FlowerAutoRestock.vue`：默认限价改为 `1`（占位符 `如 1`）、补充「且仅按当前最低价买」提示、按参考价填充时汇报暂无在售跳过数量，同时完整保留奇幻果园 10×10 补仓上限；
+     - `FlowerInventoryPicker.vue`：单号卖家选果器新增品质筛选行、品质标签徽标、按品质排序与当前筛选总数显示；
+     - `FlowerMarketAdmin.vue`：解耦 `loadSettings`、`loadStats`、`loadOrders` 独立加载、独立报错与独立刷新按钮，翻页仅刷新订单表。
+- **验证**：在基于最新 `origin/main` 的干净交付工作树及主工作区通过 `npx vue-tsc --noEmit`（0 错误）、Vite 生产打包（含代码混淆与 terser，`target: 'esnext'` 规避 Windows 下 esbuild 临时文件锁）、`scripts/test-fruit-market-upgrades.mjs`（379 水果金币、`flowerSellProfile` 纯逻辑与 8 个 Vue 组件模板编译及术语契约）以及既有 `scripts/test-channel-database.mjs`（14 组）、`scripts/test-fruit-inventory-evt.mjs`、`scripts/check-market-friend-filter.mjs`（18 组）。需与后端 `qhgy-web` 与脚本 `log_server.js` 配套发布。
+
 ## 2026-12-29 微信 1.0.70 与支付宝 0.1.20 双渠道选项、图标与果市元数据同步（Git 交付，未部署）
 
 - 分别从微信 **1.0.70** 与支付宝 **0.1.20** 的可读数据库同源重新生成双渠道配置选项：

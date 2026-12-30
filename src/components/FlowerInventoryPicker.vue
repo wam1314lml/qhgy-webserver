@@ -16,6 +16,7 @@
       />
       <select v-model="sort" aria-label="库存排序" :disabled="disabled">
         <option value="count">按库存</option>
+        <option value="quality">按品质</option>
         <option value="name">按水果名</option>
       </select>
       <button type="button" class="button" :disabled="disabled" @click="descending = !descending">
@@ -45,13 +46,37 @@
         {{ item.label }}
       </button>
       <button
-        v-if="origin || search.trim() || cultivatedOnly"
+        v-if="origin || quality || search.trim() || cultivatedOnly"
         type="button"
         class="inventory-clear-filters"
         :disabled="disabled"
         @click="clearFilters"
       >
         清除筛选
+      </button>
+    </div>
+    <div v-if="inventory" class="inventory-origin-filters" role="group" aria-label="库存水果品质">
+      <span>品质</span>
+      <button
+        type="button"
+        class="inventory-origin-filter"
+        :aria-pressed="quality === 0"
+        :disabled="disabled"
+        @click="quality = 0"
+      >
+        全部
+      </button>
+      <button
+        v-for="item in FRUIT_QUALITIES"
+        :key="item.value"
+        type="button"
+        class="inventory-origin-filter"
+        :class="'quality-' + item.value"
+        :aria-pressed="quality === item.value"
+        :disabled="disabled"
+        @click="quality = item.value"
+      >
+        {{ item.label }}
       </button>
     </div>
     <div v-if="inventory" class="inventory-origin-filters" role="group" aria-label="库存水果培育状态">
@@ -84,7 +109,7 @@
       </p>
       <p v-else-if="cultivatedOnly" class="muted">仅显示已培育且有库存的水果，已选果种保持不变。</p>
       <div v-if="multiple" class="inventory-actions">
-        <span>已选 {{ selectedIds?.length || 0 }} / {{ selectionLimit }} 种</span>
+        <span>已选 {{ selectedIds?.length || 0 }} / {{ selectionLimit }} 种 · 当前筛选 {{ flowers.length }} 种</span>
         <button
           type="button"
           class="button"
@@ -129,7 +154,15 @@
           />
           <FruitImage :fruit-id="flower.id" :size="32" />
           <span class="inventory-description">
-            <b>{{ displayName(flower) }}</b>
+            <span class="inventory-name-line">
+              <b>{{ displayName(flower) }}</b>
+              <span
+                v-if="flowerQuality(flower)"
+                class="inventory-quality-tag"
+                :class="'quality-' + flowerQuality(flower)"
+                >{{ fruitQualityLabel(flowerQuality(flower)) }}</span
+              >
+            </span>
             <small>
               库存 {{ flower.count ?? '—' }} 个 · 最多可挂 {{ flower.maxGroups ?? '—' }} 组
               <span v-if="flower.saved && flower.count == null">（已保存果种，当前库存未同步）</span>
@@ -140,7 +173,7 @@
         </label>
       </div>
       <p v-else-if="!cultivatedOnly || cultivationReady" class="muted">
-        {{ origin || search.trim() || cultivatedOnly ? '没有匹配的库存水果。' : '当前果园暂无水果库存。' }}
+        {{ origin || quality || search.trim() || cultivatedOnly ? '没有匹配的库存水果。' : '当前果园暂无水果库存。' }}
       </p>
       <p class="inventory-note muted">
         每组 {{ inventory.groupSize }} 个，每种最多 {{ inventory.maxGroups }} 组{{
@@ -156,7 +189,10 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import FruitImage from './FruitImage.vue'
 import {
   FRUIT_ORIGINS,
+  FRUIT_QUALITIES,
+  fruitCatalogMetadata,
   fruitNameByChannel,
+  fruitQualityLabel,
   matchesFruitOrigin,
   type FruitOriginFilter,
 } from '../utils/fruitCatalog'
@@ -251,11 +287,18 @@ const search = ref('')
 const sort = ref('count')
 const descending = ref(true)
 const origin = ref<FruitOriginFilter>('')
+const quality = ref(0)
 const cultivatedOnly = ref(false)
 const cultivatedIds = computed(() => marketCultivatedIds(inventory.value))
 const cultivationReady = computed(() => inventory.value !== null && cultivatedIds.value !== null)
+function flowerQuality(flower: { id: number; quality?: number }): number | null {
+  const reported = Number(flower.quality)
+  if (Number.isInteger(reported) && reported >= 1 && reported <= 5) return reported
+  return fruitCatalogMetadata(flower.id).quality
+}
 function clearFilters() {
   origin.value = ''
+  quality.value = 0
   search.value = ''
   cultivatedOnly.value = false
 }
@@ -267,6 +310,7 @@ const flowers = computed(() => {
     .filter(
       (flower) =>
         matchesFruitOrigin(flower.id, origin.value) &&
+        (!quality.value || flowerQuality(flower) === quality.value) &&
         (!cultivatedOnly.value ||
           (cultivationReady.value &&
             cultivatedIds.value!.has(flower.id) &&
@@ -278,7 +322,10 @@ const flowers = computed(() => {
         (descending.value ? -1 : 1) *
           (sort.value === 'name'
             ? displayName(a).localeCompare(displayName(b), 'zh-CN')
-            : (a.count ?? -1) - (b.count ?? -1)) || a.id - b.id,
+            : sort.value === 'quality'
+              ? (flowerQuality(a) ?? 0) - (flowerQuality(b) ?? 0) ||
+                (a.count ?? -1) - (b.count ?? -1)
+              : (a.count ?? -1) - (b.count ?? -1)) || a.id - b.id,
     )
 })
 const snapshotTime = computed(() =>
@@ -348,6 +395,12 @@ onBeforeUnmount(() => {
 .inventory-origin-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 0 0 11px; font-size: 12px; color: var(--market-muted, #62786c); }
 .inventory-origin-filters > span { margin-right: 5px; font-size: 11px; }
 .inventory-origin-filter { min-height: 29px; padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; line-height: 1.5; cursor: pointer; transition: background-color .14s, color .14s; }
+.quality-1 { --quality-color: #48752d; --quality-bg: #edf5e5; }
+.quality-2 { --quality-color: #226d99; --quality-bg: #eaf3fb; }
+.quality-3 { --quality-color: #765299; --quality-bg: #f2edf9; }
+.quality-4 { --quality-color: #966313; --quality-bg: #fff3de; }
+.quality-5 { --quality-color: #ad3f67; --quality-bg: #f9edf3; }
+.inventory-origin-filter[class*="quality-"]:not([aria-pressed="true"]) { color: var(--quality-color, inherit); }
 .inventory-origin-filter[aria-pressed="true"] { background: var(--market-forest, #173e33); color: var(--market-paper, #fcfffd); font-weight: 600; }
 .inventory-origin-filter:hover:not([aria-pressed="true"]):not(:disabled) { background: var(--market-mint, #e4f8ec); }
 .inventory-clear-filters { margin-left: auto; border: 0; padding: 4px 0 4px 5px; background: none; color: var(--market-jade, #007f58); font: inherit; cursor: pointer; }
@@ -362,7 +415,9 @@ onBeforeUnmount(() => {
 .inventory-row.unavailable { opacity: .6; cursor: default; }
 .flower-inventory-picker .inventory-row input { width: 17px; height: 17px; flex: 0 0 17px; padding: 0; margin: 0; accent-color: var(--market-jade, #007f58); }
 .inventory-description { display: grid; gap: 3px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.inventory-name-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .inventory-description b { font-size: 14px; font-weight: 600; }
+.inventory-quality-tag { padding: 0 6px; border-radius: 4px; background: var(--quality-bg, #edf3ee); color: var(--quality-color, #667e6e); font-size: 11px; font-weight: 600; line-height: 1.5; }
 .inventory-description small, .inventory-id { color: var(--market-muted, #62786c); font-size: 12px; line-height: 1.5; }
 .inventory-id { flex: 0 0 auto; font-size: 11px; }
 .inventory-note { margin: 10px 0 0; color: var(--market-muted, #62786c); font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }

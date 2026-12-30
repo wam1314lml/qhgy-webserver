@@ -87,17 +87,24 @@
         当前版本 {{ settings.version }} · {{ settings.enabled ? '已开市' : '未开市' }}
       </p>
     </a-card>
-    <a-card title="市场统计">
+    <a-card title="市场统计" :loading="statsLoading">
+      <template #extra>
+        <a-button :loading="statsLoading" @click="loadStats">刷新</a-button>
+      </template>
+      <a-alert v-if="statsError" type="error" :message="statsError" show-icon />
       <div v-if="stats" class="flower-admin-stats">
         <div v-for="(value, key) in stats" :key="key">
           <span>{{ statName(String(key)) }}</span>
           <strong>{{ value }}</strong>
         </div>
       </div>
-      <p v-else>等待同步。</p>
+      <p v-else-if="!statsError">等待同步。</p>
     </a-card>
     <FlowerMarketModeration :token="token" @inspect="(id) => inspect({ id })" />
-    <a-card title="交易订单">
+    <a-card title="交易订单" :loading="ordersLoading">
+      <template #extra>
+        <a-button :loading="ordersLoading" @click="loadOrders">刷新</a-button>
+      </template>
       <a-alert v-if="orderError" type="error" :message="orderError" show-icon />
       <a-table
         :data-source="orders"
@@ -183,8 +190,11 @@ const options = () => ({
   handleErrorLocally: true,
 })
 const loading = ref(false)
+const statsLoading = ref(false)
+const ordersLoading = ref(false)
 const saving = ref(false)
 const error = ref('')
+const statsError = ref('')
 const orderError = ref('')
 const settings = ref<any>(null)
 const stats = ref<any>(null)
@@ -202,7 +212,9 @@ const form = ref({
 })
 const feePercent = ref<number | null>(0)
 let alive = true
-let version = 0
+let settingsVersion = 0
+let statsVersion = 0
+let ordersVersion = 0
 const orderPage = ref(1)
 const orderTotal = ref(0)
 const detailBusy = ref(false)
@@ -211,7 +223,7 @@ let detailVersion = 0
 
 function pageOrders(page: number) {
   orderPage.value = page
-  void load()
+  void loadOrders()
 }
 const columns = [
   { title: '订单', dataIndex: 'id', key: 'id' },
@@ -241,35 +253,63 @@ function apply(s: any) {
   }
   feePercent.value = s.feeBasisPoints / 100
 }
-async function load() {
+async function loadSettings() {
   if (saving.value) return
-  const request = ++version
+  const request = ++settingsVersion
   loading.value = true
   error.value = ''
+  const captured = props.token
+  try {
+    const s = await axios.get('/api/admin/flower-market/settings', options())
+    if (alive && request === settingsVersion && props.token === captured) {
+      apply(data(s))
+    }
+  } catch (e) {
+    if (alive && request === settingsVersion) error.value = err(e)
+  } finally {
+    if (alive && request === settingsVersion) loading.value = false
+  }
+}
+async function loadStats() {
+  const request = ++statsVersion
+  statsLoading.value = true
+  statsError.value = ''
+  const captured = props.token
+  try {
+    const t = await axios.get('/api/admin/flower-market/stats', options())
+    if (alive && request === statsVersion && props.token === captured) {
+      stats.value = data(t)
+    }
+  } catch (e) {
+    if (alive && request === statsVersion) statsError.value = err(e)
+  } finally {
+    if (alive && request === statsVersion) statsLoading.value = false
+  }
+}
+async function loadOrders() {
+  const request = ++ordersVersion
+  ordersLoading.value = true
   orderError.value = ''
   const captured = props.token
   try {
-    const [s, t, o] = await Promise.all([
-      axios.get('/api/admin/flower-market/settings', options()),
-      axios.get('/api/admin/flower-market/stats', options()),
-      axios.get('/api/admin/flower-market/orders', {
-        ...options(),
-        params: { page: orderPage.value, limit: 20 },
-      }),
-    ])
-    if (alive && request === version && props.token === captured) {
-      apply(data(s))
-      stats.value = data(t)
+    const o = await axios.get('/api/admin/flower-market/orders', {
+      ...options(),
+      params: { page: orderPage.value, limit: 20 },
+    })
+    if (alive && request === ordersVersion && props.token === captured) {
       const traded = data(o)
       if (!Array.isArray(traded.orders)) throw new Error('订单列表格式异常')
       orders.value = traded.orders
       orderTotal.value = Number(traded.pagination.total)
     }
   } catch (e) {
-    if (alive && request === version) error.value = err(e)
+    if (alive && request === ordersVersion) orderError.value = err(e)
   } finally {
-    if (alive && request === version) loading.value = false
+    if (alive && request === ordersVersion) ordersLoading.value = false
   }
+}
+async function load() {
+  await Promise.all([loadSettings(), loadStats(), loadOrders()])
 }
 async function save() {
   if (saving.value || loading.value || !settings.value) return
@@ -395,7 +435,9 @@ const phaseName = (key: string) =>
 onMounted(load)
 onBeforeUnmount(() => {
   alive = false
-  version++
+  settingsVersion++
+  statsVersion++
+  ordersVersion++
   detailVersion++
 })
 </script>

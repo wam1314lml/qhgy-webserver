@@ -109,6 +109,7 @@ export type SellerMarketResources = {
   status: 'ready' | 'partial' | 'offline' | 'stale' | 'unsynced'
   message: string
   diamond: number | null
+  gold?: number | null
   freeShelves: number | null
   friendCount: number | null
   friendLimit: number | null

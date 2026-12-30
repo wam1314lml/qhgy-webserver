@@ -1,3 +1,9 @@
+## 2026-12-30 果市共享卖单、买家金币提示与后台独立加载
+
+- `FlowerSellConsole.vue` / `FlowerSellRuleModal.vue` / `flowerSellProfile.ts` 为奇幻果园多号共用卖果控制台，必须使用 `FruitImage`、`ALL_MARKET_FRUIT_IDS`、`FRUIT_QUALITIES`、`FRUIT_ORIGINS`、`fruitCatalogMetadata` 与 `fruitLabelByChannel`（按全支付宝范围自动切支付宝异名，搜索同时匹配微信标准名与 `zfbName`），平台短标覆盖 5 平台（`0` 密、`1` 支、`2` 抖、`3` 微、`4` 机），文案统一使用「果市/水果/果贸币/勾玉/25 个」。
+- `fruitGoldPerGroup(id, groupSize = 25)` 读取 `fruit-market-metadata.json` 中 `marketPrice[0]` 计算每组游戏金币；`TradeEligibilityChecks.vue` 透出 `eligibility` 事件供 `FlowerQuoteShop.vue` 与 `FlowerAutoRestock.vue` 展示并拦截金币不足。`FlowerAutoRestock.vue` 默认限价 `1` 并保留奇幻果园 `10×10` 补仓上限。
+- `FlowerMarketAdmin.vue` 的 `loadSettings` / `loadStats` / `loadOrders` 各自维护独立加载态、错误态与请求代次，互不阻塞；验证入口 `scripts/test-fruit-market-upgrades.mjs`。
+
 ## 2026-12-20 顾客订单限时果园币
 
 `order.customer.floralCoinTimedEnabled` 默认 `false`、严格布尔，依赖 `order.customer.floralCoinEnabled`；`floralCoinStartTime` / `floralCoinEndTime` 默认 `'00:00'` / `'09:00'`，走 `normalizeTimeHM` 归一化与分享白名单。关闭「果园币数量」或「限时只做3果园币」仅隐藏子控件、保留原值；旧分享码缺字段保留接收方设置。验证入口 `scripts/check-customer-coin-time-ui.mjs`。

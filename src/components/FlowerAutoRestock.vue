@@ -320,7 +320,19 @@
           :read="readEligibility"
           :active="active"
           :disabled="writing"
+          @eligibility="onDraftEligibility"
         />
+        <p
+          v-if="draftAccountId && draftBuyerGold !== null"
+          class="restock-gold-strip"
+          :class="{ 'is-short': unpayableDraftCount > 0 }"
+          role="status"
+        >
+          当前游戏金币余量：<b>{{ coinText(String(draftBuyerGold)) }}</b>
+          <template v-if="unpayableDraftCount > 0">
+            · 有 <b>{{ unpayableDraftCount }}</b> 种已选水果单组金币已超当前余量，自动补仓时将按余量封顶或暂停</template
+          >
+        </p>
       </div>
 
       <div class="restock-selected-box">
@@ -354,7 +366,7 @@
                 min="1"
                 max="50000000000"
                 step="1"
-                placeholder="如 10"
+                placeholder="如 1"
               />
             </label>
             <button
@@ -418,6 +430,9 @@
                   <small class="muted">
                     当前库存：{{ stockDisplay(item.flowerId) }}
                     · 目录最低：{{ catalogPriceDisplay(item.flowerId) }}
+                    <template v-if="groupGoldDisplay(item.flowerId)">
+                      · 需金币 {{ groupGoldDisplay(item.flowerId) }}</template
+                    >
                   </small>
                 </div>
               </div>
@@ -444,7 +459,7 @@
                     step="1"
                     :disabled="writing"
                   />
-                  <small class="muted">高于此价绝不买入</small>
+                  <small class="muted">高于此价绝不买入，且仅按当前最低价买</small>
                 </label>
                 <button
                   type="button"
@@ -697,6 +712,9 @@
                     组）</template
                   >
                   <template v-else> · 暂无在售</template>
+                  <template v-if="groupGoldDisplay(f.flowerId)">
+                    · 需金币 {{ groupGoldDisplay(f.flowerId) }}</template
+                  >
                 </small>
               </div>
             </div>
@@ -754,6 +772,7 @@ import {
   FRUIT_ORIGINS,
   FRUIT_QUALITIES,
   fruitCatalogMetadata,
+  fruitGoldPerGroup,
   fruitQualityLabel,
   matchesFruitOrigin,
   type FruitOriginFilter,
@@ -771,6 +790,7 @@ import {
   type MarketInventory,
   type MarketSettings,
   type MarketWallet,
+  type TradeEligibility,
 } from '../utils/flowerMarket'
 import type { CatalogFlower, FlowerCatalog, MarketClient } from '../utils/flowerQuote'
 
@@ -885,6 +905,17 @@ const batchPriceExtra = ref<number>(0)
 const loadingContext = ref(false)
 const buyerInventory = ref<MarketInventory | null>(null)
 const catalogRows = ref<CatalogFlower[]>([])
+const draftEligibility = ref<TradeEligibility | null>(null)
+function onDraftEligibility(id: number, value: TradeEligibility | null) {
+  if (id === draftAccountId.value) draftEligibility.value = value
+}
+watch(
+  draftAccountId,
+  () => {
+    draftEligibility.value = null
+  },
+  { flush: 'sync' },
+)
 
 const search = ref('')
 const pickerMode = ref<'catalog' | 'low_stock' | 'cultivated' | 'all'>('catalog')
@@ -903,6 +934,24 @@ const planPage = ref(1)
 
 const tradingEnabled = computed(() => marketTradingEnabled(props.settings))
 const groupSize = computed(() => props.settings?.groupSize || GROUP_SIZE)
+const draftBuyerGold = computed<number | null>(() => {
+  const gold =
+    draftEligibility.value?.accountId === draftAccountId.value
+      ? draftEligibility.value.resources?.gold
+      : null
+  return typeof gold === 'number' && Number.isSafeInteger(gold) && gold >= 0 ? gold : null
+})
+function groupGoldDisplay(flowerId: number) {
+  const cost = fruitGoldPerGroup(flowerId, groupSize.value)
+  return cost !== null ? `${coinText(String(cost))}/组` : ''
+}
+const unpayableDraftCount = computed(() => {
+  if (draftBuyerGold.value === null) return 0
+  return draftItems.value.filter((item) => {
+    const cost = fruitGoldPerGroup(item.flowerId, groupSize.value)
+    return cost !== null && cost > draftBuyerGold.value!
+  }).length
+})
 const draftPlatform = computed(
   () => props.accounts.find((a) => a.id === draftAccountId.value)?.platform,
 )
@@ -1198,7 +1247,7 @@ function makeDefaultDraftItem(f: PickerEntry): DraftItem {
     stockThreshold <= 10_000_000
       ? stockThreshold
       : Math.max(100, Math.ceil((cur + 125) / groupSize.value) * groupSize.value)
-  const defaultPrice = f.minPrice && f.minPrice > 0 ? f.minPrice : 10
+  const defaultPrice = 1
   return { flowerId: f.flowerId, targetCount: defaultTarget, maxPricePerGroup: defaultPrice }
 }
 
@@ -1274,16 +1323,19 @@ function applyBatchPrice() {
       ? Number(batchPriceExtra.value)
       : 0
   let updated = 0
+  let skipped = 0
   for (const item of draftItems.value) {
     const cat = catalogMap.value.get(item.flowerId)
     if (cat && Number(cat.minPricePerGroup) > 0) {
       item.maxPricePerGroup = Number(cat.minPricePerGroup) + extra
       updated++
+    } else {
+      skipped++
     }
   }
   notice.value =
     updated > 0
-      ? `已按目录参考价${extra > 0 ? `+${extra}` : ''}更新 ${updated} 种水果的最高单价。`
+      ? `已按目录参考价${extra > 0 ? `+${extra}` : ''}更新 ${updated} 种水果的最高单价${skipped > 0 ? `；另有 ${skipped} 种暂无在售未更新` : ''}。`
       : '当前已选水果暂无果市参考价可填充。'
 }
 
@@ -1558,6 +1610,8 @@ defineExpose({ refresh: loadPlans })
 .restock-plan-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .restock-plan-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .restock-danger { color: #a13643; border-color: #e6bfc5; }
+.restock-gold-strip { margin: 8px 0 0; padding: 7px 12px; border-radius: 8px; background: #eef6f0; color: #24503d; font-size: 12px; font-variant-numeric: tabular-nums; }
+.restock-gold-strip.is-short { background: #fff3f0; color: #9c2b21; }
 .restock-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
 .restock-badge.status-active { background: #e3f7ec; color: #0a7b53; }
 .restock-badge.status-paused { background: #fff3e0; color: #a85c00; }

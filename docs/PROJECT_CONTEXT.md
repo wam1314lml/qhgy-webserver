@@ -1,3 +1,8 @@
+## 2026-12-30 果市共享多号卖果控制台与交互优化
+
+- 新增 `src/utils/flowerSellProfile.ts`、`src/components/FlowerSellConsole.vue`、`src/components/FlowerSellRuleModal.vue`，挂载至 `FlowerMarket.vue`「出售水果」页（支持全号共用/单号管理双模式切换），对接后端 `/api/flower-market/sell-profiles*`。
+- `src/utils/fruitCatalog.ts` 新增 `fruitGoldPerGroup`，配合 `TradeEligibilityChecks.vue`、`FlowerQuoteShop.vue`、`FlowerAutoRestock.vue` 实现买家游戏金币提示与超额拦截；`FlowerInventoryPicker.vue` 增加品质筛选/排序/徽标；`FlowerMarketAdmin.vue` 拆分为设置/统计/订单三路独立加载。验证脚本为 `scripts/test-fruit-market-upgrades.mjs`。
+
 ## 2026-12-05 百日庆典
 
 在GameConfigPage既有活动页加入activity.centenary五开关和庆典商店兑换顺序；通过原账号配置接口保存，类型/默认/normalize/分享schema同步，无新增页面或后台API。双渠道水果/果艺/花瓶选项和七张原版图标更新。脚本ActCentenaryMgr负责调度和协议，验证入口test-centenary-activities.mjs与check-centenary-ui.py。

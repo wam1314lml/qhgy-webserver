@@ -51,7 +51,23 @@
         :disabled="busy"
         :auto-refresh="visible && !locked"
         @ready="ready = $event"
+        @eligibility="onBuyerEligibility"
       />
+      <p
+        v-if="buyerGold !== null"
+        class="buyer-gold-strip"
+        :class="{ 'is-short': goldShortage > 0 }"
+        role="status"
+      >
+        当前游戏金币余量：<b>{{ coinText(String(buyerGold)) }}</b
+        ><template v-if="cartGoldCost > 0">
+          · 购物车预计消耗 <b>{{ coinText(String(cartGoldCost)) }}</b> · 预计剩余
+          <b>{{ coinText(String(Math.max(0, buyerGold - cartGoldCost))) }}</b
+          ><span v-if="goldShortage > 0" class="gold-short-tag"
+            >（不足 {{ coinText(String(goldShortage)) }}）</span
+          ></template
+        >
+      </p>
       <div ref="catalogToolbar" class="quote-toolbar catalog-toolbar">
         <label class="quote-field">
           搜索全部在售水果
@@ -226,6 +242,9 @@
               <div class="catalog-flower-meta">
                 <span :class="'quality-' + row.quality">{{ fruitQualityLabel(row.quality) }}</span>
                 <span>{{ row.raceScore === null ? '竞赛分待补充' : `竞赛 ${row.raceScore} 分` }}</span>
+                <span v-if="flowerGroupGold(row.flowerId) !== null"
+                  >需游戏金币 {{ coinText(String(flowerGroupGold(row.flowerId)!)) }}/组</span
+                >
               </div>
               <small
                 ><em>{{ row.sellerCount > 99 ? '99+' : row.sellerCount }} 个卖家在售</em> · 共
@@ -332,6 +351,13 @@
               <b>已选 {{ requestedGroups }} 组 · {{ cartItems.length }} 种水果</b>
               <small>
                 <span>预计 {{ coinText(estimate) }} 果贸币起</span>
+                <span v-if="cartGoldCost > 0"
+                  >需金币 {{ coinText(String(cartGoldCost))
+                  }}<template v-if="buyerGold !== null">
+                    / 可用 {{ coinText(String(buyerGold)) }}</template
+                  ></span
+                >
+                <span v-if="goldShortage > 0" class="cart-gold-warn">金币不足</span>
                 <span class="cart-view-label">查看购物车 <span aria-hidden="true">›</span></span>
               </small>
             </span>
@@ -339,7 +365,7 @@
           <button
             type="button"
             class="button primary"
-            :disabled="busy || locked || !settings?.enabled || !validCart"
+            :disabled="busy || locked || !settings?.enabled || !validCart || goldShortage > 0"
             @click="openCheckout"
           >
             去结算
@@ -575,6 +601,10 @@
                   {{ flowerLabel(item.flowerId, item.flowerName) }}
                 </b>
                 <small>原显示最低 {{ coinText(item.basePricePerGroup) }} 果贸币 / 组</small>
+                <small v-if="flowerGroupGold(item.flowerId) !== null">
+                  游戏金币 {{ coinText(String(flowerGroupGold(item.flowerId)!)) }} / 组 · 共
+                  {{ coinText(String(flowerGroupGold(item.flowerId)! * item.groups)) }}
+                </small>
                 <small v-if="item.maxPricePerGroup != null">
                   已确认最高 {{ coinText(item.maxPricePerGroup) }} 果贸币 / 组
                 </small>
@@ -621,6 +651,19 @@
               </div>
             </div>
             <p>合计预估 {{ coinText(estimate) }} 果贸币起 · {{ requestedGroups }} 组</p>
+            <p v-if="cartGoldCost > 0 || buyerGold !== null" class="muted">
+              游戏金币：本单需 <b>{{ coinText(String(cartGoldCost)) }}</b>
+              <template v-if="buyerGold !== null">
+                · 当前可用 <b>{{ coinText(String(buyerGold)) }}</b> · 预计剩余
+                <b>{{ coinText(String(Math.max(0, buyerGold - cartGoldCost))) }}</b></template
+              >
+              <template v-else> · 金币余量待脚本同步</template>
+            </p>
+            <p v-if="goldShortage > 0" class="market-error" role="alert">
+              游戏金币不足：当前可用 {{ coinText(String(buyerGold ?? 0)) }} 金币，本单共需
+              {{ coinText(String(cartGoldCost)) }} 金币（尚差
+              {{ coinText(String(goldShortage)) }}），请减少购买组数后再报价。
+            </p>
             <label v-if="!cartOpen" class="extra-price">
               <span>
                 <b>最高加价 / 组</b>
@@ -742,7 +785,7 @@
           <button
             type="button"
             class="button primary"
-            :disabled="busy || locked || !settings?.enabled || !validCart"
+            :disabled="busy || locked || !settings?.enabled || !validCart || goldShortage > 0"
             @click="openCheckout"
           >
             去结算
@@ -845,6 +888,7 @@ import {
   FRUIT_QUALITIES,
   FRUIT_RACE_SCORES,
   fruitCatalogMetadata,
+  fruitGoldPerGroup,
   fruitQualityLabel,
   matchesFruitOrigin,
   type FruitOriginFilter,
@@ -867,6 +911,7 @@ import {
   type MarketSettings,
   type MarketWallet,
   type MarketInventory,
+  type TradeEligibility,
 } from '../utils/flowerMarket'
 import {
   MAX_QUOTE_FLOWERS,
@@ -1062,6 +1107,43 @@ const maxEstimate = computed(() =>
         )
         .toString()
     : null,
+)
+const buyerEligibility = ref<TradeEligibility | null>(null)
+function onBuyerEligibility(id: number, value: TradeEligibility | null) {
+  if (id === accountId.value) buyerEligibility.value = value
+}
+watch(
+  accountId,
+  () => {
+    buyerEligibility.value = null
+  },
+  { flush: 'sync' },
+)
+const groupSize = computed(() =>
+  Number.isSafeInteger(props.settings?.groupSize) && props.settings!.groupSize > 0
+    ? props.settings!.groupSize
+    : GROUP_SIZE,
+)
+function flowerGroupGold(flowerId: number): number | null {
+  return fruitGoldPerGroup(flowerId, groupSize.value)
+}
+const buyerGold = computed<number | null>(() => {
+  const gold =
+    buyerEligibility.value?.accountId === accountId.value
+      ? buyerEligibility.value.resources?.gold
+      : null
+  return typeof gold === 'number' && Number.isSafeInteger(gold) && gold >= 0 ? gold : null
+})
+const cartGoldCost = computed(() =>
+  cartItems.value.reduce(
+    (sum, item) => sum + (flowerGroupGold(item.flowerId) ?? 0) * item.groups,
+    0,
+  ),
+)
+const goldShortage = computed(() =>
+  buyerGold.value !== null && cartGoldCost.value > buyerGold.value
+    ? cartGoldCost.value - buyerGold.value
+    : 0,
 )
 watch(
   priceReviewKey,
@@ -1325,7 +1407,8 @@ const canQuote = computed(
     tradingEnabled.value &&
     !!accountId.value &&
     validCart.value &&
-    extraValid.value,
+    extraValid.value &&
+    goldShortage.value === 0,
 )
 const canEditQuote = computed(
   () =>
@@ -1430,7 +1513,7 @@ function setQuantity(
 ) {
   if (locked.value) return
   const prior = cart.value[row.flowerId]?.groups || 0
-  const count = Number.isSafeInteger(groups)
+  let count = Number.isSafeInteger(groups)
     ? Math.max(0, Math.min(MAX_GROUPS_PER_FLOWER, groups))
     : prior
   if (count > 0 && !prior && cartItems.value.length >= MAX_QUOTE_FLOWERS) {
@@ -1439,6 +1522,19 @@ function setQuantity(
   }
   const price = cart.value[row.flowerId]?.basePricePerGroup ?? Number(row.minPricePerGroup)
   if (!Number.isSafeInteger(price) || price < 1) return
+  const unitGold = flowerGroupGold(row.flowerId)
+  if (count > prior && buyerGold.value !== null && unitGold !== null && unitGold > 0) {
+    const otherGold = cartItems.value
+      .filter((i) => i.flowerId !== row.flowerId)
+      .reduce((sum, i) => sum + (flowerGroupGold(i.flowerId) ?? 0) * i.groups, 0)
+    const maxByGold = Math.floor(Math.max(0, buyerGold.value - otherGold) / unitGold)
+    if (count > maxByGold) {
+      const target = Math.max(prior <= maxByGold ? maxByGold : prior, 0)
+      notice.value = `游戏金币不足：${flowerLabel(row.flowerId, row.flowerName)} 每组需 ${coinText(String(unitGold))} 金币，当前可用 ${coinText(String(buyerGold.value))} 金币，本项最多可买 ${maxByGold} 组。`
+      count = target <= prior && prior > maxByGold ? prior : Math.min(count, maxByGold)
+      if (count === prior) return
+    }
+  }
   if (count === 0) delete cart.value[row.flowerId]
   else {
     cart.value[row.flowerId] = {
@@ -1472,6 +1568,11 @@ function openCart() {
 
 function openCheckout() {
   if (!active() || !props.visible || locked.value || !props.settings?.enabled || !validCart.value) {
+    return
+  }
+  if (goldShortage.value > 0) {
+    notice.value = `游戏金币不足：当前可用 ${coinText(String(buyerGold.value ?? 0))} 金币，本单共需 ${coinText(String(cartGoldCost.value))} 金币，请减少购买组数后再试。`
+    cartOpen.value = true
     return
   }
   cartOpen.value = false
@@ -1608,6 +1709,10 @@ async function requestQuote(retry: boolean) {
       if (intent.value || !active()) return
       if (!(await checks.value?.refresh()) || !active()) {
         error.value = '买家交易条件未通过，请关闭结算窗口查看好友、果市和好友位检查结果。'
+        return
+      }
+      if (goldShortage.value > 0) {
+        error.value = `买家游戏金币不足：当前可用 ${coinText(String(buyerGold.value ?? 0))} 金币，本单共需 ${coinText(String(cartGoldCost.value))} 金币（差 ${coinText(String(goldShortage.value))}），请减少购买组数或补充游戏金币后再试。`
         return
       }
       if (!tradingEnabled.value) {
@@ -2291,6 +2396,10 @@ defineExpose({
 .price-shortage { color: #966c1d; }
 .price-review-total { border-top: 1px solid #e9ddc2; padding-top: 12px; }
 
+.buyer-gold-strip { margin: 0 0 12px; padding: 7px 12px; border-radius: 8px; background: #eef6f0; color: #24503d; font-size: 12px; font-variant-numeric: tabular-nums; }
+.buyer-gold-strip.is-short { background: #fff3f0; color: #9c2b21; }
+.gold-short-tag { color: #b42318; font-weight: 600; }
+.cart-gold-warn { padding: 1px 6px; border-radius: 4px; background: #b42318; color: #fff; font-weight: 600; }
 .quote-shop { min-width: 0; color: var(--market-forest, #173e33); }
 .quote-shop.has-cart { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
 .quote-panel { margin: 16px 0; padding: 18px; border: 1px solid #d9e6dd; border-radius: 12px; background: var(--market-paper, #fcfffd); }
