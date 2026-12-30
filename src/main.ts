@@ -105,7 +105,7 @@ if (window.__SHOULD_REDIRECT__) {
 
 // 执行登出操作
 const performLogout = () => {
-  message.error('连续30分钟无操作，请重新登录')
+  message.error('登录已满24小时，请重新登录')
 
   // 清理所有登录相关数据
   localStorage.removeItem('token')
@@ -129,7 +129,7 @@ const performLogout = () => {
   }
 }
 
-// Only human activity extends the 30-minute idle window; preserve original logout cleanup.
+// Fixed 24-hour login session (matches JWT exp); user activity never renews it.
 const idleLogout = createIdleLogout({ project: 'qhgy', onTimeout: performLogout })
 const startGlobalAutoLogoutTimer = () => idleLogout.start()
 const clearGlobalAutoLogoutTimer = () => idleLogout.stop(true)

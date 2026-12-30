@@ -1,6 +1,5 @@
-/** Website idle logout: human input only; API polling and focus never renew it. */
-export const IDLE_TIMEOUT_MS = 30 * 60 * 1000
-const EVENTS = ['pointerdown', 'pointermove', 'mousedown', 'mousemove', 'touchstart', 'touchmove', 'keydown', 'input', 'change', 'wheel']
+/** Fixed 24-hour session logout: follows JWT exp (or fixed login deadline) and never renews on activity. */
+export const IDLE_TIMEOUT_MS = 24 * 60 * 60 * 1000
 interface Options {
   project: string
   onTimeout: () => void
@@ -14,7 +13,7 @@ export function createIdleLogout(options: Options) {
   const doc = options.document || document
   const storage = options.storage || win.localStorage
   const now = options.now || Date.now
-  let owner = '', key = '', lastActive = 0, lastWrite = 0
+  let owner = '', key = '', deadline = 0
   let timer: number | undefined
   let listening = false
   function currentOwner(): string {
@@ -26,44 +25,58 @@ export function createIdleLogout(options: Options) {
       return typeof user.username === 'string' && user.username ? 'name:' + user.username : ''
     } catch { return '' }
   }
-  function read(): number {
+  function readTokenDeadline(): number {
     try {
-      const value = Number(storage.getItem(key))
-      return Number.isFinite(value) && value > 0 && value <= now() ? value : 0
+      const token = storage.getItem('token')
+      if (!token || typeof atob !== 'function') return 0
+      const part = token.split('.')[1]
+      if (!part) return 0
+      const base64 = part.replace(/-/g, '+').replace(/_/g, '/')
+      const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4)
+      const payload = JSON.parse(atob(padded))
+      return typeof payload?.exp === 'number' && Number.isFinite(payload.exp) && payload.exp > 0
+        ? payload.exp * 1000
+        : 0
     } catch { return 0 }
   }
-  function persist(force = false) {
-    if (!key || (!force && now() - lastWrite < 1000)) return
-    try { storage.setItem(key, String(lastActive)); lastWrite = now() } catch { /* Memory-only idle tracking still works. */ }
+  function readStoredDeadline(): number {
+    try {
+      const value = Number(storage.getItem(key))
+      return Number.isFinite(value) && value > 0 && value <= now() + IDLE_TIMEOUT_MS ? value : 0
+    } catch { return 0 }
+  }
+  function persist() {
+    if (!key || !deadline) return
+    try { storage.setItem(key, String(deadline)) } catch { /* Memory-only tracking still works. */ }
   }
   function schedule() {
     if (timer !== undefined) win.clearTimeout(timer)
-    timer = win.setTimeout(check, Math.max(1, IDLE_TIMEOUT_MS - (now() - lastActive)))
+    timer = win.setTimeout(check, Math.max(1, Math.min(0x7fffffff, deadline - now())))
   }
   function stop(clear = false) {
     if (timer !== undefined) win.clearTimeout(timer)
     timer = undefined
     if (listening) {
-      EVENTS.forEach(name => doc.removeEventListener(name, activity, true))
       doc.removeEventListener('visibilitychange', wake)
       win.removeEventListener('focus', wake)
       win.removeEventListener('pageshow', wake)
-      win.removeEventListener('pagehide', flush)
       win.removeEventListener('storage', sync)
     }
     if (clear && key) { try { storage.removeItem(key) } catch { /* best effort */ } }
     listening = false
     owner = key = ''
+    deadline = 0
   }
   function check(): boolean {
     if (!owner) return false
     const next = currentOwner()
     if (!next) { stop(); return false }
     if (next !== owner) { start(true); return false }
-    lastActive = Math.max(lastActive, read())
-    // A backwards clock adjustment cannot disable the timeout indefinitely.
-    if (lastActive > now()) { lastActive = now(); persist(true) }
-    if (now() - lastActive >= IDLE_TIMEOUT_MS) {
+    const tokenDeadline = readTokenDeadline()
+    if (tokenDeadline > 0) deadline = tokenDeadline
+    // A backwards clock adjustment cannot extend the deadline beyond one session window.
+    if (deadline > now() + IDLE_TIMEOUT_MS) { deadline = now() + IDLE_TIMEOUT_MS; persist() }
+    if (!deadline || now() >= deadline) {
       stop(true)
       options.onTimeout()
       return false
@@ -71,16 +84,7 @@ export function createIdleLogout(options: Options) {
     schedule()
     return true
   }
-  function activity(event: Event) {
-    // dispatchEvent(), automated refreshes and background activity are not user input.
-    if (!event.isTrusted || doc.visibilityState === 'hidden') return
-    if (!check()) return
-    lastActive = now()
-    persist()
-    schedule()
-  }
   function wake() { if (doc.visibilityState !== 'hidden') check() }
-  function flush() { if (owner && currentOwner() === owner) persist(true) }
   function sync(event: StorageEvent) {
     if (event.key === key || event.key === 'token' || event.key === 'user' || event.key === null) check()
   }
@@ -90,16 +94,16 @@ export function createIdleLogout(options: Options) {
     if (owner === next && !reset) { check(); return }
     stop()
     owner = next
-    key = 'user-idle:v1:' + options.project + ':' + encodeURIComponent(owner)
-    lastWrite = 0
-    lastActive = reset ? now() : (read() || now())
+    key = 'user-session-deadline:v1:' + options.project + ':' + encodeURIComponent(owner)
+    const tokenDeadline = readTokenDeadline()
+    deadline = tokenDeadline > 0
+      ? tokenDeadline
+      : (reset ? now() + IDLE_TIMEOUT_MS : (readStoredDeadline() || now() + IDLE_TIMEOUT_MS))
     if (!check()) return
-    persist(true)
-    EVENTS.forEach(name => doc.addEventListener(name, activity, { capture: true, passive: true }))
+    persist()
     doc.addEventListener('visibilitychange', wake)
     win.addEventListener('focus', wake)
     win.addEventListener('pageshow', wake)
-    win.addEventListener('pagehide', flush)
     win.addEventListener('storage', sync)
     listening = true
   }
