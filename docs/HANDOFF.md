@@ -1,3 +1,9 @@
+## 2026-12-31 新增「添金进岁」活动设置（HD6008 岁岁聚宝 / HD6009 七日福利，Git 交付，未部署）
+
+- 配套脚本端 `HdRewardMgr` 同步在 `activity.hdReward` 下新增四个默认关闭、严格布尔开关：`hd6009SignEnabled`（添金七日福利签到）、`hd6008TaskRewardEnabled`（岁岁聚宝每日任务与 68/198/520 进度领奖，展示期仅领进度奖）、`hd6008DrawEnabled`（自动聚宝，50/10/1 消耗聚宝袋，达 520 继续消耗已有库存）、`hd6008GiftEnabled`（自动购买聚宝勾玉礼包，依赖自动聚宝并接入勾玉消费确认弹窗，聚宝值达 520 立即停止购买）。
+- 改动：`src/pages/game-config/types.ts`、`src/pages/game-config/defaultConfig.ts`、`src/pages/game-config/normalizeConfigSelects.ts`、`src/pages/GameConfigPage.vue`（「活动」页卡册活动下方置顶「添金进岁」分组及 `DiamondCostSwitchPath` 联合类型）与 `src/features/config-share/project.schema.json`；Web 后端通用存储无需改动。
+- 验证：在基于最新 `origin/main` 的干净交付工作树及主工作区通过 `scripts/sync-config-share.mjs --check --server-root`、`scripts/test-newyear-gold-activities.mjs`（32 开关组合×双渠道保存/分享往返、旧码保值、脏值拦截、模板与勾玉弹窗校验）、`test-thanksgiving-activities.mjs`、`test-winter-legend.mjs`、`test-config-share.mjs`（18 组）及 `npx vue-tsc --noEmit`（0 错误），推送至 `origin/main`（保留原工作区未提交内容，未部署）。
+
 ## 2026-12-31 微信 1.0.71 与支付宝 0.1.23 双渠道选项与果市元数据同步（Git 交付，未部署）
 
 - 分别从微信 **1.0.71** 与支付宝 **0.1.23** 的可读数据库同源重新生成双渠道配置选项，两端均对齐 **379 种水果、65 个花瓶/果篮、866 条果艺配方、71 项百果园兑换、96 完整果灵 / 60 组可种组合**：

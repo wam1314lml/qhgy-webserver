@@ -3028,6 +3028,25 @@
               tooltip="默认关闭。使用收获水果获得的已有果酱逐次制作蛋糕，补领普通进度回馈及已解锁的豪华奖励；消耗和次数上限以当期活动为准，不购买豪华特权。">
               <Switch v-model:checked="config.activity.actCardCollect.enabledFruitCake" />
             </CustomFormItem>
+            <Divider orientation="left">添金进岁</Divider>
+            <CustomFormItem label="添金七日福利签到" name="activity.hdReward.hd6009SignEnabled"
+              tooltip="默认关闭。领取添金进岁中已达到登录天数、尚未领取的七日福利，可补领已解锁奖励。">
+              <Switch v-model:checked="config.activity.hdReward.hd6009SignEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="岁岁聚宝每日任务与进度领奖" name="activity.hdReward.hd6008TaskRewardEnabled"
+              tooltip="默认关闭。领取每日任务、广告任务、全部任务奖励，以及68、198、520聚宝值的进度奖励（展示期仅领进度奖励）。">
+              <Switch v-model:checked="config.activity.hdReward.hd6008TaskRewardEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="自动聚宝" name="activity.hdReward.hd6008DrawEnabled"
+              tooltip="默认关闭。有聚宝袋时按50、10、1次自动聚宝；达到520后仍会使用已有聚宝袋领取道具奖励。">
+              <Switch v-model:checked="config.activity.hdReward.hd6008DrawEnabled" />
+            </CustomFormItem>
+            <CustomFormItem label="自动购买聚宝勾玉礼包" name="activity.hdReward.hd6008GiftEnabled"
+              tooltip="需开启自动聚宝。先用已有聚宝袋，用完后用勾玉逐包购买并继续聚宝；聚宝值达到520立即停止购买。本期每包50勾玉换10个聚宝袋，每日限购10次，不购买现金礼包，实际以游戏为准。">
+              <Switch :checked="config.activity.hdReward.hd6008GiftEnabled"
+                :disabled="!config.activity.hdReward.hd6008DrawEnabled"
+                @change="(checked) => handleDiamondCostSwitchChange('activity.hdReward.hd6008GiftEnabled', checked === true)" />
+            </CustomFormItem>
             <Divider orientation="left">冬夜传说</Divider>
             <CustomFormItem label="自动领取每日登录奖励" name="activity.winterLegend.signEnabled"
               tooltip="默认关闭。领取冬夜传说「登录有礼」中已达到登录天数、尚未领取的每日登录奖励，可补领已解锁天数。">
@@ -3991,6 +4010,7 @@ type DiamondCostSwitchPath =
   | 'activity.hdReward.hd44GiftEnabled'
   | 'activity.hdReward.hd3009GiftEnabled'
   | 'activity.hdReward.hd4811GiftEnabled'
+  | 'activity.hdReward.hd6008GiftEnabled'
   | 'activity.hdReward.hd1002GiftEnabled'
   | 'activity.hdReward.hd3013GiftEnabled'
   | 'activity.actCardCollect.enabledJadeGift'

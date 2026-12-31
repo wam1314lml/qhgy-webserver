@@ -541,6 +541,10 @@ export interface GameConfig {
       hd4811TaskRewardEnabled: boolean
       hd4811DrawEnabled: boolean
       hd4811GiftEnabled: boolean
+      hd6009SignEnabled: boolean
+      hd6008TaskRewardEnabled: boolean
+      hd6008DrawEnabled: boolean
+      hd6008GiftEnabled: boolean
       hd1002SignEnabled: boolean
       hd1002TaskRewardEnabled: boolean
       hd1002DrawEnabled: boolean

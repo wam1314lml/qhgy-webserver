@@ -1822,6 +1822,18 @@
               "hd4811GiftEnabled": {
                 "type": "boolean"
               },
+              "hd6009SignEnabled": {
+                "type": "boolean"
+              },
+              "hd6008TaskRewardEnabled": {
+                "type": "boolean"
+              },
+              "hd6008DrawEnabled": {
+                "type": "boolean"
+              },
+              "hd6008GiftEnabled": {
+                "type": "boolean"
+              },
               "hd1002SignEnabled": {
                 "type": "boolean"
               },
