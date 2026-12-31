@@ -1,7 +1,7 @@
 <template>
   <div class="card-key-management p-6 bg-gray-50 min-h-full">
     <!-- 统计概览 -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
       <a-card size="small" class="text-center">
         <div class="text-2xl font-bold text-blue-600">{{ stats.total }}</div>
         <div class="text-gray-500 text-sm mt-1">总卡密数</div>
@@ -13,10 +13,6 @@
       <a-card size="small" class="text-center">
         <div class="text-2xl font-bold text-orange-500">{{ stats.used_count }}</div>
         <div class="text-gray-500 text-sm mt-1">已兑换</div>
-      </a-card>
-      <a-card size="small" class="text-center">
-        <div class="text-2xl font-bold text-purple-600">¥{{ formatNum(stats.used_face_value) }}</div>
-        <div class="text-gray-500 text-sm mt-1">已兑换面值</div>
       </a-card>
     </div>
 
@@ -436,7 +432,7 @@ let sessionId = 0
 let statsRequestId = 0
 const emptyStats = {
   total: 0, unused_count: 0, used_count: 0, destroyed_count: 0,
-  total_face_value: 0, used_face_value: 0
+  total_face_value: 0
 }
 const stats = reactive({ ...emptyStats })
 
