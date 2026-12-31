@@ -47,10 +47,30 @@
             <h3 class="text-2xl font-bold text-green-600 mb-1">
               ¥{{ formatNumber(overview.month.amount + (overview.month.cardkey?.amount || 0)) }}
             </h3>
-            <p class="text-gray-500 text-xs">{{ overview.month.count + (overview.month.cardkey?.count || 0) }} 笔（含卡密 {{ overview.month.cardkey?.count || 0 }} 张）</p>
-            <a-tag color="cyan" style="margin:4px 0 0">
-              卡密 ¥{{ formatNumber(overview.month.cardkey?.amount || 0) }}（{{ overview.month.cardkey?.count || 0 }}张）
-            </a-tag>
+            <p class="text-gray-500 text-xs mb-2">{{ overview.month.count + (overview.month.cardkey?.count || 0) }} 笔（含卡密 {{ overview.month.cardkey?.count || 0 }} 张）</p>
+            <div class="flex flex-wrap gap-2">
+              <a-tag color="green" style="margin:0">
+                微信 ¥{{ formatNumber(overview.month.channels.wechat.amount) }}（{{ overview.month.channels.wechat.count }}笔）
+              </a-tag>
+              <a-tag color="blue" style="margin:0">
+                支付宝 ¥{{ formatNumber(overview.month.channels.alipay.amount) }}（{{ overview.month.channels.alipay.count }}笔）
+              </a-tag>
+              <a-tag color="orange" style="margin:0">
+                盛付通 ¥{{ formatNumber(overview.month.channels.shengpay.amount) }}（{{ overview.month.channels.shengpay.count }}笔）
+              </a-tag>
+              <a-tag color="purple" style="margin:0">
+                拉卡拉 ¥{{ formatNumber(overview.month.channels.lakalapay.amount) }}（{{ overview.month.channels.lakalapay.count }}笔）
+              </a-tag>
+              <a-tag color="gold" style="margin:0">
+                聚钱吧 ¥{{ formatNumber(overview.month.channels.jvqianbaopay.amount) }}（{{ overview.month.channels.jvqianbaopay.count }}笔）
+              </a-tag>
+              <a-tag color="geekblue" style="margin:0">
+                通联支付 ¥{{ formatNumber(overview.month.channels.allinpay.amount) }}（{{ overview.month.channels.allinpay.count }}笔）
+              </a-tag>
+              <a-tag color="cyan" style="margin:0">
+                卡密 ¥{{ formatNumber(overview.month.cardkey?.amount || 0) }}（{{ overview.month.cardkey?.count || 0 }}张）
+              </a-tag>
+            </div>
           </div>
           <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
             <FileTextOutlined class="text-2xl text-green-600" />
@@ -210,9 +230,17 @@ import CustomTable from './CustomTable.vue'
 
 // 数据接口定义
 interface ChannelData { amount: number; count: number }
+interface ChannelsData {
+  wechat: ChannelData
+  alipay: ChannelData
+  shengpay: ChannelData
+  lakalapay: ChannelData
+  jvqianbaopay: ChannelData
+  allinpay: ChannelData
+}
 interface OverviewData {
-  today: { amount: number; count: number; channels: { wechat: ChannelData; alipay: ChannelData; shengpay: ChannelData; lakalapay: ChannelData; jvqianbaopay: ChannelData; allinpay: ChannelData }; cardkey: ChannelData }
-  month: { amount: number; count: number; cardkey: ChannelData }
+  today: { amount: number; count: number; channels: ChannelsData; cardkey: ChannelData }
+  month: { amount: number; count: number; channels: ChannelsData; cardkey: ChannelData }
   total: { amount: number; count: number; cardkey: ChannelData }
 }
 
@@ -240,10 +268,19 @@ interface RechargeRecord {
   created_at: string
 }
 
+const createEmptyChannels = (): ChannelsData => ({
+  wechat: { amount: 0, count: 0 },
+  alipay: { amount: 0, count: 0 },
+  shengpay: { amount: 0, count: 0 },
+  lakalapay: { amount: 0, count: 0 },
+  jvqianbaopay: { amount: 0, count: 0 },
+  allinpay: { amount: 0, count: 0 },
+})
+
 // 响应式数据
 const overview = reactive<OverviewData>({
-  today: { amount: 0, count: 0, channels: { wechat: { amount: 0, count: 0 }, alipay: { amount: 0, count: 0 }, shengpay: { amount: 0, count: 0 }, lakalapay: { amount: 0, count: 0 }, jvqianbaopay: { amount: 0, count: 0 }, allinpay: { amount: 0, count: 0 } }, cardkey: { amount: 0, count: 0 } },
-  month: { amount: 0, count: 0, cardkey: { amount: 0, count: 0 } },
+  today: { amount: 0, count: 0, channels: createEmptyChannels(), cardkey: { amount: 0, count: 0 } },
+  month: { amount: 0, count: 0, channels: createEmptyChannels(), cardkey: { amount: 0, count: 0 } },
   total: { amount: 0, count: 0, cardkey: { amount: 0, count: 0 } },
 })
 
@@ -383,12 +420,13 @@ const fetchOverview = async () => {
   overview.today = {
     ...overview.today,
     ...payload.today,
-    channels: { ...overview.today.channels, ...(payload.today?.channels || {}) },
+    channels: { ...createEmptyChannels(), ...(payload.today?.channels || {}) },
     cardkey: payload.today?.cardkey || { amount: 0, count: 0 },
   }
   overview.month = {
     ...overview.month,
     ...payload.month,
+    channels: { ...createEmptyChannels(), ...(payload.month?.channels || {}) },
     cardkey: payload.month?.cardkey || { amount: 0, count: 0 },
   }
   overview.total = {
