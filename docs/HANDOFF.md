@@ -1,3 +1,8 @@
+## 2026-12-31 微信 1.0.71 热更同步：`51155` 由「金橘」更名为「发财果」（Git 交付，未部署）
+
+- 配套脚本端重导微信 **1.0.71** 热更静态库，同源刷新微信配置选项 `src/pages/game-config/flowerOptions.ts`（`51155` 改为「发财果」）、`src/pages/game-config/specifiedArtsFullOptions.ts`（`544701`～`544703` 同步为「发财果」）与 `src/data/fruit-market-metadata.json`（379 种水果、379/379 图标，`51155` 主名改为「发财果」并移除 `zfbName`，支付宝渠道异名由 15 项回落为 **14** 项）。
+- 验证：在基于最新 `origin/main` 的干净交付工作树及主工作区通过 `test-channel-database.mjs`（14/14）、`test-elf-plant-selection.mjs`（19/19）、`test-config-share.mjs`（18/18）、`test-fruit-inventory-evt.mjs`、`test-fruit-market-upgrades.mjs`、`sync-config-share.mjs --check --server-root` 与 `npx vue-tsc --noEmit`（0 错误），推送至 `origin/main`（保留原工作区未提交内容，未部署）。
+
 ## 2026-12-31 新增「添金进岁」活动设置（HD6008 岁岁聚宝 / HD6009 七日福利，Git 交付，未部署）
 
 - 配套脚本端 `HdRewardMgr` 同步在 `activity.hdReward` 下新增四个默认关闭、严格布尔开关：`hd6009SignEnabled`（添金七日福利签到）、`hd6008TaskRewardEnabled`（岁岁聚宝每日任务与 68/198/520 进度领奖，展示期仅领进度奖）、`hd6008DrawEnabled`（自动聚宝，50/10/1 消耗聚宝袋，达 520 继续消耗已有库存）、`hd6008GiftEnabled`（自动购买聚宝勾玉礼包，依赖自动聚宝并接入勾玉消费确认弹窗，聚宝值达 520 立即停止购买）。

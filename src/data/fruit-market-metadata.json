@@ -1,7 +1,7 @@
 {
   "source": "qhgy-database.json & qhgy-database-zfb.json (flower_foster + item + fruit-artwork.json)",
   "count": 379,
-  "zfbOverrideCount": 15,
+  "zfbOverrideCount": 14,
   "fruits": {
     "50001": {
       "name": "蛇果",
@@ -2172,7 +2172,7 @@
       "icon": "51136.62eae2d576bd.png"
     },
     "51155": {
-      "name": "金橘",
+      "name": "发财果",
       "quality": 2,
       "raceScore": 14,
       "origins": [
@@ -2184,8 +2184,7 @@
         214,
         335
       ],
-      "icon": "51155.6755a7450dbd.png",
-      "zfbName": "发财果"
+      "icon": "51155.6755a7450dbd.png"
     },
     "51992": {
       "name": "蜜甜坎布西",
