@@ -863,4 +863,7 @@ export const specifiedArtsFullOptions: Array<{ value: string; label: string }> =
   { value: "544101", label: "弦琴合音果艺品(瑶穗弦歌,金菠巡礼,榅桲)" },
   { value: "544102", label: "弦琴合音果艺品(瑶穗弦歌,跃动火龙,榅桲)" },
   { value: "544103", label: "弦琴合音果艺品(瑶穗弦歌,无花颂歌,榅桲)" },
+  { value: "544701", label: "锦运藏金果艺品(盈财望宝,福运喵来,金橘)" },
+  { value: "544702", label: "锦运藏金果艺品(盈财望宝,金枝垂愿,金橘)" },
+  { value: "544703", label: "锦运藏金果艺品(盈财望宝,如意花绽,金橘)" },
 ]

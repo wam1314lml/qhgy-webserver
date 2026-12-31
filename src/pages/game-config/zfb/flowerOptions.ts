@@ -144,7 +144,7 @@ export const flowerOptions: Array<{ value: string; label: string }> = [
   { value: "51133", label: "翠霞星果" },
   { value: "51134", label: "车厘子" },
   { value: "51136", label: "榅桲" },
-  { value: "51155", label: "金橘" },
+  { value: "51155", label: "发财果" },
   { value: "51992", label: "蜜甜坎布西" },
   { value: "51993", label: "青脆坎布西" },
   { value: "51996", label: "虎尾兰" },

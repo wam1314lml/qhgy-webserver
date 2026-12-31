@@ -1,7 +1,7 @@
 {
   "source": "qhgy-database.json & qhgy-database-zfb.json (flower_foster + item + fruit-artwork.json)",
   "count": 379,
-  "zfbOverrideCount": 14,
+  "zfbOverrideCount": 15,
   "fruits": {
     "50001": {
       "name": "蛇果",
@@ -2184,7 +2184,8 @@
         214,
         335
       ],
-      "icon": "51155.6755a7450dbd.png"
+      "icon": "51155.6755a7450dbd.png",
+      "zfbName": "发财果"
     },
     "51992": {
       "name": "蜜甜坎布西",
