@@ -12,6 +12,7 @@ const res = await build({
     contents: `
       export * from './src/utils/accountLevel';
       export * from './src/utils/accountAvatar';
+      export * from './src/utils/accountFruitCard';
       export * from './src/utils/teamOrderStats';
     `,
   },
@@ -129,4 +130,45 @@ assert.equal(formatCompactCount(175320), '17.5万')
 assert.equal(formatCompactCount(175680), '17.6万')
 assert.equal(formatCompactCount(100000000), '1亿')
 
-console.log('PASS qhgy 角色卡片等级经验条 / 特权 / 头像 / 果灵 / 数值格式化单测全部通过')
+// 9. 果卡解析（含未过期合计、实时过期剔除、0 卡、标量兼容与旧脚本待同步）
+const activeFruitCards = mod.resolveAccountFruitCardState({
+  fruitCard: 4,
+  fruitCards: [
+    { iid: 947, name: '红包雨果卡', num: 1, expireAt: now + 5 * 86400_000 + 2 * 3600_000 },
+    { iid: 994, name: '随机水果卡', num: 2, expireAt: now + 12 * 86400_000 },
+    { iid: 993, name: '专属水果卡', num: 1, expireAt: now - 60_000 }, // 已过期，前端实时剔除
+    { iid: 1516, name: '咕咕农场实体卡', num: 1, expireAt: null },
+  ],
+}, now)
+assert.equal(activeFruitCards.hasFruitCard, true)
+assert.equal(activeFruitCards.fruitCard, 4)
+assert.equal(activeFruitCards.fruitCards.length, 3)
+assert.match(activeFruitCards.fruitCardTooltip, /果卡：4｜红包雨果卡 ×1（剩5天2小时）、随机水果卡 ×2（剩12天）、咕咕农场实体卡 ×1/)
+
+const allExpiredFruitCards = mod.resolveAccountFruitCardState({
+  fruitCard: 1,
+  fruitCards: [{ iid: 994, name: '随机水果卡', num: 1, expireAt: now - 1000 }],
+}, now)
+assert.equal(allExpiredFruitCards.hasFruitCard, true)
+assert.equal(allExpiredFruitCards.fruitCard, 0)
+assert.equal(allExpiredFruitCards.fruitCards.length, 0)
+
+const scalarFruitCard = mod.resolveAccountFruitCardState({ fruitCard: 3 }, now)
+assert.equal(scalarFruitCard.hasFruitCard, true)
+assert.equal(scalarFruitCard.fruitCard, 3)
+assert.equal(scalarFruitCard.fruitCardTooltip, '果卡：3')
+
+const legacyFruitCard = mod.resolveAccountFruitCardState({ level: 36 }, now)
+assert.equal(legacyFruitCard.hasFruitCard, false)
+assert.equal(legacyFruitCard.fruitCard, 0)
+assert.equal(legacyFruitCard.fruitCardTooltip, '果卡数量待脚本同步')
+
+// 10. 确认果卡官方图标 PNG 完整存在且角色卡片已接入
+const fruitCardIconBytes = await readFile(new URL('../public/game-items/qhgy/993.png', import.meta.url))
+assert.equal(fruitCardIconBytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+assert.match(scriptConfigSrc, /fruitCard:\s*'\/game-items\/qhgy\/993\.png'/)
+assert.match(scriptConfigSrc, /resolveAccountFruitCardState/)
+assert.match(scriptConfigSrc, /bag-mini-row is-cols-3/)
+assert.match(scriptConfigSrc, /bag-mini-row is-cols-4/)
+
+console.log('PASS qhgy 角色卡片等级经验条 / 特权 / 头像 / 果灵 / 果卡 / 数值格式化单测全部通过')

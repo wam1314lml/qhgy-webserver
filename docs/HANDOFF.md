@@ -1,3 +1,12 @@
+## 2026-12-31 角色卡片新增「果卡」显示（实体水果礼盒卡，Git 交付，未部署）
+
+- 配套脚本端 `QhgyPlayerRecordSyncMgr` 上报的 `playerAttrs.fruitCard` / `playerAttrs.fruitCards`（未过期可兑换实体水果礼盒的果卡总数与明细，`qhgy-web` 原接口已透传，无新增接口或定时器），在角色卡片普通模式与简洁模式新增「果卡」展示：
+  - 新增 `src/utils/accountFruitCard.ts`：`resolveAccountFruitCardState(attrs, now)` 复用页面 60 秒时钟 `alipayTokenNow` 实时剔除已过期的 `fruitCards` 条目，生成卡种数量与剩余时间悬浮/点击明细；旧脚本尚未同步时展示 `—` 与「果卡数量待脚本同步」，不伪造 `0`。
+  - 新增微信 `1.0.71` 官方 `item/993` 果卡图标 `public/game-items/qhgy/993.png`。
+  - `src/components/ScriptConfig.vue` & `src/components/ScriptConfig.css`：普通模式道具微矩阵调整为首行 3 列（`加速卡/雇佣书/珍珠`）+ 次行 4 列（`果园币/果卡/果灵/偷果灵`），保持原有卡片高度与 `312px` 列宽不变，有有效果卡时数值高亮（`#d9480f`）；简洁模式在 `果园币` 与 `喵币` 之间加入 `果卡`（同步高亮及悬浮/点击明细）。
+  - `scripts/check-account-card-level-bar.mjs`：补充 `resolveAccountFruitCardState`（多卡合并、实时过期过滤、全过期归零、标量兼容、旧脚本待同步）及 `993.png` 图标与接线断言。
+- **验证**：在基于最新 `origin/main` 的干净交付工作树及主工作区通过 `npx vue-tsc --noEmit`（0 错误）、`check-account-card-level-bar.mjs`、`check-account-card-mode.mjs`、`test-account-card-position.mjs`、`test-account-card-privacy.mjs`、`test-channel-database.mjs`（14/14）、`test-elf-plant-selection.mjs`（19/19）、`test-config-share.mjs`（18/18）、`sync-config-share.mjs --check --server-root`，以及临时 `target: 'esnext'` 构建 + 无头 Edge 合成渲染（普通模式 `1280px`/`360px` 零溢出、悬浮明细、`993.png` 图标加载、简洁模式 `1280px` 截图目视核对）全部通过，推送至 `origin/main`（保留原工作区未提交内容，未部署）。
+
 ## 2026-12-31 微信 1.0.71 热更同步：`51155` 由「金橘」更名为「发财果」（Git 交付，未部署）
 
 - 配套脚本端重导微信 **1.0.71** 热更静态库，同源刷新微信配置选项 `src/pages/game-config/flowerOptions.ts`（`51155` 改为「发财果」）、`src/pages/game-config/specifiedArtsFullOptions.ts`（`544701`～`544703` 同步为「发财果」）与 `src/data/fruit-market-metadata.json`（379 种水果、379/379 图标，`51155` 主名改为「发财果」并移除 `zfbName`，支付宝渠道异名由 15 项回落为 **14** 项）。

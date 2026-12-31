@@ -422,16 +422,31 @@
   text-overflow: ellipsis;
 }
 
-/* 第二层：背包道具与果灵 3x2 对齐微矩阵 */
+/* 第二层：背包道具、果卡与果灵微矩阵（首行 3 项 + 次行 4 项） */
 .bag-mini-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
   padding: 8px 6px;
   border-radius: 12px;
   background: rgba(244, 248, 246, 0.85);
   border: 1px solid rgba(var(--theme-primary-rgb, 4, 120, 87), 0.09);
   margin-bottom: 7px;
+}
+
+.bag-mini-row {
+  display: grid;
+  min-width: 0;
+}
+
+.bag-mini-row.is-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 6px;
+}
+
+.bag-mini-row.is-cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 4px;
 }
 
 .bag-mini-cell {
@@ -473,9 +488,15 @@
   text-overflow: ellipsis;
 }
 
-.bag-mini-value.is-pending {
+.bag-mini-value.is-pending,
+.stat-value.is-pending {
   color: #94a3b8;
   font-weight: 600;
+}
+
+.bag-mini-value.is-fruit-card-active,
+.stat-value.is-fruit-card-active {
+  color: #d9480f;
 }
 
 /* 第三层：今日订单与团单进度条带（严格单行不换行，避免撑高卡片） */
@@ -510,14 +531,27 @@
 }
 
 @container (max-width: 320px) {
+  .bag-mini-grid {
+    padding: 7.5px 4px;
+  }
+
+  .bag-mini-row.is-cols-4 {
+    gap: 0 2px;
+  }
+
   .bag-mini-label {
-    gap: 2px;
-    font-size: 10.5px;
+    gap: 1.5px;
+    font-size: 10.2px;
+    letter-spacing: -0.02em;
   }
 
   .bag-mini-icon {
     width: 12px;
     height: 12px;
+  }
+
+  .bag-mini-value {
+    font-size: 12.5px;
   }
 
   .today-progress-strip {
@@ -1327,6 +1361,14 @@ li.ant-dropdown-menu-item.trial-item .anticon,
 .account-card.is-compact .stat-value {
   color: rgba(0, 0, 0, 0.72);
   font-weight: 600;
+}
+
+.account-card.is-compact .stat-value.is-pending {
+  color: #94a3b8;
+}
+
+.account-card.is-compact .stat-value.is-fruit-card-active {
+  color: #d9480f;
 }
 
 .account-card.is-compact .account-actions {

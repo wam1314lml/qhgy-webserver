@@ -255,30 +255,59 @@
               </a-tooltip>
             </div>
 
-            <!-- 背包道具与果灵 3x2 对齐微矩阵 -->
-            <div class="bag-mini-grid" aria-label="道具与果灵">
-              <a-tooltip
-                v-for="item in getAccountCardSections(account).bagItems"
-                :key="item.label"
-                :title="item.tooltip"
-                :trigger="['hover', 'click']"
-              >
-                <div class="bag-mini-cell" tabindex="0">
-                  <span class="bag-mini-label">
-                    <img
-                      v-if="item.icon && !brokenItemIcons.has(item.icon)"
-                      class="bag-mini-icon"
-                      :src="item.icon"
-                      alt=""
-                      aria-hidden="true"
-                      loading="lazy"
-                      @error="markItemIconBroken(item.icon)"
-                    />
-                    <span>{{ item.shortLabel }}</span>
-                  </span>
-                  <strong class="bag-mini-value" :class="{ 'is-pending': item.pending }">{{ item.value }}</strong>
-                </div>
-              </a-tooltip>
+            <!-- 背包道具、果卡与果灵微矩阵（首行 3 项 + 次行 4 项） -->
+            <div class="bag-mini-grid" aria-label="道具、果卡与果灵">
+              <div class="bag-mini-row is-cols-3">
+                <a-tooltip
+                  v-for="item in getAccountCardSections(account).bagTopItems"
+                  :key="item.label"
+                  :title="item.tooltip"
+                  :trigger="['hover', 'click']"
+                >
+                  <div class="bag-mini-cell" tabindex="0">
+                    <span class="bag-mini-label">
+                      <img
+                        v-if="item.icon && !brokenItemIcons.has(item.icon)"
+                        class="bag-mini-icon"
+                        :src="item.icon"
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        @error="markItemIconBroken(item.icon)"
+                      />
+                      <span>{{ item.shortLabel }}</span>
+                    </span>
+                    <strong class="bag-mini-value" :class="{ 'is-pending': item.pending }">{{ item.value }}</strong>
+                  </div>
+                </a-tooltip>
+              </div>
+              <div class="bag-mini-row is-cols-4">
+                <a-tooltip
+                  v-for="item in getAccountCardSections(account).bagBottomItems"
+                  :key="item.label"
+                  :title="item.tooltip"
+                  :trigger="['hover', 'click']"
+                >
+                  <div class="bag-mini-cell" tabindex="0">
+                    <span class="bag-mini-label">
+                      <img
+                        v-if="item.icon && !brokenItemIcons.has(item.icon)"
+                        class="bag-mini-icon"
+                        :src="item.icon"
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        @error="markItemIconBroken(item.icon)"
+                      />
+                      <span>{{ item.shortLabel }}</span>
+                    </span>
+                    <strong
+                      class="bag-mini-value"
+                      :class="{ 'is-pending': item.pending, 'is-fruit-card-active': item.highlight }"
+                    >{{ item.value }}</strong>
+                  </div>
+                </a-tooltip>
+              </div>
             </div>
 
             <!-- 今日订单与团单进度带 -->
@@ -542,6 +571,18 @@
                   <span class="stat-label">果园币</span>
                   <span class="stat-value">{{ getAccountGameData(account).floralCoin }}</span>
                 </div>
+                <a-tooltip :title="getAccountGameData(account).fruitCardTooltip" :trigger="['hover', 'click']">
+                  <div class="stat-item compact" tabindex="0">
+                    <span class="stat-label">果卡</span>
+                    <span
+                      class="stat-value"
+                      :class="{
+                        'is-pending': !getAccountGameData(account).hasFruitCard,
+                        'is-fruit-card-active': getAccountGameData(account).hasFruitCard && getAccountGameData(account).fruitCard > 0,
+                      }"
+                    >{{ getAccountGameData(account).hasFruitCard ? getAccountGameData(account).fruitCard : '—' }}</span>
+                  </div>
+                </a-tooltip>
                 <div class="stat-item compact">
                   <span class="stat-label">喵币</span>
                   <span class="stat-value">{{ getAccountGameData(account).meowCoin }}</span>
@@ -1168,6 +1209,7 @@ import { isMobileSmsReauthRequired } from '../utils/mobileSmsLogin'
 import { updateUserBalance } from '../utils/userUtils'
 import { fetchPlayerRecordsWithRetry, hasPlayerRecordState, isAccountAlreadyRunning } from '../utils/playerRecordRetry'
 import { getTeamOrderDay, getNextTeamOrderDayDelay, getTodayTeamOrderStats, getTodayElvesStats } from '../utils/teamOrderStats'
+import { resolveAccountFruitCardState } from '../utils/accountFruitCard'
 import { accountGuild } from '../utils/accountGuild'
 import {
   extractAccountAvatarId,
@@ -1326,6 +1368,9 @@ const getAccountGameData = (account: GameAccount) => {
     speedCard: 0,
     hireBook: 0,
     pearl: 0,
+    hasFruitCard: false,
+    fruitCard: 0,
+    fruitCardTooltip: '果卡数量待脚本同步',
     usedTaskNum: 0,
     totalTaskNum: 0,
     flowerFinish: 0,
@@ -1357,6 +1402,7 @@ const getAccountGameData = (account: GameAccount) => {
   const fmlRace = gameRecordDetails.fmlRace || {}
   const teamOrder = gameRecordDetails.teamOrder || {}
   const elvesStats = gameRecordDetails.elvesStats || null
+  const fruitCardState = resolveAccountFruitCardState(attrs, alipayTokenNow.value)
 
   return {
     level: attrs.level ?? 0,
@@ -1368,6 +1414,9 @@ const getAccountGameData = (account: GameAccount) => {
     speedCard: attrs.speedCard ?? 0,
     hireBook: attrs.hireBook ?? 0,
     pearl: attrs.pearl ?? 0,
+    hasFruitCard: fruitCardState.hasFruitCard,
+    fruitCard: fruitCardState.fruitCard,
+    fruitCardTooltip: fruitCardState.fruitCardTooltip,
     usedTaskNum: fmlRace.usedTaskNum ?? 0,
     totalTaskNum: fmlRace.totalTaskNum ?? 0,
     flowerFinish: orders.flowerFinish ?? 0,
@@ -1439,6 +1488,7 @@ const CARD_ITEM_ICONS = {
   hireBook: '/game-items/qhgy/1014.png',
   pearl: '/game-items/qhgy/17.png',
   floralCoin: '/game-items/qhgy/1101.png',
+  fruitCard: '/game-items/qhgy/993.png',
   elvesHarvest: '/game-items/qhgy/1011.png',
   elvesSteal: '/game-items/qhgy/1107.png',
 } as const
@@ -1468,19 +1518,23 @@ const getAccountCardSections = (account: GameAccount) => {
   const teamExpText = formatTeamOrderExp(data.teamOrderExp)
   const elvesHarvestValue = data.hasElvesStats ? `${data.elvesHarvest}/${data.elvesHarvestMax}` : '—'
   const elvesStealValue = data.hasElvesStats ? `${data.elvesSteal}/${data.elvesStealMax}` : '—'
+  const fruitCardValue = data.hasFruitCard ? formatCompactCount(data.fruitCard) : '—'
   return {
     coreAssets: [
       { label: '水滴', raw: formatRawNumber(data.water), value: formatCompactCount(data.water), tone: 'water', icon: CARD_ITEM_ICONS.water },
       { label: '勾玉', raw: formatRawNumber(data.diamond), value: formatCompactCount(data.diamond), tone: 'diamond', icon: CARD_ITEM_ICONS.diamond },
       { label: '金币', raw: formatRawNumber(data.gold), value: formatGoldAmount(data.gold), tone: 'gold', icon: CARD_ITEM_ICONS.gold },
     ],
-    bagItems: [
-      { label: '加速卡', shortLabel: '加速卡', value: formatCompactCount(data.speedCard), tooltip: `加速卡：${formatRawNumber(data.speedCard)}`, icon: CARD_ITEM_ICONS.speedCard, pending: false },
-      { label: '雇佣书', shortLabel: '雇佣书', value: formatCompactCount(data.hireBook), tooltip: `雇佣书：${formatRawNumber(data.hireBook)}`, icon: CARD_ITEM_ICONS.hireBook, pending: false },
-      { label: '珍珠', shortLabel: '珍珠', value: formatCompactCount(data.pearl), tooltip: `珍珠：${formatRawNumber(data.pearl)}`, icon: CARD_ITEM_ICONS.pearl, pending: false },
-      { label: '果园币', shortLabel: '果园币', value: formatCompactCount(data.floralCoin), tooltip: `果园币（百果券）：${formatRawNumber(data.floralCoin)}`, icon: CARD_ITEM_ICONS.floralCoin, pending: false },
-      { label: '果灵', shortLabel: '果灵', value: elvesHarvestValue, tooltip: data.hasElvesStats ? `今日收获果灵：${elvesHarvestValue}` : '今日果灵进度待脚本同步', icon: CARD_ITEM_ICONS.elvesHarvest, pending: !data.hasElvesStats },
-      { label: '偷取果灵', shortLabel: '偷果灵', value: elvesStealValue, tooltip: data.hasElvesStats ? `今日偷取果灵：${elvesStealValue}` : '今日偷取果灵进度待脚本同步', icon: CARD_ITEM_ICONS.elvesSteal, pending: !data.hasElvesStats },
+    bagTopItems: [
+      { label: '加速卡', shortLabel: '加速卡', value: formatCompactCount(data.speedCard), tooltip: `加速卡：${formatRawNumber(data.speedCard)}`, icon: CARD_ITEM_ICONS.speedCard, pending: false, highlight: false },
+      { label: '雇佣书', shortLabel: '雇佣书', value: formatCompactCount(data.hireBook), tooltip: `雇佣书：${formatRawNumber(data.hireBook)}`, icon: CARD_ITEM_ICONS.hireBook, pending: false, highlight: false },
+      { label: '珍珠', shortLabel: '珍珠', value: formatCompactCount(data.pearl), tooltip: `珍珠：${formatRawNumber(data.pearl)}`, icon: CARD_ITEM_ICONS.pearl, pending: false, highlight: false },
+    ],
+    bagBottomItems: [
+      { label: '果园币', shortLabel: '果园币', value: formatCompactCount(data.floralCoin), tooltip: `果园币（百果券）：${formatRawNumber(data.floralCoin)}`, icon: CARD_ITEM_ICONS.floralCoin, pending: false, highlight: false },
+      { label: '果卡', shortLabel: '果卡', value: fruitCardValue, tooltip: data.fruitCardTooltip, icon: CARD_ITEM_ICONS.fruitCard, pending: !data.hasFruitCard, highlight: data.hasFruitCard && data.fruitCard > 0 },
+      { label: '果灵', shortLabel: '果灵', value: elvesHarvestValue, tooltip: data.hasElvesStats ? `今日收获果灵：${elvesHarvestValue}` : '今日果灵进度待脚本同步', icon: CARD_ITEM_ICONS.elvesHarvest, pending: !data.hasElvesStats, highlight: false },
+      { label: '偷取果灵', shortLabel: '偷果灵', value: elvesStealValue, tooltip: data.hasElvesStats ? `今日偷取果灵：${elvesStealValue}` : '今日偷取果灵进度待脚本同步', icon: CARD_ITEM_ICONS.elvesSteal, pending: !data.hasElvesStats, highlight: false },
     ],
     todayItems: [
       { label: '居民订单', shortLabel: '居民', value: String(data.flowerFinish), extra: '', tooltip: `居民订单：${data.flowerFinish}` },
