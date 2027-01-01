@@ -221,14 +221,30 @@ interface User {
 
 interface Props {
   token: string
+  isAdmin?: boolean
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  isAdmin: false,
+})
+
+const PRIVILEGED_ROLE_LABELS: Record<string, string> = {
+  admin: '管理员',
+  subadmin: '总代',
+}
+
+const isPrivilegedRole = (role?: string | null) =>
+  Boolean(role && Object.prototype.hasOwnProperty.call(PRIVILEGED_ROLE_LABELS, role.trim().toLowerCase()))
 
 // 用户数据
 const users = ref<User[]>([])
 const searchText = ref('')
 const availableRoles = ref<Array<{ value: string; label: string }>>([])
+const assignableRoles = computed(() =>
+  props.isAdmin
+    ? availableRoles.value
+    : availableRoles.value.filter((role) => !isPrivilegedRole(role.value)),
+)
 const loading = ref(false)
 
 // 分页数据
@@ -319,10 +335,16 @@ const userColumns = computed(() => [
     dataIndex: 'role',
     key: 'role',
     customRender: ({ text, record }: { text: string; record: User }) => {
+      const normalizedRole = (text || '').trim().toLowerCase()
+      const lockedForOperator = !props.isAdmin && isPrivilegedRole(normalizedRole)
+      const options = lockedForOperator
+        ? [{ value: text, label: PRIVILEGED_ROLE_LABELS[normalizedRole] || text }]
+        : assignableRoles.value
       return h(resolveComponent('a-select'), {
         value: text,
+        disabled: lockedForOperator,
         style: { width: '120px' },
-        options: availableRoles.value,
+        options,
         onChange: (newRole: string) => updateUserRole(record.id, newRole),
       })
     },
@@ -495,21 +517,33 @@ const fetchAvailableRoles = async () => {
       availableRoles.value = formattedRoles
     } else {
       console.log('角色数据格式不正确，使用默认角色') // 调试日志
-      // 如果获取失败，使用默认角色
-      availableRoles.value = [
-        { value: 'user', label: '普通用户' },
-        { value: 'vip', label: 'VIP用户' },
-        { value: 'admin', label: '管理员' },
-      ]
+      // 如果获取失败，使用默认角色（非主管理员不展示总代/管理员）
+      availableRoles.value = props.isAdmin
+        ? [
+            { value: 'user', label: '普通用户' },
+            { value: 'vip', label: 'VIP用户' },
+            { value: 'subadmin', label: '总代' },
+            { value: 'admin', label: '管理员' },
+          ]
+        : [
+            { value: 'user', label: '普通用户' },
+            { value: 'vip', label: 'VIP用户' },
+          ]
     }
   } catch (error) {
     console.error('获取可用角色失败:', error)
-    // 如果获取失败，使用默认角色
-    availableRoles.value = [
-      { value: 'user', label: '普通用户' },
-      { value: 'vip', label: 'VIP用户' },
-      { value: 'admin', label: '管理员' },
-    ]
+    // 如果获取失败，使用默认角色（非主管理员不展示总代/管理员）
+    availableRoles.value = props.isAdmin
+      ? [
+          { value: 'user', label: '普通用户' },
+          { value: 'vip', label: 'VIP用户' },
+          { value: 'subadmin', label: '总代' },
+          { value: 'admin', label: '管理员' },
+        ]
+      : [
+          { value: 'user', label: '普通用户' },
+          { value: 'vip', label: 'VIP用户' },
+        ]
   }
 }
 
@@ -542,9 +576,18 @@ const updateUserStatus = async (userId: number, status: string) => {
 
 // 更新用户角色
 const updateUserRole = async (userId: number, role: string) => {
-  await axios.put(`/api/admin/users/${userId}/role`, { role })
-  message.success('用户角色更新成功')
-  fetchUsers()
+  if (!props.isAdmin && isPrivilegedRole(role)) {
+    message.error('仅主管理员可将用户角色修改为总代或管理员')
+    return
+  }
+  try {
+    await axios.put(`/api/admin/users/${userId}/role`, { role })
+    message.success('用户角色更新成功')
+    fetchUsers()
+  } catch (error) {
+    console.error('更新用户角色失败:', error)
+    fetchUsers()
+  }
 }
 
 // 打开代理设置弹窗

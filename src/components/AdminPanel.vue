@@ -24,7 +24,7 @@
             </span>
           </template>
 
-          <UserManagement :token="token" />
+          <UserManagement :token="token" :is-admin="isAdminRole" />
         </a-tab-pane>
 
         <!-- VIP邀请关系 -->
