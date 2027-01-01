@@ -14,7 +14,7 @@
         <template v-else-if="column.key === 'period'"><div>{{ formatActivityTime(record.startAt) }}</div><div>至 {{ formatActivityTime(record.endAt) }}</div></template>
         <template v-else-if="column.key === 'status'"><a-tag :color="record.status === 'active' ? 'green' : record.status === 'upcoming' ? 'blue' : 'default'">{{ statusLabels[record.status] || (record.enabled ? '已启用' : '已停用') }}</a-tag><div v-if="record.hasParticipation" class="muted">规则已锁定</div></template>
         <template v-else-if="column.key === 'actions'">
-          <a-space :size="0"><a-button type="link" :disabled="!!deleting" @click="edit(record)">编辑活动</a-button>
+          <a-space :size="0" wrap><a-button type="link" :disabled="!!deleting" @click="edit(record)">编辑活动</a-button><a-button type="link" :disabled="!!deleting" @click="duplicate(record)">复制活动</a-button>
             <a-popconfirm v-if="record.canDelete" :title="`删除已到期活动「${record.title}」？`" description="活动将从列表移除，已发奖励和领取记录继续保留。" ok-text="确认删除" cancel-text="取消" :disabled="!!deleting" @confirm="removeActivity(record)"><a-button type="link" danger :loading="deleting === record.id" :disabled="!!deleting && deleting !== record.id">删除活动</a-button></a-popconfirm>
             <a-tooltip v-else title="活动到期后可删除，停用不代表到期"><span><a-button type="link" disabled>删除活动</a-button></span></a-tooltip>
           </a-space>
@@ -22,9 +22,12 @@
       </template>
     </a-table>
 
-    <a-modal v-model:open="open" :title="form.id ? `编辑活动 #${form.id}` : '添加活动'" :width="820" :confirm-loading="saving" :mask-closable="!saving && !uploading" :closable="!saving && !uploading" :keyboard="!saving && !uploading" :ok-button-props="{ disabled: uploading }" :cancel-button-props="{ disabled: saving || uploading }" ok-text="保存活动" cancel-text="取消" @ok="save">
+    <a-modal v-model:open="open" :title="modalTitle" :width="820" :confirm-loading="saving" :mask-closable="!saving && !uploading" :closable="!saving && !uploading" :keyboard="!saving && !uploading" :ok-button-props="{ disabled: uploading }" :cancel-button-props="{ disabled: saving || uploading }" ok-text="保存活动" cancel-text="取消" @ok="save">
       <a-form layout="vertical" class="activity-editor">
-        <a-alert v-if="locked" message="本期已有参与记录，规则已锁定。如需更换配额、奖励或参与条件，请新建一期活动。" type="warning" show-icon class="admin-activity-notice" />
+        <a-alert v-if="copiedFrom" :message="`已从「${copiedFrom.title}」（#${copiedFrom.id}）复制模板配置与奖励档位，所有规则已解锁可自由修改；请核对活动名称、起止时间与启用状态后保存。`" type="info" show-icon class="admin-activity-notice" />
+        <a-alert v-if="locked" message="本期已有参与记录，规则已锁定。如需更换配额、奖励或参与条件，请以此活动为模板新建一期活动。" type="warning" show-icon class="admin-activity-notice">
+          <template #action><a-button size="small" type="primary" ghost :disabled="saving || uploading" @click="duplicate(form)">复制为新活动</a-button></template>
+        </a-alert>
         <a-row :gutter="16">
           <a-col :xs="24" :sm="12"><a-form-item label="活动类型" required><a-select v-model:value="form.type" :disabled="locked || saving" :options="[{ label: '公会集结', value: 'guild_rally' }, { label: '签到', value: 'sign_in' }]" @change="changeType" /></a-form-item></a-col>
           <a-col :xs="24" :sm="12"><a-form-item label="启用状态"><a-switch v-model:checked="form.enabled" :disabled="saving" checked-children="启用" un-checked-children="停用" /></a-form-item></a-col>
@@ -83,6 +86,7 @@ import { activitiesApi, activityError, formatActivityTime, newRequestId } from '
 import { notifyWelfareChanged } from './useWelfareNotifications'
 import ActivityArtwork from './ActivityArtwork.vue'
 import { prepareActivityImage } from './imageUpload'
+import { buildActivityFromTemplate } from './template'
 import type { ActivityConfig, ActivityReward, RewardType } from './types'
 
 const props = defineProps<{ token?: string }>()
@@ -96,12 +100,14 @@ const statusLabels: Record<string, string> = { active: '进行中', upcoming: '�
 const error = ref('')
 const formError = ref('')
 const open = ref(false)
+const copiedFrom = ref<{ id: number; title: string } | null>(null)
 const form = ref<ActivityConfig>(emptyForm())
 const startText = ref('')
 const endText = ref('')
 const originalStart = ref(0)
 const originalEnd = ref(0)
 const locked = computed(() => !!form.value.hasParticipation)
+const modalTitle = computed(() => form.value.id ? `编辑活动 #${form.value.id}` : copiedFrom.value ? `复制活动（模板 #${copiedFrom.value.id}）` : '添加活动')
 const rewardKinds = computed(() => form.value.type === 'guild_rally'
   ? [{ label: '公会集结人数', value: 'guild' }]
   : [{ label: '每日签到奖励', value: 'daily' }, { label: '累计签到奖励', value: 'cumulative' }])
@@ -111,7 +117,7 @@ const types: { label: string; value: RewardType }[] = [
 const columns = [
   { title: '活动', key: 'name', width: 220 }, { title: '类型', key: 'type', width: 100 },
   { title: '活动时间（北京时间）', key: 'period', width: 260 }, { title: '状态', key: 'status', width: 100 },
-  { title: '操作', key: 'actions', width: 200 },
+  { title: '操作', key: 'actions', width: 270 },
 ]
 function emptyForm(): ActivityConfig {
   return { id: 0, type: 'guild_rally', title: '', description: '', startAt: Date.now(), endAt: Date.now() + 7 * 86_400_000, enabled: false, quota: { days: 7, points: 0, maxPerRole: 1 }, rewards: [] }
@@ -125,8 +131,14 @@ function prepare() {
   formError.value = ''
   open.value = true
 }
-function create() { form.value = emptyForm(); addReward(); prepare() }
-function edit(item: ActivityConfig) { form.value = JSON.parse(JSON.stringify(item)); prepare() }
+function create() { copiedFrom.value = null; form.value = emptyForm(); addReward(); prepare() }
+function edit(item: ActivityConfig) { copiedFrom.value = null; form.value = JSON.parse(JSON.stringify(item)); prepare() }
+function duplicate(item: ActivityConfig) {
+  copiedFrom.value = item.id ? { id: item.id, title: item.title } : null
+  form.value = buildActivityFromTemplate(item, newRequestId)
+  if (!form.value.rewards.length) addReward()
+  prepare()
+}
 function changeType() {
   if (locked.value) return
   form.value.quota = form.value.type === 'guild_rally' ? { days: 7, points: 0, maxPerRole: 1 } : null
